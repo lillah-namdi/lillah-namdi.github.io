@@ -1,1 +1,33 @@
-{"name":"لِله نمضي","short_name":"لِله نمضي","description":"-قُمّ مَعي لله نَمضيّ كُل مَا في الكَونّ هِالك.\n\n- هنا زادٌ للقلوب الساعية إلى الله 🌿\nتذكير • ذكر • آية • أثر طيب\nلنمضي معًا في طريق الصالحين 🤍","start_url":"/","scope":"/","display":"standalone","orientation":"portrait","background_color":"#0f4a37","theme_color":"#0f4a37","lang":"ar","dir":"rtl","icons":[{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "لِله نمضي",
+  "short_name": "لِله نمضي",
+  "description": "-قُمّ مَعي لله نَمضيّ كُل مَا في الكَونّ هِالك.\n\n- هنا زادٌ للقلوب الساعية إلى الله 🌿\nتذكير • ذكر • آية • أثر طيب\nلنمضي معًا في طريق الصالحين 🤍",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f4a37",
+  "theme_color": "#0f4a37",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
