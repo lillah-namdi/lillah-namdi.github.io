@@ -10,10 +10,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Fetch live app
         run: curl -fsSL "https://lillah-namdi-app-8l.app.pally.site/?v=152" -o index.html
+      - name: SPA fallback
+        run: cp index.html 404.html
       - name: Commit
         run: |
           git config user.name "pally"
           git config user.email "pally@users.noreply.github.com"
-          git add index.html
+          git add index.html 404.html
           git commit -m "Import app page" || true
           git push
