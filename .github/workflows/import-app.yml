@@ -8,14 +8,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch live app
-        run: curl -fsSL "https://lillah-namdi-app-8l.app.pally.site/?v=152" -o index.html
-      - name: SPA fallback
-        run: cp index.html 404.html
+      - name: Fetch live app routes
+        run: |
+          base="https://lillah-namdi-app-8l.app.pally.site"
+          curl -fsSL "$base/?v=152" -o index.html
+          cp index.html 404.html
+          for r in prayer adhkar mushaf hisn seerah more jannah checkin tasbih wird learn-salah islamiyat qibla; do
+            mkdir -p "$r"
+            curl -fsSL "$base/$r?v=152" -o "$r/index.html" || true
+          done
       - name: Commit
         run: |
           git config user.name "pally"
           git config user.email "pally@users.noreply.github.com"
-          git add index.html 404.html
-          git commit -m "Import app page" || true
+          git add index.html 404.html prayer adhkar mushaf hisn seerah more jannah checkin tasbih wird learn-salah islamiyat qibla
+          git commit -m "Import app routes" || true
           git push
