@@ -660,7 +660,7 @@ html[data-lillah-theme="dark"] .mushaf-number { color: var(--app-gold-soft); }
 .mushaf-door .surah-state { padding-block: 0.2rem; }
 PALLY:APP:STYLES
 APP:STYLES
-</style>
+.garden-note{display:none!important}.garden-stage-row{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55rem;width:100%;text-align:center;margin-top:.3rem}.garden-stage-row .garden-stage{width:100%;margin:0;padding:0;background:transparent;color:#f6f3e6;font-size:clamp(1.02rem,4.6vw,1.28rem);font-weight:700;line-height:1.7;text-align:center}.garden-sky .garden-reset{background:#e6d09a;color:#12352a}</style>
 </head>
 <body>
   <main class="pally-shell pally-main"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Reem+Kufi:wght@500;600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap"><svg class="sprite" aria-hidden="true" focusable="false"><defs>
@@ -703,15 +703,17 @@ APP:STYLES
     <div class="garden-rivers" data-garden-rivers hidden></div>
     <div class="garden-trees" data-garden-bottom hidden></div>
     <p class="garden-note">اللهم اقبلنا وتقبّلنا بفضلك لا بأعمالنا.🌿</p>
+  
+  <div class="garden-stage-row">
+    <p class="garden-stage" data-jannah-stage>كل عمل يبدأ بخطوة؛ اختر عملاً من الأسفل.</p>
+    <button type="button" class="garden-reset" data-jannah-reset aria-label="تصفير العدادات الثلاثة ومحو المحفوظ من هذا الجهاز">تصفير</button>
   </div>
+
+</div>
   <div class="garden-stats" data-jannah-stats>
     <div class="stat"><b data-jannah-total>0</b><span>الكل</span></div>
     <div class="stat"><b data-jannah-count>0</b><span>زيّن جنتك</span></div>
     <div class="stat"><b data-jannah-doors>0</b><span>ابني جنتك</span></div>
-  </div>
-  <div class="garden-stage-row">
-    <p class="garden-stage" data-jannah-stage>كل عمل يبدأ بخطوة؛ اختر عملاً من الأسفل.</p>
-    <button type="button" class="garden-reset" data-jannah-reset aria-label="تصفير العدادات الثلاثة ومحو المحفوظ من هذا الجهاز">تصفير</button>
   </div>
 </section>
 <section class="card full" id="build">
