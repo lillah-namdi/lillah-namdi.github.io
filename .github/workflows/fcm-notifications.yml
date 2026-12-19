@@ -1,0 +1,37 @@
+name: fcm-notifications
+on:
+  schedule:
+    # كل ١٠ دقائق (UTC) — السكربت يحسب توقيت Asia/Aden ومواقيت مكة للتذكيرات
+    # الثابتة: 05:30 ورد الصباح = 02:30 UTC، 17:30 ورد اليوم = 14:30 UTC،
+    # 21:30 أذكار النوم = 18:30 UTC، 22:00 تذكير الجدول = 19:00 UTC
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+    inputs:
+      title:
+        description: 'عنوان إشعار تجريبي (اتركه فارغًا للتشغيل المجدول)'
+        required: false
+        default: ''
+      body:
+        description: 'نص إشعار تجريبي'
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: fcm-notifications
+  cancel-in-progress: false
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Send FCM notifications
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          INPUT_TITLE: ${{ github.event.inputs.title }}
+          INPUT_BODY: ${{ github.event.inputs.body }}
+        run: node .github/scripts/send-fcm.mjs
