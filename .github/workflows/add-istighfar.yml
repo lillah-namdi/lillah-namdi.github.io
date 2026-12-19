@@ -1,0 +1,145 @@
+name: add-istighfar
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/add-istighfar.yml'
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add istighfar page, tajweed and sunan mahjurah
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+
+          NEW_IST_TITLE = "أذكار الاستغفار — لِله نمضي"
+          NEW_IST_DESC = "صفحة أذكار الاستغفار: ستة أذكار بالترتيب في بطاقة قراءة كريمية بخط كبير، السابق والتالي، وكل ضغطة تحتسب استغفاراً وتضيف عملاً وعدّاداً إلى جنتك."
+          ADHKAR = [
+              ('ist1', 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ'),
+              ('ist2', 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ'),
+              ('ist3', 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ، سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ'),
+              ('ist4', 'لَا إِلَهَ إِلَّا اللَّهُ الْعَلِيُّ الْعَظِيمُ، لَا إِلَهَ إِلَّا الْحَكِيمُ الْكَرِيمُ، لَا إِلَهَ إِلَّا اللَّهُ رَبُّ السَّمَاوَاتِ السَّبْعِ وَرَبُّ الْعَرْشِ الْعَظِيمِ، الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ'),
+              ('ist5', 'أَسْتَغْفِرُ اللَّهَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ'),
+              ('ist6', 'لَا إِلَهَ إِلَّا اللَّهُ وَاللَّهُ أَكْبَرُ، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ'),
+          ]
+
+          def icon(name):
+              return '<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-%s"></use></svg>' % name
+
+          def set_meta(t, attr, key, value):
+              pat = re.compile(r'<meta ' + attr + r'="' + re.escape(key) + r'" content="[^"]*">')
+              t2, n = pat.subn(lambda m: '<meta ' + attr + '="' + key + '" content="' + value + '">', t)
+              assert n == 1, (key, n)
+              return t2
+
+          def swap_head(t, title, desc):
+              t, n = re.subn(r'<title>[^<]*</title>', '<title>' + title + '</title>', t, count=1)
+              assert n == 1, 'title'
+              t = set_meta(t, 'name', 'description', desc)
+              t = set_meta(t, 'property', 'og:title', title)
+              t = set_meta(t, 'property', 'og:description', desc)
+              t = set_meta(t, 'property', 'og:image:alt', title)
+              t = set_meta(t, 'name', 'twitter:title', title)
+              t = set_meta(t, 'name', 'twitter:description', desc)
+              return t
+
+          def screen_bounds(t):
+              start = t.index('<div class="screen">') + len('<div class="screen">')
+              nav = t.index('<nav class="tabbar"')
+              assert nav > start
+              close = t.rfind('</div>', start, nav)
+              assert close != -1 and t[close:nav] == '</div>', 'screen close'
+              return start, nav, close
+
+          # 1) /istighfar from the wird shell (same shell as every other page)
+          t = pathlib.Path('wird/index.html').read_text(encoding='utf-8')
+          t = swap_head(t, NEW_IST_TITLE, NEW_IST_DESC)
+          t = t.replace('class="tab is-active" href="/wird" aria-current="page"', 'class="tab" href="/wird"')
+          start, nav, close = screen_bounds(t)
+          buttons = ''.join(
+              '<button type="button" class="ist-btn" data-ist-btn="%s">\n    <span class="ist-text">%s</span>\n  </button>' % (i, txt)
+              for i, txt in ADHKAR
+          )
+          inner = (
+              '\n<div class="rd-bg" aria-hidden="true"></div>\n'
+              '<h1 class="rd-sr">أذكار الاستغفار</h1>\n'
+              '<div class="ist-top full">\n'
+              '  <a class="ist-back" href="/jannah">' + icon('chevron') + '<span>ابنِ جنتك</span></a>\n'
+              '  <span class="ist-tally" data-ist-tally>٠</span>\n'
+              '</div>\n'
+              '<p class="ist-lead full">اضغط على أي ذكر فيزيد العدّاد أعلى الشاشة، ويُضاف مجموع الجلسة إلى «ابني جنتك» عند خروجك من الصفحة.</p>\n'
+              '<p class="rd-sr" role="status" data-ist-live></p>\n'
+              '<div class="ist-list full" data-ist-page>' + buttons + '</div>\n'
+              '<div class="ist-foot full">\n'
+              '  <a class="ist-back" href="/jannah">' + icon('palace') + '<span>لوحة الجنة</span></a>\n'
+              '</div>\n'
+              '</div>'
+          )
+          t2 = t[:start] + inner + t[nav:]
+          s2, n2, _ = screen_bounds(t2)
+          screen = t2[s2:n2]
+          assert 'data-session-counter' not in screen and 'build-counter' not in screen, 'counter circle left'
+          assert screen.count('data-ist-tally') == 1 and screen.count('data-ist-btn=') == len(ADHKAR), 'istighfar parts'
+          assert 'is-active' not in t2[n2:t2.index('</nav>', n2)], 'active tab left'
+          assert NEW_IST_TITLE in t2 and NEW_IST_DESC in t2, 'head text'
+          pathlib.Path('istighfar').mkdir(exist_ok=True)
+          pathlib.Path('istighfar/index.html').write_text(t2, encoding='utf-8')
+          print('istighfar', len(t2))
+
+          # 2) empty pages for /tajweed and /sunah-mahjurah from the learn-salah shell
+          shell = pathlib.Path('learn-salah/index.html').read_text(encoding='utf-8')
+          for slug, heading in (('tajweed', 'التجويد'), ('sunah-mahjurah', 'سنن مهجورة')):
+              p = pathlib.Path(slug) / 'index.html'
+              if p.exists():
+                  print(slug, 'already there')
+                  continue
+              title = heading + ' — لِله نمضي'
+              pt = swap_head(shell, title, title)
+              ps, pn, _ = screen_bounds(pt)
+              body = (
+                  '\n<div class="page-head full">\n'
+                  '  <a class="back" href="/">' + icon('chevron') + '<span>لِله نمضي</span></a>\n'
+                  '  <h1>' + heading + '</h1>\n'
+                  '</div>\n'
+                  '</div>'
+              )
+              out = pt[:ps] + body + pt[pn:]
+              os_ = out.index('<div class="screen">') + len('<div class="screen">')
+              on_ = out.index('<nav class="tabbar"')
+              scr = out[os_:on_]
+              assert scr.count('<h1') == 1 and heading in scr and 'page-head' in scr, slug
+              pathlib.Path(slug).mkdir(exist_ok=True)
+              p.write_text(out, encoding='utf-8')
+              print(slug, len(out))
+
+          # 3) home tiles: التجويد right after إسلاميات عامة, سنن مهجورة right after التجويد
+          idx_path = pathlib.Path('index.html')
+          idx = idx_path.read_text(encoding='utf-8')
+          TILE_TAJWEED = '<a class="tile t-sage" href="/tajweed">' + icon('book') + '<span>التجويد</span></a>'
+          TILE_SUNAH = '<a class="tile t-sage" href="/sunah-mahjurah">' + icon('book') + '<span>سنن مهجورة</span></a>'
+          if '"/tajweed"' not in idx:
+              m = re.search(r'<a class="tile[^>]*" href="/islamiyat">.*?</a>', idx)
+              assert m, 'islamiyat tile'
+              idx = idx[:m.end()] + TILE_TAJWEED + idx[m.end():]
+          m2 = re.search(r'<a class="tile[^>]*" href="/tajweed">.*?</a>', idx)
+          assert m2, 'tajweed tile'
+          if '"/sunah-mahjurah"' not in idx:
+              idx = idx[:m2.end()] + TILE_SUNAH + idx[m2.end():]
+          assert idx.count('href="/tajweed"') == 1, 'tajweed tile count'
+          assert idx.count('href="/sunah-mahjurah"') == 1, 'sunah tile count'
+          pos = idx.index('href="/sunah-mahjurah"')
+          assert idx.rindex('href="/tajweed"', 0, pos) > 0, 'order'
+          idx_path.write_text(idx, encoding='utf-8')
+          print('index tiles', len(idx))
+          PY
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git rm .github/workflows/add-istighfar.yml
+          git add index.html istighfar/index.html tajweed/index.html sunah-mahjurah/index.html
+          git commit -m "Add istighfar page, tajweed and sunan mahjurah tiles and pages" || true
+          git pull --rebase origin main || true
+          for i in 1 2 3; do git push origin HEAD:main && break; sleep 3; git pull --rebase origin main || true; done
