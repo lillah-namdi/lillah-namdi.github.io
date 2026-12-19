@@ -1,0 +1,19 @@
+name: import-app
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch live app
+        run: curl -fsSL "https://lillah-namdi-app-8l.app.pally.site/?v=152" -o index.html
+      - name: Commit
+        run: |
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git add index.html
+          git commit -m "Import app page" || true
+          git push
