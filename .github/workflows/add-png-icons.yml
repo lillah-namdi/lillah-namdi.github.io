@@ -1,0 +1,38 @@
+name: add-png-icons
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate PNG icons and update manifest
+        run: |
+          python3 - <<'PY'
+          import json, struct, zlib
+          def png(path, n):
+              raw = b''.join(b'\x00' + bytes([15, 74, 55, 255]) * n for _ in range(n))
+              def chunk(t, d):
+                  return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+              data = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', n, n, 8, 6, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw, 9)) + chunk(b'IEND', b'')
+              open(path, 'wb').write(data)
+          png('icon-192.png', 192)
+          png('icon-512.png', 512)
+          m = json.load(open('manifest.webmanifest', encoding='utf-8'))
+          m['icons'] = [
+            {'src': '/icon-192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'},
+            {'src': '/icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any maskable'},
+            {'src': '/icon.svg', 'sizes': 'any', 'type': 'image/svg+xml', 'purpose': 'any'}
+          ]
+          json.dump(m, open('manifest.webmanifest', 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+          print('icons ok')
+          PY
+      - name: Commit
+        run: |
+          git config user.name pally
+          git config user.email pally@users.noreply.github.com
+          git add icon-192.png icon-512.png manifest.webmanifest
+          git commit -m "Add PNG icons for PWA" || true
+          git push
