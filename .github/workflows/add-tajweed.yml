@@ -1,0 +1,53 @@
+name: add-tajweed
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/add-tajweed.yml'
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add tajweed tile and page
+        run: |
+          python3 - <<'PY'
+          import os, pathlib
+
+          idx_path = pathlib.Path('index.html')
+          idx = idx_path.read_text(encoding='utf-8')
+          old = '<a class="tile t-sage" href="/islamiyat"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>إسلاميات عامة</span></a>'
+          tile = '<a class="tile t-sage" href="/tajweed"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>التجويد</span></a>'
+          if '/tajweed' not in idx:
+              assert idx.count(old) == 1, idx.count(old)
+              idx = idx.replace(old, old + tile)
+              idx_path.write_text(idx, encoding='utf-8')
+
+          tpl = pathlib.Path('learn-salah/index.html').read_text(encoding='utf-8')
+          t = tpl
+          t = t.replace('<title>تعلّم الصلاة — لِله نمضي</title>', '<title>التجويد — لِله نمضي</title>')
+          old_desc = 'صفة الصلوات كما جاءت في السنة الصحيحة: الصلوات الخمس والسنن الرواتب والوتر والاستخارة والاستسقاء والعيدين والجنازة والكسوف، بخطوات كل صلاة وما يُقرأ فيها ودعاؤها الثابت ودليلها.'
+          t = t.replace(old_desc, 'التجويد — لِله نمضي')
+          t = t.replace('content="تعلّم الصلاة — لِله نمضي"', 'content="التجويد — لِله نمضي"')
+          assert 'تعلّم الصلاة' not in t, 'title leftover'
+          assert old_desc not in t, 'desc leftover'
+          start = t.find('<div class="screen">') + len('<div class="screen">')
+          nav = t.find('<nav class="tabbar"')
+          assert start > 0 and nav > start, (start, nav)
+          close = t.rfind('</div>', start, nav)
+          assert close != -1 and t[close:nav] == '</div>', 'screen close'
+          screen_new = '\n<div class="page-head full">\n  <a class="back" href="/"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>لِله نمضي</span></a>\n  <h1>التجويد</h1>\n</div>\n</div>'
+          t2 = t[:start] + screen_new + t[nav:]
+          os.makedirs('tajweed', exist_ok=True)
+          pathlib.Path('tajweed/index.html').write_text(t2, encoding='utf-8')
+          print('generated', len(idx), len(t2))
+          PY
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git rm .github/workflows/add-tajweed.yml
+          git add index.html tajweed/index.html
+          git commit -m "Add التجويد button and empty tajweed page"
+          git pull --rebase origin main || true
+          for i in 1 2 3; do git push origin HEAD:main && break; sleep 3; git pull --rebase origin main || true; done
