@@ -47,9 +47,9 @@ jobs:
           done
       - name: Probe public Firestore write permission (pushTokens)
         run: |
-          code=$(curl -s -o probe.json -w "%{http_code}" -X PATCH "https://firestore.googleapis.com/v1/projects/lillah-namdi/databases/(default)/documents/pushTokens/__probe__?key=AIzaSyDhWNugKYu7u652mFaXLSRZCNWJNkSW-I8" -H 'Content-Type: application/json' -d '{"fields":{"token":{"stringValue":"__probe__"},"time":{"stringValue":"probe"}}}')
+          code=$(curl -s -o probe.json -w "%{http_code}" -X PATCH "https://firestore.googleapis.com/v1/projects/lillah-namdi/databases/(default)/documents/pushTokens/probe-fcm-test-1?key=AIzaSyDhWNugKYu7u652mFaXLSRZCNWJNkSW-I8" -H 'Content-Type: application/json' -d '{"fields":{"token":{"stringValue":"probe-fcm-test-1"},"time":{"stringValue":"probe"}}}')
           echo "probe write HTTP $code"
           head -c 500 probe.json || true
           echo
-          dcode=$(curl -s -o /dev/null -w "%{http_code}" -X DELETE "https://firestore.googleapis.com/v1/projects/lillah-namdi/databases/(default)/documents/pushTokens/__probe__?key=AIzaSyDhWNugKYu7u652mFaXLSRZCNWJNkSW-I8")
+          dcode=$(curl -s -o /dev/null -w "%{http_code}" -X DELETE "https://firestore.googleapis.com/v1/projects/lillah-namdi/databases/(default)/documents/pushTokens/probe-fcm-test-1?key=AIzaSyDhWNugKYu7u652mFaXLSRZCNWJNkSW-I8")
           echo "probe delete HTTP $dcode"
