@@ -30,13 +30,18 @@ if (!serviceAccount.client_email || !serviceAccount.private_key) {
 }
 
 const REMINDERS = [
-  { key: "wirdMorning", type: "fixed", time: "05:30", title: "ورد الصباح", body: "حان وقت ورد الصباح", url: "/wird" },
+  { key: "fajr", type: "prayer", prayer: "Fajr", offset: 0, title: "صلاة الفجر", body: "حان الآن وقت صلاة الفجر 🌅", url: "/prayer" },
+  { key: "dhuhr", type: "prayer", prayer: "Dhuhr", offset: 0, title: "صلاة الظهر", body: "حان الآن وقت صلاة الظهر", url: "/prayer" },
+  { key: "asr", type: "prayer", prayer: "Asr", offset: 0, title: "صلاة العصر", body: "حان الآن وقت صلاة العصر", url: "/prayer" },
+  { key: "maghrib", type: "prayer", prayer: "Maghrib", offset: 0, title: "صلاة المغرب", body: "حان الآن وقت صلاة المغرب 🌇", url: "/prayer" },
+  { key: "isha", type: "prayer", prayer: "Isha", offset: 0, title: "صلاة العشاء", body: "حان الآن وقت صلاة العشاء", url: "/prayer" },
+  { key: "wirdMorning", type: "fixed", time: "05:30", title: "ورد الصباح", body: "حان وقت ورد الصباح — قُم معي لله نمضي", url: "/wird" },
   { key: "wirdEvening", type: "fixed", time: "17:30", title: "ورد اليوم", body: "حان وقت ورد اليوم", url: "/wird" },
-  { key: "sleep", type: "fixed", time: "21:30", title: "أذكار النوم", body: "حان وقت أذكار النوم", url: "/adhkar?cat=sleep" },
-  { key: "schedule", type: "fixed", time: "22:00", title: "تذكير الجدول", body: "حان وقت جدول «حاسب نفسك»", url: "/checkin" },
-  { key: "wake", type: "prayer", prayer: "Fajr", offset: -15, title: "أذكار الاستيقاظ", body: "قبل الفجر — حان وقت أذكار الاستيقاظ", url: "/adhkar?cat=wake" },
-  { key: "morning", type: "prayer", prayer: "Fajr", offset: 20, title: "أذكار الصباح", body: "حان وقت أذكار الصباح", url: "/adhkar?cat=morning" },
-  { key: "evening", type: "prayer", prayer: "Asr", offset: 15, title: "أذكار المساء", body: "حان وقت أذكار المساء", url: "/adhkar?cat=evening" },
+  { key: "wake", type: "prayer", prayer: "Fajr", offset: -15, title: "أذكار الاستيقاظ", body: "قبل الفجر — حان وقت أذكار الاستيقاظ 🌙", url: "/adhkar?cat=wake" },
+  { key: "morning", type: "prayer", prayer: "Fajr", offset: 20, title: "أذكار الصباح", body: "حان وقت أذكار الصباح 🌿", url: "/adhkar?cat=morning" },
+  { key: "evening", type: "prayer", prayer: "Asr", offset: 15, title: "أذكار المساء", body: "حان وقت أذكار المساء 🌆", url: "/adhkar?cat=evening" },
+  { key: "sleep", type: "fixed", time: "21:30", title: "أذكار النوم", body: "حان وقت أذكار النوم 🌙", url: "/adhkar?cat=sleep" },
+  { key: "schedule", type: "fixed", time: "22:00", title: "تذكير الجدول", body: "تذكير: راجع جدولك واكتب ما تريد إنجازه", url: "/checkin" },
 ];
 
 const FS_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
