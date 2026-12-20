@@ -677,7 +677,29 @@ html[data-lillah-theme="dark"] .mushaf-number { color: var(--app-gold-soft); }
 .mushaf-door .surah-state { padding-block: 0.2rem; }
 PALLY:APP:STYLES
 APP:STYLES
+
+.lang-btn { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.5rem; margin-block-start: 0.15rem; padding: 0.35rem 0.95rem; border-radius: 999px; border: 1px solid var(--app-line); background: var(--app-card); color: var(--app-ink); font: inherit; font-size: 0.86rem; font-weight: 800; cursor: pointer; }
+.lang-btn .ic { width: 1.1rem; height: 1.1rem; color: var(--app-green); }
+html[data-lillah-theme="dark"] .lang-btn .ic { color: var(--app-gold); }
+.lang-btn b { font-weight: 700; color: var(--app-muted); font-size: 0.8rem; }
+.lang-modal { position: fixed; inset: 0; z-index: 1500; display: flex; align-items: flex-end; justify-content: center; }
+.lang-modal[hidden] { display: none; }
+.lang-backdrop { position: absolute; inset: 0; background: rgba(4, 20, 15, 0.55); }
+.lang-sheet { position: relative; width: min(100% - 1rem, 30rem); margin-block-end: 0.5rem; padding: 0.9rem 0.9rem calc(0.9rem + env(safe-area-inset-bottom)); border-radius: 1.5rem; background: var(--app-card); color: var(--app-ink); border: 1px solid var(--app-line); box-shadow: var(--app-shadow); }
+.lang-head { display: flex; align-items: center; justify-content: space-between; padding: 0.15rem 0.3rem 0.6rem; }
+.lang-head h2 { margin: 0; }
+.lang-close { width: 2.4rem; height: 2.4rem; border-radius: 0.9rem; border: 1px solid var(--app-line); background: var(--app-card-2); color: var(--app-ink); font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.lang-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+.lang-opt { display: flex; align-items: center; gap: 0.7rem; width: 100%; min-height: 3.1rem; padding: 0.5rem 0.8rem; border-radius: 1rem; border: 1px solid var(--app-line); background: var(--app-card-2); color: var(--app-ink); font: inherit; font-size: 0.98rem; font-weight: 700; cursor: pointer; text-align: start; }
+.lang-opt[aria-pressed="true"] { background: var(--app-green); border-color: transparent; color: var(--app-on-green); }
+html[data-lillah-theme="dark"] .lang-opt[aria-pressed="true"] { background: var(--app-gold); color: #08221b; }
+.lang-flag { font-size: 1.25rem; line-height: 1; }
+.lang-name { flex: 1; }
+.lang-check { opacity: 0; font-weight: 800; }
+.lang-opt[aria-pressed="true"] .lang-check { opacity: 1; }
+
 </style>
+<script src="/i18n.js?v=1"></script>
 <script src="/fcm-client.js?v=2"></script>
 </head>
 <body>
@@ -712,6 +734,10 @@ APP:STYLES
 <div class="page-head full">
   <a class="back" href="/"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>لِله نمضي</span></a>
   <h1>المزيد</h1>
+  <button type="button" class="lang-btn" data-lang-open aria-haspopup="dialog">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/><path d="M12 3.4c2.3 2.3 3.6 5.4 3.6 8.6S14.3 18.3 12 20.6c-2.3-2.3-3.6-5.4-3.6-8.6S9.7 5.7 12 3.4z"/></svg>
+    <span>اللغات</span><b data-lang-current>العربية</b>
+  </button>
 </div>
 <section class="card" id="reminders">
   <div class="card-head"><h2>التذكيرات</h2><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg></div>
@@ -914,7 +940,23 @@ APP:STYLES
 <button type="button" class="devstats" data-devstats hidden aria-label="إحصائيات الزوار والمستخدمين">
   <span>الزوار <b data-dev-visitors>—</b></span>
   <span>المستخدمون <b data-dev-uses>—</b></span>
-</button></div><nav class="tabbar" aria-label="أقسام التطبيق"><a class="tab" href="/"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-home"></use></svg><span>لِله نمضي</span></a><a class="tab" href="/prayer"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mosque"></use></svg><span>الصلاة</span></a><a class="tab" href="/tasbih"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-beads"></use></svg><span>السبحة</span></a><a class="tab" href="/wird"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>الورد</span></a><a class="tab is-active" href="/more" aria-current="page"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-grid"></use></svg><span>المزيد</span></a></nav><div class="notif-gate" data-notif-gate hidden>
+</button></div><nav class="tabbar" aria-label="أقسام التطبيق"><a class="tab" href="/"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-home"></use></svg><span>لِله نمضي</span></a><a class="tab" href="/prayer"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mosque"></use></svg><span>الصلاة</span></a><a class="tab" href="/tasbih"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-beads"></use></svg><span>السبحة</span></a><a class="tab" href="/wird"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>الورد</span></a><a class="tab is-active" href="/more" aria-current="page"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-grid"></use></svg><span>المزيد</span></a></nav><div class="lang-modal" id="lang-modal" hidden>
+  <div class="lang-backdrop" data-lang-close></div>
+  <div class="lang-sheet" role="dialog" aria-modal="true" aria-labelledby="lang-title">
+    <div class="lang-head">
+      <h2 id="lang-title">اللغات</h2>
+      <button type="button" class="lang-close" data-lang-close aria-label="إغلاق">×</button>
+    </div>
+    <ul class="lang-list">
+      <li><button type="button" class="lang-opt" data-lang="ar" aria-pressed="true"><span class="lang-flag">🇸🇦</span><span class="lang-name">العربية</span><span class="lang-check">✓</span></button></li>
+      <li><button type="button" class="lang-opt" data-lang="en" aria-pressed="false"><span class="lang-flag">🇬🇧</span><span class="lang-name">English</span><span class="lang-check">✓</span></button></li>
+      <li><button type="button" class="lang-opt" data-lang="ur" aria-pressed="false"><span class="lang-flag">🇵🇰</span><span class="lang-name">اردو</span><span class="lang-check">✓</span></button></li>
+      <li><button type="button" class="lang-opt" data-lang="ru" aria-pressed="false"><span class="lang-flag">🇷🇺</span><span class="lang-name">Русский</span><span class="lang-check">✓</span></button></li>
+      <li><button type="button" class="lang-opt" data-lang="zh" aria-pressed="false"><span class="lang-flag">🇨🇳</span><span class="lang-name">中文</span><span class="lang-check">✓</span></button></li>
+    </ul>
+  </div>
+</div>
+<div class="notif-gate" data-notif-gate hidden>
   <div class="notif-card" role="dialog" aria-modal="true" aria-labelledby="notif-gate-title" aria-describedby="notif-gate-text">
     <span class="notif-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg></span>
     <h2 class="notif-title" id="notif-gate-title">فعّل الإشعارات</h2>

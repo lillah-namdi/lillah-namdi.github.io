@@ -12,6 +12,7 @@ const ROOT_FILES = [
   "icon.svg",
   "sw.js",
   "fcm-client.js",
+  "i18n.js",
   "firebase-messaging-sw.js",
   "favicon.ico",
 ];
