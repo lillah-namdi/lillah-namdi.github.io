@@ -1,0 +1,61 @@
+name: home-sections
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/home-sections.yml'
+permissions:
+  contents: write
+jobs:
+  split:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Split home tiles into أذكار and أقسام أخرى
+        run: |
+          python3 - <<'PY'
+          import re, pathlib
+
+          p = pathlib.Path('index.html')
+          s = p.read_text(encoding='utf-8')
+
+          start = s.find('<section class="full block">\n  <h2 class="block-title">أذكار</h2>')
+          assert start != -1, 'أذكار section not found'
+          end = s.find('</section>', start)
+          assert end != -1
+          end += len('</section>')
+          block = s[start:end]
+
+          m = re.search(r'<div class="tiles">\s*(.*?)\s*</div>', block, re.S)
+          assert m, 'tiles div not found'
+          tiles_html = m.group(1).strip()
+          tiles = re.findall(r'<a class="tile [^"]*"[^>]*>.*?</a>', tiles_html, re.S)
+          assert len(tiles) == 13, len(tiles)
+          labels = [re.search(r'<span>(.*?)</span>', t).group(1) for t in tiles]
+          want7 = ['المصحف', 'أذكار النوم', 'أذكار الاستيقاظ', 'حاسب نفسك', 'حصن المسلم', 'أذكار الصلاة', 'ابني جنتك']
+          assert labels[:7] == want7, labels[:7]
+          assert labels[7:] == ['حياة الرسول', 'تعلّم الصلاة', 'إسلاميات عامة', 'التجويد', 'سنن مهجورة', 'مكتبة لِله نمضي'], labels[7:]
+
+          def sec(title, items):
+              return '<section class="full block">\n  <h2 class="block-title">' + title + '</h2>\n  <div class="tiles">\n    ' + ''.join(items) + '\n  </div>\n</section>'
+
+          new_block = sec('أذكار', tiles[:7]) + '\n' + sec('أقسام أخرى', tiles[7:])
+          out = s[:start] + new_block + s[end:]
+          assert out != s
+          assert out.count('class="block-title">أذكار<') == 1
+          assert out.count('class="block-title">أقسام أخرى<') == 1
+          assert out.count('<a class="tile ') == 13
+          for w in want7 + ['حياة الرسول', 'تعلّم الصلاة', 'إسلاميات عامة', 'التجويد', 'سنن مهجورة', 'مكتبة لِله نمضي']:
+              assert ('<span>' + w + '</span>') in out, w
+          p.write_text(out, encoding='utf-8')
+          print('ok', len(out))
+          PY
+      - name: Commit and remove this workflow
+        run: |
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git rm .github/workflows/home-sections.yml
+          git add index.html
+          git commit -m "Home: قسم أذكار (7 أزرار) وقسم أقسام أخرى (6 أزرار) [skip ci]"
+          git pull --rebase origin main || true
+          for i in 1 2 3; do git push origin HEAD:main && break; sleep 3; git pull --rebase origin main || true; done
