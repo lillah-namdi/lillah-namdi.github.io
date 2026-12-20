@@ -1,0 +1,71 @@
+name: mushaf-last-read
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/mushaf-last-read.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add last-read save and resume button to mushaf
+        run: |
+          base64 -d <<'B64EOF' | gunzip | python3 -
+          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
+          B64EOF
+      - name: Commit
+        run: |
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git add mushaf/index.html
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "حفظ آخر موضع قراءة في المصحف وزر متابعة القراءة"
+            git push
+          fi
