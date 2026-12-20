@@ -1,0 +1,45 @@
+name: deploy-update-meta
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Deploy version.json to Firebase Hosting
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          CI: "true"
+        run: |
+          set -e
+          mkdir -p firebase-public
+          cp version.json firebase-public/version.json
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
+          npx --yes firebase-tools@13.29.1 deploy --only hosting --project lillah-namdi --non-interactive
+
+      - name: Purge jsDelivr and verify live update URLs
+        run: |
+          set +e
+          curl -sS -m 30 "https://purge.jsdelivr.net/gh/mmr181669-ux/mmr181669-ux.github.io@main/version.json" | head -c 400; echo
+          curl -sS -m 30 "https://purge.jsdelivr.net/gh/mmr181669-ux/mmr181669-ux.github.io@main/downloads/lillah-namdi.apk" | head -c 400; echo
+          sleep 8
+          echo "== firebase version.json =="
+          curl -sS -m 30 -w "\nHTTP %{http_code}\n" "https://lillah-namdi.web.app/version.json?t=$(date +%s)"
+          echo "== jsdelivr version.json =="
+          curl -sS -m 30 -w "\nHTTP %{http_code}\n" "https://cdn.jsdelivr.net/gh/mmr181669-ux/mmr181669-ux.github.io@main/version.json"
+          echo "== jsdelivr apk =="
+          curl -sS -m 90 -o /tmp/jsd.apk -w "HTTP %{http_code} size=%{size_download}\n" "https://cdn.jsdelivr.net/gh/mmr181669-ux/mmr181669-ux.github.io@main/downloads/lillah-namdi.apk"
+          echo "jsdelivr sha256: $(sha256sum /tmp/jsd.apk 2>/dev/null | cut -d' ' -f1)"
