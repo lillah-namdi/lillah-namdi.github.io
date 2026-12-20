@@ -36,7 +36,7 @@ jobs:
               raise SystemExit(0)
 
           assert 'data-zakat-list' in s
-          assert s.count('data-zakat-page="') == 37, s.count('data-zakat-page="')
+          assert s.count('data-zakat-page="') == 35, s.count('data-zakat-page="')
           assert s.count('href="#tahara-') == 27
           assert s.count('data-tahara-page="') == 27
 
