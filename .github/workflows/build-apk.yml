@@ -3,12 +3,19 @@ name: build-apk
 on:
   workflow_dispatch:
   push:
-    paths:
-      - "android/**"
-      - ".github/workflows/build-apk.yml"
+    branches:
+      - main
+    paths-ignore:
+      - "downloads/**"
+      - "version.json"
+      - "README.md"
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: build-apk
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -21,6 +28,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -47,6 +56,14 @@ jobs:
           echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
           echo "$SDK/build-tools/35.0.0" >> "$GITHUB_PATH"
           ls "$SDK/platforms"
+
+      - name: Compute next version
+        id: version
+        run: |
+          CODE=$(node -e "let c=1;try{c=parseInt(JSON.parse(require('fs').readFileSync('version.json','utf8')).versionCode,10)||1}catch(e){};console.log(c+1)")
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "name=${CODE}.0" >> "$GITHUB_OUTPUT"
+          echo "next versionCode=$CODE versionName=${CODE}.0"
 
       - name: Ensure Firebase Android app and google-services.json
         env:
@@ -86,7 +103,7 @@ jobs:
           echo "KEYSTORE_PATH=$RUNNER_TEMP/lillah-release.keystore" >> "$GITHUB_ENV"
 
       - name: Build release APK
-        run: gradle -p android assembleRelease --no-daemon --stacktrace
+        run: gradle -p android assembleRelease --no-daemon --stacktrace -PappVersionCode=${{ steps.version.outputs.code }} -PappVersionName=${{ steps.version.outputs.name }}
 
       - name: Verify signed APK
         run: |
@@ -95,12 +112,51 @@ jobs:
           BT="$ANDROID_HOME/build-tools/35.0.0"
           test -f "$APK"
           "$BT/apksigner" verify --verbose --print-certs "$APK"
+          BADGING="$("$BT/aapt2" dump badging "$APK" | head -1)"
+          echo "$BADGING"
+          echo "$BADGING" | grep -q "versionCode='${{ steps.version.outputs.code }}'"
+          echo "$BADGING" | grep -q "versionName='${{ steps.version.outputs.name }}'"
           "$BT/aapt2" dump permissions "$APK" | tee /tmp/perms.txt
           grep -q "android.permission.POST_NOTIFICATIONS" /tmp/perms.txt
           grep -q "android.permission.INTERNET" /tmp/perms.txt
+          grep -q "android.permission.REQUEST_INSTALL_PACKAGES" /tmp/perms.txt
           unzip -l "$APK" | grep -q "assets/www/index.html"
           unzip -l "$APK" | grep -q "assets/www/prayer/index.html"
           ls -lh "$APK"
+
+      - name: Publish APK and version.json to GitHub Pages
+        run: |
+          set -e
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          CODE="${{ steps.version.outputs.code }}"
+          NAME="${{ steps.version.outputs.name }}"
+          mkdir -p downloads
+          cp "$APK" downloads/lillah-namdi.apk
+          CODE="$CODE" NAME="$NAME" node -e "
+            const fs = require('fs');
+            const crypto = require('crypto');
+            const data = fs.readFileSync('downloads/lillah-namdi.apk');
+            const json = {
+              versionCode: parseInt(process.env.CODE, 10),
+              versionName: process.env.NAME,
+              apkUrl: 'https://mmr181669-ux.github.io/downloads/lillah-namdi.apk',
+              sha256: crypto.createHash('sha256').update(data).digest('hex'),
+              size: data.length,
+              publishedAt: new Date().toISOString()
+            };
+            fs.writeFileSync('version.json', JSON.stringify(json, null, 2) + '\n');
+            console.log(JSON.stringify(json));
+          "
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads/lillah-namdi.apk version.json
+          if git diff --cached --quiet; then
+            echo "nothing to publish"
+            exit 0
+          fi
+          git commit -m "Publish APK ${NAME} (versionCode ${CODE})"
+          git pull --rebase origin main
+          git push origin HEAD:main
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

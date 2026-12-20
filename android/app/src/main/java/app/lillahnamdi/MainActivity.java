@@ -3,11 +3,20 @@ package app.lillahnamdi;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.DownloadManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.Settings;
 import android.view.Window;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
@@ -17,11 +26,22 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Toast;
 
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 
 import com.google.firebase.messaging.FirebaseMessaging;
+
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
     private static final String BASE = "file:///android_asset/www/";
@@ -29,11 +49,25 @@ public class MainActivity extends Activity {
     private static final int REQ_NOTIFICATIONS = 11;
     private static final int REQ_LOCATION = 12;
 
+    private static final String UPDATE_URL = "https://mmr181669-ux.github.io/version.json";
+    private static final String DEFAULT_APK_URL = "https://mmr181669-ux.github.io/downloads/lillah-namdi.apk";
+    private static final String PREFS = "lillah_updates";
+    private static final long CHECK_INTERVAL_MS = 12L * 60L * 60L * 1000L;
+    private static final String UPDATE_FILE_NAME = "lillah-update.apk";
+
     private WebView webView;
     private GeolocationPermissions.Callback pendingGeoCallback;
     private String pendingGeoOrigin;
     private boolean recovering = false;
     private boolean notificationDenied = false;
+
+    private DownloadManager downloadManager;
+    private BroadcastReceiver downloadReceiver;
+    private long pendingDownloadId = -1;
+    private boolean pendingInstallPermission = false;
+    private String remoteApkUrl = DEFAULT_APK_URL;
+    private String remoteVersionName = "";
+    private boolean updateDialogShowing = false;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -122,7 +156,239 @@ public class MainActivity extends Activity {
         });
         syncFcmToken();
 
+        setupUpdater();
+
         webView.loadUrl(urlForRoute(getIntent() == null ? null : getIntent().getStringExtra("route")));
+    }
+
+    private void setupUpdater() {
+        downloadManager = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+        pendingDownloadId = getSharedPreferences(PREFS, MODE_PRIVATE).getLong("downloadId", -1);
+        downloadReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                long id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
+                if (id != -1 && id == pendingDownloadId) {
+                    handleDownloadFinished(id);
+                }
+            }
+        };
+        IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(downloadReceiver, filter, Context.RECEIVER_EXPORTED);
+        } else {
+            registerReceiver(downloadReceiver, filter);
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (pendingInstallPermission && canInstallPackages()) {
+            pendingInstallPermission = false;
+            startUpdateDownload();
+        }
+        if (pendingDownloadId != -1) {
+            checkPendingDownload();
+        }
+        checkForUpdateIfDue();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (downloadReceiver != null) {
+            try {
+                unregisterReceiver(downloadReceiver);
+            } catch (Exception ignored) {
+            }
+            downloadReceiver = null;
+        }
+        super.onDestroy();
+    }
+
+    private long currentVersionCode() {
+        try {
+            if (Build.VERSION.SDK_INT >= 28) {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode();
+            }
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+        } catch (Exception error) {
+            return 0;
+        }
+    }
+
+    private void checkForUpdateIfDue() {
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        long now = System.currentTimeMillis();
+        long last = prefs.getLong("lastCheck", 0);
+        if (now - last < CHECK_INTERVAL_MS) return;
+        prefs.edit().putLong("lastCheck", now).apply();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                checkForUpdate();
+            }
+        }).start();
+    }
+
+    private void checkForUpdate() {
+        HttpURLConnection conn = null;
+        try {
+            URL url = new URL(UPDATE_URL + "?t=" + System.currentTimeMillis());
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setConnectTimeout(8000);
+            conn.setReadTimeout(8000);
+            conn.setUseCaches(false);
+            conn.setRequestProperty("Cache-Control", "no-cache");
+            int code = conn.getResponseCode();
+            if (code != 200) return;
+            StringBuilder body = new StringBuilder();
+            try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) body.append(line);
+            }
+            JSONObject json = new JSONObject(body.toString());
+            int remoteCode = json.optInt("versionCode", 0);
+            if (remoteCode <= currentVersionCode()) return;
+            String apkUrl = json.optString("apkUrl", DEFAULT_APK_URL);
+            if (apkUrl == null || apkUrl.isEmpty()) apkUrl = DEFAULT_APK_URL;
+            final String finalUrl = apkUrl;
+            final String versionName = json.optString("versionName", String.valueOf(remoteCode));
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    showUpdateDialog(versionName, finalUrl);
+                }
+            });
+        } catch (Exception ignored) {
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+    }
+
+    private void showUpdateDialog(String versionName, String apkUrl) {
+        if (isFinishing() || isDestroyed() || updateDialogShowing) return;
+        remoteVersionName = versionName;
+        remoteApkUrl = apkUrl;
+        updateDialogShowing = true;
+        new AlertDialog.Builder(this)
+                .setTitle("يوجد تحديث جديد")
+                .setMessage("الإصدار " + versionName + " متاح الآن.\nاضغط «تحديث الآن» لتنزيله وتثبيته فوق النسخة الحالية دون مسح بياناتك.")
+                .setPositiveButton("تحديث الآن", (dialog, which) -> beginUpdate())
+                .setNegativeButton("لاحقًا", (dialog, which) -> {
+                })
+                .setOnDismissListener(dialog -> updateDialogShowing = false)
+                .setCancelable(true)
+                .show();
+    }
+
+    private boolean canInstallPackages() {
+        if (Build.VERSION.SDK_INT >= 26) {
+            return getPackageManager().canRequestPackageInstalls();
+        }
+        return true;
+    }
+
+    private void beginUpdate() {
+        if (!canInstallPackages()) {
+            pendingInstallPermission = true;
+            Toast.makeText(this, "اسمح للتطبيق بتثبيت التحديثات ثم ارجع للتطبيق", Toast.LENGTH_LONG).show();
+            try {
+                Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()));
+                startActivity(intent);
+            } catch (Exception error) {
+                try {
+                    startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES));
+                } catch (Exception ignored) {
+                }
+            }
+            return;
+        }
+        startUpdateDownload();
+    }
+
+    private void startUpdateDownload() {
+        try {
+            File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+            if (dir != null) {
+                File old = new File(dir, UPDATE_FILE_NAME);
+                if (old.exists()) old.delete();
+            }
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(remoteApkUrl));
+            request.setTitle("تحديث لِله نمضي");
+            request.setDescription("جارٍ تنزيل التحديث " + remoteVersionName);
+            request.setMimeType("application/vnd.android.package-archive");
+            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            request.setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, UPDATE_FILE_NAME);
+            long id = downloadManager.enqueue(request);
+            setPendingDownloadId(id);
+            Toast.makeText(this, "بدأ تنزيل التحديث…", Toast.LENGTH_SHORT).show();
+        } catch (Exception error) {
+            Toast.makeText(this, "تعذر بدء تنزيل التحديث", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void setPendingDownloadId(long id) {
+        pendingDownloadId = id;
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putLong("downloadId", id).apply();
+    }
+
+    private void checkPendingDownload() {
+        DownloadManager.Query query = new DownloadManager.Query().setFilterById(pendingDownloadId);
+        Cursor cursor = null;
+        try {
+            cursor = downloadManager.query(query);
+            if (cursor == null || !cursor.moveToFirst()) {
+                setPendingDownloadId(-1);
+                return;
+            }
+            int status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+            if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                setPendingDownloadId(-1);
+                installDownloadedApk();
+            } else if (status == DownloadManager.STATUS_FAILED) {
+                setPendingDownloadId(-1);
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+    }
+
+    private void handleDownloadFinished(long id) {
+        DownloadManager.Query query = new DownloadManager.Query().setFilterById(id);
+        Cursor cursor = null;
+        try {
+            cursor = downloadManager.query(query);
+            if (cursor != null && cursor.moveToFirst()) {
+                int status = cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+                if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                    setPendingDownloadId(-1);
+                    installDownloadedApk();
+                } else if (status == DownloadManager.STATUS_FAILED) {
+                    setPendingDownloadId(-1);
+                    Toast.makeText(this, "تعذر تنزيل التحديث، حاول مرة أخرى", Toast.LENGTH_LONG).show();
+                }
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (cursor != null) cursor.close();
+        }
+    }
+
+    private void installDownloadedApk() {
+        try {
+            File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+            File file = dir == null ? null : new File(dir, UPDATE_FILE_NAME);
+            if (file == null || !file.exists()) return;
+            Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", file);
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(uri, "application/vnd.android.package-archive");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (Exception error) {
+            Toast.makeText(this, "تعذر فتح مثبّت التحديث", Toast.LENGTH_SHORT).show();
+        }
     }
 
     @Override

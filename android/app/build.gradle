@@ -3,6 +3,9 @@ plugins {
     id 'com.google.gms.google-services'
 }
 
+def appVersionCode = (project.findProperty("appVersionCode") ?: "2").toString().toInteger()
+def appVersionName = (project.findProperty("appVersionName") ?: "2.0").toString()
+
 android {
     namespace 'app.lillahnamdi'
     compileSdk 35
@@ -11,8 +14,8 @@ android {
         applicationId "app.lillahnamdi"
         minSdk 26
         targetSdk 35
-        versionCode 1
-        versionName "1.0"
+        versionCode appVersionCode
+        versionName appVersionName
     }
 
     signingConfigs {
