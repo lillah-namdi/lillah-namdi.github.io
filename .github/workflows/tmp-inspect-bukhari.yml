@@ -1,0 +1,37 @@
+name: tmp-inspect-bukhari
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect library file
+        run: |
+          python3 - <<'PY'
+          import re
+          p='library-lillah/index.html'
+          s=open(p,encoding='utf-8').read()
+          print('LEN',len(s))
+          for kw in ['صحيح البخاري','البخاري','bukhari','sw.js?v=','كتاب ','data-book','book-title','books']:
+              print('COUNT',repr(kw),s.count(kw))
+          for line in s.splitlines():
+              if 'sw.js?v=' in line or 'CACHE' in line:
+                  print('LINE>>>',line[:500])
+          idxs=[m.start() for m in re.finditer('صحيح البخاري',s)]
+          print('IDX count',len(idxs),idxs[:10])
+          shown=0
+          for i in idxs:
+              seg=s[max(0,i-300):i+500]
+              print('CTX',shown,'>>>',seg.replace('\n','\\n'))
+              shown+=1
+              if shown>=6: break
+          for kw in ['الوحي','بدء الوحي','كتاب الإيمان','كتاب الوضوء','المرضى','الطب']:
+              j=s.find(kw)
+              print('FIND',kw,j)
+              if j>=0:
+                  print('  CTX>>>',s[max(0,j-500):j+700].replace('\n','\\n'))
+          print('DONE')
+          PY
