@@ -1,0 +1,217 @@
+name: add-tahara-buttons
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add tahara buttons, pages and text
+        run: |
+          python3 - <<'PY'
+          # -*- coding: utf-8 -*-
+          import re, sys, html, base64, gzip
+
+          b64 = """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"""
+
+          titles = [
+              "المياه وأقسامها", "النجاسة", "التطهير", "قضاء الحاجة", "سنن الفطرة", "الوضوء", "فرائض الوضوء",
+              "سنن الوضوء", "نواقض الوضوء", "ما لا ينقض الوضوء", "ما يجب له الوضوء", "ما يستحب له الوضوء",
+              "المسح على الخفين", "الغسل", "يجب الغسل لأمور خمسة", "ما يحرم على الجنب", "الأغسال المستحبة",
+              "أركان الغسل", "سنن الغسل", "غسل المرأة", "مسائل تتعلق بالغسل", "التيمم", "المسح على الجبيرة ونحوها",
+              "الحيض", "النفاس", "ما يحرم على الحائض والنفساء", "الاستحاضة",
+          ]
+          assert len(titles) == 27
+
+          p = 'library-lillah/index.html'
+          s = open(p, encoding='utf-8').read()
+          if 'data-tahara-page' in s:
+              print('already applied'); sys.exit(0)
+
+          old = (
+              '<section class="full" data-fiqh-page="1" hidden>\n'
+              '  <div class="page-head">\n'
+              '    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>\n'
+              '    <h1>الطهارة</h1>\n'
+              '  </div>\n'
+              '</section>'
+          )
+          if s.count(old) != 1:
+              print('fiqh-1 block not found exactly once:', s.count(old)); sys.exit(1)
+          rows = '\n'.join(
+              '    <a class="fiqh-row" href="#tahara-%d"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">%s</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>' % (i + 1, t)
+              for i, t in enumerate(titles)
+          )
+          new = (
+              '<section class="full" data-fiqh-page="1" hidden>\n'
+              '  <div class="page-head">\n'
+              '    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>\n'
+              '    <h1>الطهارة</h1>\n'
+              '  </div>\n'
+              '  <div class="fiqh-list" data-tahara-list>\n'
+              + rows + '\n'
+              '  </div>\n'
+              '</section>'
+          )
+          pages = '\n'.join(
+              '<section class="full" data-tahara-page="%d" hidden>\n'
+              '  <div class="page-head">\n'
+              '    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>\n'
+              '    <h1>%s</h1>\n'
+              '  </div>\n'
+              '</section>' % (i + 1, t)
+              for i, t in enumerate(titles)
+          )
+          s = s.replace(old, new + '\n' + pages, 1)
+
+          reps = [
+              (
+                  '  var chapters = root.querySelectorAll("[data-fiqh-page]");\n  var bukhariChapters = root.querySelectorAll("[data-bukhari-page]");',
+                  '  var chapters = root.querySelectorAll("[data-fiqh-page]");\n  var taharaChapters = root.querySelectorAll("[data-tahara-page]");\n  var bukhariChapters = root.querySelectorAll("[data-bukhari-page]");',
+              ),
+              (
+                  '    var chapter = null;\n    var bChapter = null;',
+                  '    var chapter = null;\n    var tChapter = null;\n    var bChapter = null;',
+              ),
+              (
+                  '    var fiqhMatch = /^fiqh-[0-9]+$/.exec(hash);\n    var bukhariMatch = /^bukhari-([0-9]+)$/.exec(hash);',
+                  '    var fiqhMatch = /^fiqh-[0-9]+$/.exec(hash);\n    var taharaMatch = /^tahara-([0-9]+)$/.exec(hash);\n    var bukhariMatch = /^bukhari-([0-9]+)$/.exec(hash);',
+              ),
+              (
+                  '    if (fiqhMatch) {\n      var fiqhKey = hash.slice(5);\n      Array.prototype.forEach.call(chapters, function (page) {\n        if (!chapter && page.getAttribute("data-fiqh-page") === fiqhKey) chapter = page;\n      });\n    } else if (bukhariMatch) {',
+                  '    if (fiqhMatch) {\n      var fiqhKey = hash.slice(5);\n      Array.prototype.forEach.call(chapters, function (page) {\n        if (!chapter && page.getAttribute("data-fiqh-page") === fiqhKey) chapter = page;\n      });\n    } else if (taharaMatch) {\n      var taharaKey = taharaMatch[1];\n      Array.prototype.forEach.call(taharaChapters, function (page) {\n        if (!tChapter && page.getAttribute("data-tahara-page") === taharaKey) tChapter = page;\n      });\n    } else if (bukhariMatch) {',
+              ),
+              (
+                  '    if (list) list.hidden = !!(chosen || chapter || bChapter || mChapter || iChapter);\n    Array.prototype.forEach.call(items, function (item) { item.hidden = item !== chosen; });\n    Array.prototype.forEach.call(chapters, function (page) { page.hidden = page !== chapter; });\n    Array.prototype.forEach.call(bukhariChapters, function (page) { page.hidden = page !== bChapter; });',
+                  '    if (list) list.hidden = !!(chosen || chapter || tChapter || bChapter || mChapter || iChapter);\n    Array.prototype.forEach.call(items, function (item) { item.hidden = item !== chosen; });\n    Array.prototype.forEach.call(chapters, function (page) { page.hidden = page !== chapter; });\n    Array.prototype.forEach.call(taharaChapters, function (page) { page.hidden = page !== tChapter; });\n    Array.prototype.forEach.call(bukhariChapters, function (page) { page.hidden = page !== bChapter; });',
+              ),
+              (
+                  '    if ((chosen || chapter || bChapter || mChapter || iChapter) && window.scrollTo) window.scrollTo(0, 0);',
+                  '    if ((chosen || chapter || tChapter || bChapter || mChapter || iChapter) && window.scrollTo) window.scrollTo(0, 0);',
+              ),
+          ]
+          for a, b in reps:
+              if s.count(a) != 1:
+                  print('JS anchor not found exactly once:', a[:60], s.count(a)); sys.exit(1)
+              s = s.replace(a, b, 1)
+
+          # Styling for the long-form reading page (same reading-card look as the app)
+          css_anchor = '.fiqh-row .fiqh-chev .ic { width: 1rem; height: 1rem; color: var(--app-muted); transform: rotate(180deg); }\n'
+          css_add = (
+              '.fiqh-read { display: grid; gap: 0.7rem; padding: 1.15rem 1.1rem; border-radius: 1.7rem; border: 1px solid rgba(201, 167, 93, 0.34); background: linear-gradient(180deg, #fdfbf1 0%, #f8f2e1 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 6px rgba(23, 64, 47, 0.05), 0 26px 50px -34px rgba(7, 40, 30, 0.6); color: #17402f; }\n'
+              '.fiqh-p { margin: 0; font-family: var(--font-quran); font-size: calc(1.04rem * min(var(--fs), 1.15)); line-height: 2; color: #17402f; text-align: start; overflow-wrap: break-word; word-break: normal; hyphens: none; }\n'
+              '.fiqh-h { margin: 0.35rem 0 0; font-family: var(--font-display); font-size: 1.08rem; font-weight: 600; line-height: 1.5; color: var(--app-green); }\n'
+              '.fiqh-h2 { margin: 0; font-family: var(--font-display); font-size: 1rem; font-weight: 600; line-height: 1.5; color: #17402f; }\n'
+              '.fiqh-notes { display: grid; gap: 0.35rem; padding-top: 0.7rem; border-top: 1px dashed rgba(23, 64, 47, 0.2); }\n'
+              '.fiqh-sep { margin: 0; font-size: 0.75rem; line-height: 1.4; color: #6b8072; letter-spacing: 0.02em; }\n'
+              '.fiqh-note { margin: 0; font-family: var(--font-quran); font-size: calc(0.86rem * var(--fs)); line-height: 1.85; color: #3f5c4d; text-align: start; }\n'
+          )
+          if s.count(css_anchor) != 1:
+              print('css anchor not found'); sys.exit(1)
+          s = s.replace(css_anchor, css_anchor + css_add, 1)
+
+          # Full text of «المياه وأقسامها» into tahara page 1
+          text = gzip.decompress(base64.b64decode(b64)).decode('utf-8')
+          lines = text.split('\n')
+          assert lines[0].strip() == 'المياه وأقسامها'
+          headmap = {1: 'fiqh-h', 2: 'fiqh-h2', 18: 'fiqh-h', 28: 'fiqh-h', 32: 'fiqh-h', 46: 'fiqh-h'}
+          blocks = []
+          i = 1
+          in_notes = False
+          while i < len(lines):
+              raw = lines[i]
+              idx = i
+              i += 1
+              line = raw.strip()
+              if not line:
+                  continue
+              if line == '__________':
+                  blocks.append('<div class="fiqh-notes">')
+                  blocks.append('<p class="fiqh-sep">__________</p>')
+                  in_notes = True
+                  continue
+              if in_notes:
+                  blocks.append('<p class="fiqh-note">%s</p>' % html.escape(line, quote=False))
+                  if i >= len(lines) or not lines[i].strip():
+                      blocks.append('</div>')
+                      in_notes = False
+                  continue
+              cls = headmap.get(idx, 'fiqh-p')
+              blocks.append('<p class="%s">%s</p>' % (cls, html.escape(line, quote=False)))
+          if in_notes:
+              blocks.append('</div>')
+          body = '\n'.join('    ' + b for b in blocks)
+
+          old_page = (
+              '<section class="full" data-tahara-page="1" hidden>\n'
+              '  <div class="page-head">\n'
+              '    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>\n'
+              '    <h1>المياه وأقسامها</h1>\n'
+              '  </div>\n'
+              '</section>'
+          )
+          if s.count(old_page) != 1:
+              print('tahara page 1 not found'); sys.exit(1)
+          new_page = (
+              '<section class="full" data-tahara-page="1" hidden>\n'
+              '  <div class="page-head">\n'
+              '    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>\n'
+              '    <h1>المياه وأقسامها</h1>\n'
+              '  </div>\n'
+              '  <article class="fiqh-read" data-tahara-body>\n'
+              + body + '\n'
+              '  </article>\n'
+              '</section>'
+          )
+          s = s.replace(old_page, new_page, 1)
+          open(p, 'w', encoding='utf-8').write(s)
+
+          # Validate the written file
+          s = open(p, encoding='utf-8').read()
+          sec = re.search(r'<section class="full" data-fiqh-page="1" hidden>(.*?)</section>', s, re.S).group(1)
+          rows_found = re.findall(r'href="#tahara-(\d+)".*?<span class="fiqh-title">([^<]*)</span>', sec)
+          assert len(rows_found) == 27, len(rows_found)
+          assert [t for _, t in rows_found] == titles
+          pages_found = re.findall(r'<section class="full" data-tahara-page="(\d+)" hidden>(.*?)</section>', s, re.S)
+          assert len(pages_found) == 27, len(pages_found)
+          for idx, (num, body_html) in enumerate(pages_found, 1):
+              assert num == str(idx)
+              assert '<a class="back" href="#fiqh-1">' in body_html and '<span>الطهارة</span>' in body_html
+              assert '<h1>%s</h1>' % titles[idx - 1] in body_html
+              stripped = re.sub(r'<div class="page-head">.*?</div>|<article class="fiqh-read" data-tahara-body>.*?</article>|<[^>]+>', '', body_html, flags=re.S).strip()
+              assert stripped == '', (idx, stripped)
+          art = re.search(r'<section class="full" data-tahara-page="1" hidden>.*?<article class="fiqh-read" data-tahara-body>(.*?)</article>', s, re.S).group(1)
+          got = [html.unescape(x).strip() for x in re.findall(r'<p class="[^"]+">(.*?)</p>', art, re.S)]
+          src = [l.strip() for l in text.split('\n') if l.strip() and l.strip() != 'المياه وأقسامها']
+          assert got == src, (len(got), len(src))
+          print('validated: 27 pages, 56 text lines identical to source, back links ok')
+
+          PY
+      - name: Check JS syntax
+        run: |
+          python3 - <<'PY'
+          import re
+          s = open('library-lillah/index.html', encoding='utf-8').read()
+          scripts = re.findall(r'<script>(.*?)</script>', s, re.S)
+          open('/tmp/lib_script_check.js', 'w').write(scripts[-1])
+          PY
+          node --check /tmp/lib_script_check.js
+      - name: Commit and push
+        run: |
+          set -e
+          git config user.name pally
+          git config user.email pally@users.noreply.github.com
+          git add library-lillah/index.html
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "أزرار الطهارة وصفحة «المياه وأقسامها» بنصها الكامل في مكتبة لِله نمضي [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+          git log -1 --format='%H %s'
