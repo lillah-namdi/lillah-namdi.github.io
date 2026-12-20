@@ -1,0 +1,61 @@
+name: library-hadith-books
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build data and patch library
+        run: python3 .github/scripts/library_hadith_books.py --root .
+      - name: Verify output
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          root = "library-lillah/data"
+          m = json.load(open(os.path.join(root, "manifest.json"), encoding="utf-8"))
+          total_books = 0
+          total_h = 0
+          empties = 0
+          for c in m["collections"]:
+              total_books += len(c["books"])
+              for b in c["books"]:
+                  p = os.path.join(root, c["id"], b["id"] + ".json")
+                  assert os.path.exists(p), p
+                  d = json.load(open(p, encoding="utf-8"))
+                  assert len(d["h"]) == b["count"], (c["id"], b["id"])
+                  total_h += len(d["h"])
+                  empties += sum(1 for _, t in d["h"] if not str(t).strip())
+          assert total_books == 239, total_books
+          assert total_h == 26901, total_h
+          assert empties == 0, empties
+          s = open("library-lillah/index.html", encoding="utf-8").read()
+          assert "data-hadith-dynamic" in s
+          assert '<h2 class="block-title">كتب الحديث</h2>' in s
+          assert not re.search(r"<section[^>]*data-muslim-page", s)
+          for n in ["6", "7", "8", "9"]:
+              assert 'data-library-item="%s"' % n in s
+          bk = 0
+          for p in re.finditer(r'<section class="full" data-bukhari-page="\d+" hidden>', s):
+              end = s.find("</section>", p.end())
+              bk += s[p.end():end].count('<a class="fiqh-row"')
+          assert bk == 7658, bk
+          sw = open("sw.js", encoding="utf-8").read()
+          assert "lillah-namdi-v2" in sw
+          print("VERIFY OK: books", total_books, "hadiths", total_h, "bukhari buttons", bk)
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add library-lillah sw.js
+          if git diff --cached --quiet; then
+            echo "no changes"
+            exit 0
+          fi
+          git commit -m "أضف نصوص صحيح مسلم والسنن الأربعة إلى مكتبة لِله نمضي [skip ci]"
+          git push
