@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Adds buttons + empty pages for Bukhari books (idempotent, appends only missing):
 #   الإيمان 1-51, الوضوء 1-114, الغسل 1-46, الحيض 1-40, التيمم 1-15,
-#   الصلاة 1-170, مواقيت الصلاة 1-85
+#   الصلاة 1-170, مواقيت الصلاة 1-85, الأذان 1-279
 # and bumps the /sw.js cache version to 65.
 import re, html, sys, pathlib
 
@@ -63,6 +63,7 @@ books = [
     (7, 'tayammum', 'كتاب التيمم', 15),
     (8, 'salah', 'كتاب الصلاة', 170),
     (9, 'mawaqit', 'كتاب مواقيت الصلاة', 85),
+    (10, 'adhan', 'كتاب الأذان', 279),
 ]
 for page, ns, label, count in books:
     s = add_book(s, page, ns, label, count)
@@ -75,7 +76,7 @@ def once(old, new, label):
     s = s.replace(old, new, 1)
     changed = True
 
-names = ['iman', 'wudu', 'ghusl', 'hayd', 'tayammum', 'salah', 'mawaqit']
+names = ['iman', 'wudu', 'ghusl', 'hayd', 'tayammum', 'salah', 'mawaqit', 'adhan']
 
 for ns in names:
     if ('var %sChapters' % ns) not in s:
@@ -107,7 +108,7 @@ for ns in names:
              ns + ' hide loop')
 
 line_old = next(l for l in s.split('\n') if 'if (list) list.hidden' in l)
-if ('%sChapter' % 'mawaqit') not in line_old:
+if any(('|| %sChapter' % ns) not in line_old for ns in names):
     add = ''.join(' || %sChapter' % ns for ns in names if ('|| %sChapter' % ns) not in line_old)
     line_new = line_old[:-2] + add + line_old[-2:]
     once(line_old, line_new, 'list.hidden')
