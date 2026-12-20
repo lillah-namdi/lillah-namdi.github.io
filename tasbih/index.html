@@ -344,6 +344,25 @@ html[data-lillah-theme="dark"] .time-chip b { color: var(--app-gold); }
 .tasbih-count { font-family: var(--font-display); font-size: 2.6rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--app-gold-soft); }
 .tasbih-hint { font-size: 0.8rem; color: rgba(246, 243, 230, 0.72); }
 .tasbih[data-complete="1"] { box-shadow: inset 0 0 0 2px var(--app-gold); }
+.tasbih-tools { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-block-end: 0.65rem; }
+.tasbih-add { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; min-height: 2.6rem; padding: 0 1rem; border-radius: 999px; border: 1px dashed var(--app-green); background: var(--app-card); color: var(--app-green); font: inherit; font-size: 0.88rem; font-weight: 800; cursor: pointer; }
+html[data-lillah-theme="dark"] .tasbih-add { border-color: var(--app-gold); color: var(--app-gold); }
+.tasbih-form { display: grid; gap: 0.5rem; margin-block-end: 0.7rem; padding: 0.85rem; border-radius: 1.2rem; border: 1px solid var(--app-line); background: var(--app-card); box-shadow: var(--app-shadow); }
+.tasbih-form label { font-size: 0.8rem; font-weight: 700; color: var(--app-muted); }
+.tasbih-form textarea, .tasbih-form input[type="number"] { width: 100%; min-height: 2.8rem; padding: 0.5rem 0.75rem; border-radius: 0.9rem; border: 1px solid var(--app-line); background: var(--app-card-2); color: var(--app-ink); font: inherit; font-size: 0.92rem; }
+.tasbih-form textarea { resize: vertical; line-height: 1.8; }
+.tasbih-target-row { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
+.tasbih-target-row input { flex: 1 1 6rem; min-width: 0; }
+.tasbih-preset { min-height: 2.4rem; padding: 0 0.8rem; border-radius: 999px; border: 1px solid var(--app-line); background: var(--app-card-2); color: var(--app-ink); font: inherit; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+.tasbih-preset[aria-pressed="true"] { background: var(--app-green); border-color: transparent; color: var(--app-on-green); }
+html[data-lillah-theme="dark"] .tasbih-preset[aria-pressed="true"] { background: var(--app-gold); color: #08221b; }
+.tasbih-name { margin: 0 0 0.55rem; font-family: var(--font-quran); font-size: calc(1.05rem * var(--fs)); line-height: 1.9; text-align: center; color: var(--app-ink); }
+.tasbih-chips { display: flex; gap: 0.4rem; overflow-x: auto; padding-block-end: 0.25rem; margin-block-end: 0.65rem; scrollbar-width: none; }
+.tasbih-chips::-webkit-scrollbar { display: none; }
+.tasbih-chip { flex: 0 0 auto; max-width: 16rem; min-height: 2.5rem; padding: 0 0.9rem; border-radius: 999px; border: 1px solid var(--app-line); background: var(--app-card); color: var(--app-ink); font: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tasbih-chip[aria-pressed="true"] { background: var(--app-green); border-color: transparent; color: var(--app-on-green); }
+html[data-lillah-theme="dark"] .tasbih-chip[aria-pressed="true"] { background: var(--app-gold); color: #08221b; }
+
 .seg { display: inline-flex; gap: 0.2rem; padding: 0.22rem; border-radius: 999px; background: var(--app-card-2); border: 1px solid var(--app-line); flex-wrap: wrap; }
 .seg button { min-height: 2.4rem; padding: 0 0.9rem; border: 0; border-radius: 999px; background: transparent; color: var(--app-ink); font: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer; }
 .seg button[aria-pressed="true"] { background: var(--app-green); color: var(--app-on-green); }
@@ -696,8 +715,26 @@ APP:STYLES
   <a class="back" href="/more"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>المزيد</span></a>
   <h1>السبحة</h1>
 </div>
+<div class="tasbih-tools full"><button type="button" class="tasbih-add" data-tasbih-add aria-expanded="false">+ إضافة ذكر</button></div>
+<form class="tasbih-form full" data-tasbih-form hidden>
+  <label for="tasbih-new-text">نص الذكر</label>
+  <textarea id="tasbih-new-text" data-tasbih-new-text rows="2" placeholder="مثل: سبحان الله وبحمده"></textarea>
+  <label for="tasbih-new-target">هدف العدد (اختياري)</label>
+  <div class="tasbih-target-row">
+    <input id="tasbih-new-target" data-tasbih-new-target type="number" min="1" inputmode="numeric" placeholder="مثال: ٣٣">
+    <button type="button" class="tasbih-preset" data-tasbih-preset="33" aria-pressed="false">٣٣</button>
+    <button type="button" class="tasbih-preset" data-tasbih-preset="100" aria-pressed="false">١٠٠</button>
+    <button type="button" class="tasbih-preset" data-tasbih-preset="0" aria-pressed="false">مفتوح</button>
+  </div>
+  <div class="row">
+    <button type="submit" class="btn">إضافة</button>
+    <button type="button" class="btn ghost" data-tasbih-cancel>إلغاء</button>
+  </div>
+</form>
+<div class="tasbih-chips full" data-tasbih-chips role="group" aria-label="الأذكار" hidden></div>
 <section class="card" id="tasbih-page">
   <div class="card-head"><h2>السبحة</h2><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-beads"></use></svg></div>
+  <p class="tasbih-name" data-tasbih-name hidden></p>
   <button type="button" class="tasbih" data-tasbih aria-label="اضغط للتسبيح">
     <span class="tasbih-count" data-tasbih-count>٠</span>
     <span class="tasbih-hint">اضغط للتسبيح</span>
@@ -1018,30 +1055,151 @@ APP:STYLES
 
   var tasbih = one("[data-tasbih]");
   if (tasbih) {
-    var tCount = load("tasbih", 0) || 0;
-    var tTarget = load("tasbihTarget", 33);
+    var tDefCount = load("tasbih", 0) || 0;
+    var tDefTarget = load("tasbihTarget", 33);
+    var tCustoms = load("tasbihCustoms", []);
+    if (!Array.isArray(tCustoms)) tCustoms = [];
+    var tActive = load("tasbihActive", "default");
+    var tCount = 0;
+    var tTarget = 33;
     var tLabel = one("[data-tasbih-count]");
+    var tName = one("[data-tasbih-name]");
+    var tChips = one("[data-tasbih-chips]");
+    var tForm = one("[data-tasbih-form]");
+    var tAddBtn = one("[data-tasbih-add]");
+    var tText = one("[data-tasbih-new-text]");
+    var tTargetInput = one("[data-tasbih-new-target]");
+    function currentCustom() {
+      if (tActive === "default") return null;
+      for (var i = 0; i < tCustoms.length; i++) {
+        if (tCustoms[i] && tCustoms[i].id === tActive) return tCustoms[i];
+      }
+      return null;
+    }
+    function saveCustoms() { save("tasbihCustoms", tCustoms); }
+    function loadActive() {
+      var c = currentCustom();
+      if (c) {
+        tCount = Number(c.count) || 0;
+        tTarget = Number(c.target) || 0;
+      } else {
+        tActive = "default";
+        tCount = tDefCount;
+        tTarget = tDefTarget;
+      }
+    }
+    function storeCount() {
+      var c = currentCustom();
+      if (c) {
+        c.count = tCount;
+        c.target = tTarget;
+        saveCustoms();
+      } else {
+        tDefCount = tCount;
+        tDefTarget = tTarget;
+        save("tasbih", tDefCount);
+        save("tasbihTarget", tDefTarget);
+      }
+    }
+    function syncTargetButtons() {
+      all("[data-tasbih-target]").forEach(function (b) {
+        b.setAttribute("aria-pressed", Number(b.getAttribute("data-tasbih-target")) === tTarget ? "true" : "false");
+      });
+    }
+    function paintChips() {
+      if (!tChips) return;
+      tChips.innerHTML = "";
+      if (!tCustoms.length) { tChips.hidden = true; return; }
+      tChips.hidden = false;
+      var items = [{ id: "default", text: "التسبيح" }].concat(tCustoms.map(function (d) {
+        return { id: d.id, text: String(d.text || "") };
+      }));
+      items.forEach(function (item) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "tasbih-chip";
+        b.setAttribute("data-tasbih-pick", item.id);
+        b.setAttribute("aria-pressed", item.id === tActive ? "true" : "false");
+        b.textContent = item.text;
+        b.addEventListener("click", function () {
+          tActive = item.id;
+          save("tasbihActive", tActive);
+          loadActive();
+          paintChips();
+          paintTasbih();
+        });
+        tChips.appendChild(b);
+      });
+    }
     function paintTasbih() {
       if (tLabel) tLabel.textContent = ar(tCount);
       tasbih.setAttribute("data-complete", tTarget > 0 && tCount >= tTarget ? "1" : "0");
+      if (tName) {
+        var c = currentCustom();
+        if (c) { tName.textContent = String(c.text || ""); tName.hidden = false; }
+        else { tName.textContent = ""; tName.hidden = true; }
+      }
     }
+    loadActive();
+    syncTargetButtons();
     all("[data-tasbih-target]").forEach(function (b) {
       var value = Number(b.getAttribute("data-tasbih-target"));
-      b.setAttribute("aria-pressed", value === tTarget ? "true" : "false");
       b.addEventListener("click", function () {
         tTarget = value;
-        save("tasbihTarget", tTarget);
-        all("[data-tasbih-target]").forEach(function (other) { other.setAttribute("aria-pressed", other === b ? "true" : "false"); });
+        storeCount();
+        syncTargetButtons();
         paintTasbih();
       });
     });
     tasbih.addEventListener("click", function () {
       tCount = tTarget > 0 && tCount >= tTarget ? 1 : tCount + 1;
-      save("tasbih", tCount);
+      storeCount();
       paintTasbih();
     });
     var resetBtn = one("[data-tasbih-reset]");
-    if (resetBtn) resetBtn.addEventListener("click", function () { tCount = 0; save("tasbih", tCount); paintTasbih(); });
+    if (resetBtn) resetBtn.addEventListener("click", function () { tCount = 0; storeCount(); paintTasbih(); });
+    if (tAddBtn && tForm) {
+      var closeForm = function () {
+        tForm.hidden = true;
+        tAddBtn.setAttribute("aria-expanded", "false");
+      };
+      tAddBtn.addEventListener("click", function () {
+        tForm.hidden = !tForm.hidden;
+        tAddBtn.setAttribute("aria-expanded", tForm.hidden ? "false" : "true");
+        if (!tForm.hidden && tText) tText.focus();
+      });
+      var cancelBtn = one("[data-tasbih-cancel]", tForm);
+      if (cancelBtn) cancelBtn.addEventListener("click", closeForm);
+      all("[data-tasbih-preset]", tForm).forEach(function (b) {
+        b.addEventListener("click", function () {
+          var val = b.getAttribute("data-tasbih-preset");
+          if (tTargetInput) tTargetInput.value = val === "0" ? "" : val;
+          all("[data-tasbih-preset]", tForm).forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        });
+      });
+      tForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var text = tText ? tText.value.replace(/\s+/g, " ").trim() : "";
+        if (!text) { if (tText) tText.focus(); return; }
+        var target = tTargetInput ? Number(tTargetInput.value) : 0;
+        if (!isFinite(target) || target < 0) target = 0;
+        target = Math.floor(target);
+        var id = "d" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36);
+        tCustoms.push({ id: id, text: text, target: target, count: 0 });
+        saveCustoms();
+        tActive = id;
+        save("tasbihActive", tActive);
+        if (tText) tText.value = "";
+        if (tTargetInput) tTargetInput.value = "";
+        all("[data-tasbih-preset]", tForm).forEach(function (o) { o.setAttribute("aria-pressed", "false"); });
+        closeForm();
+        loadActive();
+        paintChips();
+        syncTargetButtons();
+        paintTasbih();
+      });
+    }
+    paintChips();
     paintTasbih();
   }
 
