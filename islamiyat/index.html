@@ -710,6 +710,7 @@ APP:STYLES
     <a class="tile t-clay" href="#islamiyat-10"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-bed"></use></svg><span>الوتر وقيام الليل</span></a>
     <a class="tile t-dusk" href="#islamiyat-11"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sunrise"></use></svg><span>النوافل</span></a>
     <a class="tile t-olive" href="#islamiyat-12"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-beads"></use></svg><span>سنن</span></a>
+    <a class="tile t-sage" href="/learn-salah"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mosque"></use></svg><span>تعلّم الصلاة</span></a>
   </div>
 </section>
 <section class="full" data-islamiyat-item="1" hidden>
@@ -1984,7 +1985,7 @@ APP:STYLES
 
   if ("serviceWorker" in navigator && window.isSecureContext) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("/sw.js?v=59", { updateViaCache: "none", scope: "/" }).then(function (reg) {
+      navigator.serviceWorker.register("/sw.js?v=60", { updateViaCache: "none", scope: "/" }).then(function (reg) {
         if (reg && reg.update) return reg.update();
         return null;
       }).catch(function () {});
