@@ -285,7 +285,8 @@
       opts[i].setAttribute("aria-pressed", opts[i].getAttribute("data-lang") === lang ? "true" : "false");
     }
     var cur = document.querySelectorAll("[data-lang-current]");
-    for (var j = 0; j < cur.length; j++) cur[j].textContent = CODES[lang] ? CODES[lang].name : "";
+    var curName = lang === "ar" ? "اللغة العربية" : (CODES[lang] ? CODES[lang].name : "");
+    for (var j = 0; j < cur.length; j++) cur[j].textContent = curName;
   }
 
   function applyDirs() {
