@@ -359,7 +359,10 @@ html[data-lillah-theme="dark"] .tasbih-preset[aria-pressed="true"] { background:
 .tasbih-name { margin: 0 0 0.55rem; font-family: var(--font-quran); font-size: calc(1.05rem * var(--fs)); line-height: 1.9; text-align: center; color: var(--app-ink); }
 .tasbih-chips { display: flex; gap: 0.4rem; overflow-x: auto; padding-block-end: 0.25rem; margin-block-end: 0.65rem; scrollbar-width: none; }
 .tasbih-chips::-webkit-scrollbar { display: none; }
-.tasbih-chip { flex: 0 0 auto; max-width: 16rem; min-height: 2.5rem; padding: 0 0.9rem; border-radius: 999px; border: 1px solid var(--app-line); background: var(--app-card); color: var(--app-ink); font: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tasbih-chip { flex: 0 0 auto; max-width: 16rem; min-height: 2.5rem; padding: 0 0.9rem; border-radius: 999px; border: 1px solid var(--app-line); background: var(--app-card); color: var(--app-ink); font: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; overflow: hidden; white-space: nowrap; }
+.tasbih-chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tasbih-chip-count { flex: none; font-variant-numeric: tabular-nums; opacity: 0.85; }
+.tasbih-chip[aria-pressed="true"] .tasbih-chip-count { opacity: 0.95; }
 .tasbih-chip[aria-pressed="true"] { background: var(--app-green); border-color: transparent; color: var(--app-on-green); }
 html[data-lillah-theme="dark"] .tasbih-chip[aria-pressed="true"] { background: var(--app-gold); color: #08221b; }
 
@@ -1106,6 +1109,24 @@ APP:STYLES
         b.setAttribute("aria-pressed", Number(b.getAttribute("data-tasbih-target")) === tTarget ? "true" : "false");
       });
     }
+    function chipCount(id) {
+      if (id === "default") return Number(tDefCount) || 0;
+      for (var i = 0; i < tCustoms.length; i++) {
+        if (tCustoms[i] && tCustoms[i].id === id) return Number(tCustoms[i].count) || 0;
+      }
+      return 0;
+    }
+    function paintChipCounts() {
+      if (!tChips) return;
+      all("[data-tasbih-pick]", tChips).forEach(function (b) {
+        var id = b.getAttribute("data-tasbih-pick");
+        var n = chipCount(id);
+        var c = one(".tasbih-chip-count", b);
+        if (c) c.textContent = ar(n);
+        var nm = one(".tasbih-chip-name", b);
+        if (nm) b.setAttribute("aria-label", nm.textContent + " " + ar(n));
+      });
+    }
     function paintChips() {
       if (!tChips) return;
       tChips.innerHTML = "";
@@ -1120,7 +1141,15 @@ APP:STYLES
         b.className = "tasbih-chip";
         b.setAttribute("data-tasbih-pick", item.id);
         b.setAttribute("aria-pressed", item.id === tActive ? "true" : "false");
-        b.textContent = item.text;
+        var nm = document.createElement("span");
+        nm.className = "tasbih-chip-name";
+        nm.textContent = item.text;
+        var ct = document.createElement("span");
+        ct.className = "tasbih-chip-count";
+        ct.textContent = ar(chipCount(item.id));
+        b.appendChild(nm);
+        b.appendChild(ct);
+        b.setAttribute("aria-label", item.text + " " + ar(chipCount(item.id)));
         b.addEventListener("click", function () {
           tActive = item.id;
           save("tasbihActive", tActive);
@@ -1133,6 +1162,7 @@ APP:STYLES
     }
     function paintTasbih() {
       if (tLabel) tLabel.textContent = ar(tCount);
+      paintChipCounts();
       tasbih.setAttribute("data-complete", tTarget > 0 && tCount >= tTarget ? "1" : "0");
       if (tName) {
         var c = currentCustom();
