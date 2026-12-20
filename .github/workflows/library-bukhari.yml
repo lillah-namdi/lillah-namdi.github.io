@@ -1,9 +1,14 @@
 name: library-bukhari
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "library-lillah/index.html"
+      - ".github/workflows/library-bukhari.yml"
 
 permissions:
   contents: write
+  actions: write
 jobs:
   edit:
     runs-on: ubuntu-latest
@@ -126,3 +131,8 @@ print("patched: rows=", s.count('class="fiqh-row"'), "bukhari pages=", s.count("
             git pull --rebase origin main || true
             git push
           fi
+      - name: Trigger APK build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -sS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/mmr181669-ux/mmr181669-ux.github.io/actions/workflows/build-apk.yml/dispatches -d '{"ref":"main"}'
