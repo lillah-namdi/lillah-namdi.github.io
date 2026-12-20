@@ -1,0 +1,108 @@
+name: salah-reader
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild salah-adhkar page with the adhkar reader layout
+        run: |
+          python3 - <<'PY'
+          import re, json
+
+          p = "salah-adhkar/index.html"
+          s = open(p, encoding="utf-8").read()
+          assert '<article class="dhikr"' in s and '<article class="rd-card"' not in s, "already converted"
+          arts = re.findall(r'<article class="dhikr" data-dhikr="(sp\d+)" data-target="(\d+)">\s*<p class="dhikr-text">(.*?)</p>', s, re.S)
+          assert len(arts) == 16, len(arts)
+
+          def strip(t):
+              t = re.sub(r'[\u064B-\u0652\u0670\u0640]', '', t)
+              t = re.sub(r'[\u0623\u0625\u0622]', '\u0627', t)
+              t = re.sub(r'\u0629', '\u0647', t)
+              return re.sub(r'\s+', ' ', t).strip()
+
+          items = []
+          for id_, target, text in arts:
+              text = text.strip()
+              items.append({
+                  "id": id_,
+                  "group": "salah",
+                  "section": "\u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0635\u0644\u0627\u0629",
+                  "count": int(target),
+                  "text": text,
+                  "parts": [text],
+                  "verses": None,
+                  "search": strip(text),
+              })
+          payload = json.dumps(items, ensure_ascii=False, separators=(",", ":"))
+          first = items[0]["text"]
+          tpl = """          <div class="app" dir="rtl" lang="ar"><div class="screen">
+          <div class="rd-bg" aria-hidden="true"></div>
+          <h1 class="rd-sr">أذكار الصلاة</h1>
+          <section class="reader full" data-reader>
+            <article class="rd-card" data-rd-card>
+              <div class="rd-topbar">
+                <button type="button" class="rd-round" data-rd-fav aria-pressed="false" aria-label="إضافة الذكر إلى المفضلة"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-star"></use></svg></button>
+                <div class="rd-head">
+                  <p class="rd-section" data-rd-section>أذكار الصلاة</p>
+                  <p class="rd-index" data-rd-index>الذكر ١ من ١٦</p>
+                </div>
+                <a class="rd-round" href="/" aria-label="العودة إلى لِله نمضي"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></a>
+              </div>
+              <div class="rd-progress" data-rd-progress role="img" aria-label="موضع الذكر في القسم"><i data-rd-bar style="width:6%"></i></div>
+              <div class="rd-body">
+                <span class="rd-badge" data-rd-badge>يقال مرة</span>
+                <p class="rd-text" data-rd-text>__FIRST__</p>
+              </div>
+              <div class="rd-foot">
+                <button type="button" class="rd-step rd-prev" data-rd-prev aria-label="الذكر السابق"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></button>
+                <button type="button" class="rd-count" data-rd-count data-done="0" aria-label="عداد تكرار الذكر ٠/١">٠/١</button>
+                <button type="button" class="rd-step rd-next" data-rd-next aria-label="الذكر التالي"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></button>
+              </div>
+            </article>
+            <p class="rd-empty" data-rd-empty hidden>لا يوجد ذكر مطابق لهذه التصفية.</p>
+            <div class="rd-tools">
+              <button type="button" class="rd-tool" data-rd-copy aria-label="نسخ نص الذكر"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg></button>
+            </div>
+          </section>
+          <script type="application/json" data-adhkar-json>__PAYLOAD__</script></div>"""
+          block = tpl.lstrip().replace("__FIRST__", first).replace("__PAYLOAD__", payload)
+
+          start_marker = '<div class="app" dir="rtl" lang="ar"><div class="screen">'
+          end_marker = '<nav class="tabbar"'
+          i = s.find(start_marker)
+          j = s.find(end_marker)
+          assert 0 <= i < j
+          new = s[:i] + block + s[j:]
+
+          m = re.search(r'<script type="application/json" data-adhkar-json>(.*?)</script>', new, re.S)
+          assert m, "payload missing"
+          data = json.loads(m.group(1))
+          assert len(data) == 16
+          assert [d["id"] for d in data] == [a[0] for a in arts]
+          assert [d["count"] for d in data] == [int(a[1]) for a in arts]
+          assert [d["text"] for d in data] == [a[2].strip() for a in arts]
+          markup = new[new.find("<body>"):new.find('<script type="application/json"')]
+          assert markup.count("data-reader") == 1
+          assert markup.count("data-rd-card") == 1
+          assert '<article class="dhikr"' not in markup
+          assert "dhikr-list" not in markup
+          open(p, "w", encoding="utf-8").write(new)
+          print("converted", len(items), "items; size", len(new))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add salah-adhkar/index.html
+          if git diff --cached --quiet; then
+            echo "no change"
+            exit 0
+          fi
+          git commit -m "salah-adhkar: reader layout like adhkar for the same 16 dhikr [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
