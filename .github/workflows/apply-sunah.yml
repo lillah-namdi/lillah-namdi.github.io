@@ -1,0 +1,24 @@
+name: apply-sunah
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/apply-sunah.yml'
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add 20 sunan tiles and hadith pages
+        run: python3 .github/patch_sunah.py
+      - name: Commit
+        run: |
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          rm .github/workflows/apply-sunah.yml .github/patch_sunah.py .github/sunah_payload.txt
+          git add -A
+          git commit -m "Add 20 sunan tiles with hadith texts to sunah page"
+          git pull --rebase origin main || true
+          for i in 1 2 3; do git push origin HEAD:main && break; sleep 3; git pull --rebase origin main || true; done
