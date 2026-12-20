@@ -18,6 +18,6 @@ jobs:
           git config user.email "pally@users.noreply.github.com"
           git add library-lillah/index.html
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
-          git commit -m "أضف أزرار كتب صحيح البخاري: الأطعمة (96) والعقيقة (10) والذبائح (70) والأضاحي (31) [skip ci]"
+          git commit -m "أضف أزرار كتاب الأشربة (66) في صحيح البخاري [skip ci]"
           git pull --rebase origin main || true
           for i in 1 2 3; do git push origin HEAD:main && break; sleep 3; git pull --rebase origin main || true; done
