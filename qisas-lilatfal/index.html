@@ -661,6 +661,15 @@ html[data-lillah-theme="dark"] .mushaf-number { color: var(--app-gold-soft); }
 PALLY:APP:STYLES
 APP:STYLES
 </style>
+<style>
+.cards { display: grid; gap: 0.65rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cards.one { grid-template-columns: minmax(0, 1fr); max-width: 34rem; margin-inline: auto; }
+.card-link { display: flex; align-items: center; justify-content: center; min-height: 4.4rem; padding: 1rem 0.75rem; border-radius: 1.3rem; border: 1px solid var(--app-line); background: var(--app-card); box-shadow: var(--app-shadow); color: var(--app-ink); font-family: var(--font-display); font-size: 1.02rem; font-weight: 600; line-height: 1.55; text-align: center; text-decoration: none; }
+.cards.one .card-link { min-height: 5.4rem; }
+.card-link:hover { color: var(--app-green); }
+html[data-lillah-theme="dark"] .card-link:hover { color: var(--app-gold); }
+@media (prefers-reduced-motion: no-preference) { .card-link { transition: transform 150ms ease-out; } .card-link:active { transform: scale(0.98); } }
+</style>
 <script src="/fcm-client.js?v=1"></script>
 </head>
 <body>
@@ -695,6 +704,9 @@ APP:STYLES
 <div class="page-head full">
   <a class="back" href="/"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>لِله نمضي</span></a>
   <h1>قصص للأطفال</h1>
+</div>
+<div class="cards one full">
+  <a class="card-link" href="/qisas-lilatfal/qisas-diniyah/">قصص دينية</a>
 </div>
 </div><nav class="tabbar" aria-label="أقسام التطبيق"><a class="tab is-active" href="/" aria-current="page"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-home"></use></svg><span>لِله نمضي</span></a><a class="tab" href="/prayer"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mosque"></use></svg><span>الصلاة</span></a><a class="tab" href="/tasbih"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-beads"></use></svg><span>السبحة</span></a><a class="tab" href="/wird"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>الورد</span></a><a class="tab" href="/more"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-grid"></use></svg><span>المزيد</span></a></nav><div class="notif-gate" data-notif-gate hidden>
   <div class="notif-card" role="dialog" aria-modal="true" aria-labelledby="notif-gate-title" aria-describedby="notif-gate-text">
