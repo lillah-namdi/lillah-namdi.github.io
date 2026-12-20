@@ -14,13 +14,16 @@ jobs:
       - name: Apply patch
         run: |
           python3 .github/bukhari_fill/patch.py library-lillah/index.html
+          sed -i 's|/sw.js?v=66|/sw.js?v=67|g' library-lillah/index.html
           git config user.name "pally-bot"
           git config user.email "pally-bot@users.noreply.github.com"
           git add library-lillah/index.html
+          git rm -r -q .github/bukhari_fill || true
+          git rm -q .github/workflows/bukhari-fill.yml || true
           if [ -d .github/allah_patch ]; then git rm -r -q .github/allah_patch; fi
           if git diff --cached --quiet; then
             echo "NO_CHANGES"
           else
-            git commit -m "library: complete Bukhari sub-books (20-27) + sw v66, remove temp allah_patch [skip ci]"
+            git commit -m "library: add Bukhari sub-book buttons 34-67 + sw v67, remove temp files [skip ci]"
             git push
           fi
