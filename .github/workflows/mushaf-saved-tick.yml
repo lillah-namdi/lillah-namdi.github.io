@@ -1,0 +1,49 @@
+name: mushaf-saved-tick
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/mushaf-saved-tick.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add saved tick mark next to the ayah number
+        run: |
+          base64 -d <<'B64EOF' | gunzip | python3 -
+          H4sIAMA9KGsC/+1WS4/jRBC+51eUjJBtEZtkpIHFUYRGq70hLnsEhDruStxMu9t0t5PJrvaAxEuI
+          G1dOXNAeuPNTkiu/hOq289xhN4MQF3AOsdv16O+rr6ot6kYbB0IPwa7toIEpxHVrKzZ/VyiOd3nl
+          ahkPLK0LnesGVdIMAVWpuVCLady6efYoTnODjCfpYKAl/7y03jzO2ZpVWc3MbS5sZtkSOTyHmTYc
+          TVZqqU0BS2aSLGNNky3IM53AjJW3C6Nbxe952Tu9dXU1/mDEJvDiUxUPFK7+1YxdkhA8c6K8pQxc
+          2EaydQFKK5xAo61wQqsC2Mxq2Tpac7opIBvl19dYT0Aoiy4TSgqFGfrM9Oq98OpZFngv4GoCTIqF
+          yoTD2hZQonJoJvBFa52YrwkPPSt3eLES3FUFjPP3fZwKxaJy+8eeBMO4aCnY9ejtByKfU7rMimfo
+          Q47CVsPSqs/zaDSaQMCzz+yz3mWkJa5XBYy6Xz6+wvooXcmMT9do4VFkuCQ0dsfknu7Tmr6uBD2p
+          c4l3vUDEfKeMg0dMCUj1CmwxALqYtUhtYPOS6HBJr+IUplMYDyH2+mKqrLQJfnPPWRwcve4sqZ+S
+          l7jzG0IvyiGM+55oGOHzGo1jCBcxAB6VDzDTfJ1/2aJZP0WJpdPmRsok/oQzx7I9/mkUwzvw1Blq
+          vMSvpvQYR5/F6WTQxbwxhq3zxmin3brBfK7NE1ZWeckoXEg2hHmrSi9OSJTmmMLz3heAeEq0SsGv
+          56UkSj4S1uWM8yTaUR9RqVBaPDcyWOslntj1cV+kE8IcuvQ/ywF0ptTzN462PqOJkETMCJZJNkMZ
+          DSHafrv9bvPr9ofNS6C/rze/hNuI0FGn7IDS1uBDiDY/wvabzW/br7bfb37fvIyggChKzxn3sv8H
+          0l7QKaGu+17pqnxptwTrrl/6213H+Fodi+UgF1rlumxrmhR5SQePwycS/VMS2YapY97D3Agl+pjV
+          SI7RXkoeZNLNE+IU9lXr2DwLccqh0RI9e6JevMHyVL3k00t3icZirtLXez+gVn8V0OGde9ydFIT+
+          yPBg1zDDFoY1VU7zmA6jx5WQPLTKoXX/L8bfKcYJqDd07eX18syHU+9y5r35PcwfzsPozPYe6JXg
+          HJXH7kyLr0Q/3Xj0x88/RWfQjtXlXR4gQT/Lwvanr2z8gvkU4uzGU9DspdPJG3fDqbvzs+noMzhe
+          xfd9C68MfbIlNh00JC+X0ER0ZYWcbCX52TQd/AlmTfOIdgsAAA==
+          B64EOF
+      - name: Commit
+        run: |
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git add mushaf/index.html
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "المصحف: علامة ✓ جنب رقم الآية لما تكون محفوظة [skip ci]"
+            for i in 1 2 3; do
+              if git push; then break; fi
+              git pull --rebase origin main || true
+            done
+          fi
