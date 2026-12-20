@@ -1,0 +1,121 @@
+name: add-qisas-stories
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Apply changes
+        run: |
+          python3 - <<'PY'
+          import pathlib
+
+          root = pathlib.Path('.')
+
+          CSS = ('<style>\n'
+                 '.cards { display: grid; gap: 0.65rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }\n'
+                 '.cards.one { grid-template-columns: minmax(0, 1fr); max-width: 34rem; margin-inline: auto; }\n'
+                 '.card-link { display: flex; align-items: center; justify-content: center; min-height: 4.4rem; padding: 1rem 0.75rem; border-radius: 1.3rem; border: 1px solid var(--app-line); background: var(--app-card); box-shadow: var(--app-shadow); color: var(--app-ink); font-family: var(--font-display); font-size: 1.02rem; font-weight: 600; line-height: 1.55; text-align: center; text-decoration: none; }\n'
+                 '.cards.one .card-link { min-height: 5.4rem; }\n'
+                 '.card-link:hover { color: var(--app-green); }\n'
+                 'html[data-lillah-theme="dark"] .card-link:hover { color: var(--app-gold); }\n'
+                 '@media (prefers-reduced-motion: no-preference) { .card-link { transition: transform 150ms ease-out; } .card-link:active { transform: scale(0.98); } }\n'
+                 '</style>\n')
+
+          tpl = (root / 'athar-tayyib' / 'index.html').read_text(encoding='utf-8')
+          TITLE_OLD = 'أثر طيب — لِله نمضي'
+          H1_OLD = '<h1>أثر طيب</h1>'
+          BACK_OLD = '<a class="back" href="/"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>لِله نمضي</span></a>'
+          assert tpl.count(TITLE_OLD) == 7
+          assert tpl.count(H1_OLD) == 1
+          assert tpl.count(BACK_OLD) == 1
+
+          def empty_page(title, back_label, back_href):
+              s = tpl.replace(TITLE_OLD, title + ' — لِله نمضي')
+              s = s.replace(H1_OLD, '<h1>' + title + '</h1>')
+              nb = ('<a class="back" href="' + back_href + '"><svg class="ic" aria-hidden="true" focusable="false">'
+                    '<use href="#i-chevron"></use></svg><span>' + back_label + '</span></a>')
+              return s.replace(BACK_OLD, nb)
+
+          def insert_cards(page, title, content):
+              if '</style>\n<script src="/fcm-client.js?v=1"></script>' in page and '.card-link' not in page:
+                  page = page.replace('</style>\n<script src="/fcm-client.js?v=1"></script>', '</style>\n' + CSS + '<script src="/fcm-client.js?v=1"></script>')
+              marker = '<h1>' + title + '</h1>\n</div>\n</div><nav class="tabbar"'
+              assert page.count(marker) == 1, page.count(marker)
+              page = page.replace(marker, '<h1>' + title + '</h1>\n</div>\n' + content + '\n</div><nav class="tabbar"')
+              return page
+
+          # 1) قصص للأطفال page: add the قصص دينية button if missing
+          q_path = root / 'qisas-lilatfal' / 'index.html'
+          q = q_path.read_text(encoding='utf-8')
+          if '/qisas-lilatfal/qisas-diniyah/' not in q:
+              q = insert_cards(q, 'قصص للأطفال', '<div class="cards one full">\n  <a class="card-link" href="/qisas-lilatfal/qisas-diniyah/">قصص دينية</a>\n</div>')
+              q_path.write_text(q, encoding='utf-8')
+
+          # 2) قصص دينية page: create or fill with the 19 story buttons
+          STORIES = [
+              ('قصة سيدنا يونس', 'qissat-yunus'),
+              ('ذو القرنين', 'dhul-qarnayn'),
+              ('قصة أصحاب الجنة', 'qissat-ashab-al-jannah'),
+              ('أصحاب الفيل', 'ashab-al-feel'),
+              ('قصه التاجر الامين والتاجر الخائن', 'qissat-al-tajir-al-ameen'),
+              ('ثابت بن النعمان مع التفاحة', 'thabit-bin-al-numan'),
+              ('ذي الكفل عليه السلام', 'dhul-kifl'),
+              ('نبي الله إبراهيم عليه السلام', 'ibrahim'),
+              ('نبي الله إدريس عليه السلام', 'idris'),
+              ('قصة نوح عليه السلام', 'nuh'),
+              ('قصة قارون', 'qarun'),
+              ('أصحاب السبت', 'ashab-al-sabt'),
+              ('أصحاب الأخدود', 'ashab-al-ukhdud'),
+              ('آسيا زوجة فرعون', 'asiya'),
+              ('قصة آل ياسر', 'al-yasir'),
+              ('قصة أصحاب الرس', 'ashab-al-rass'),
+              ('قصة ماشطة ابنة فرعون', 'mashitat-bint-firawn'),
+              ('قصة موسى والخضر', 'musa-wal-khidr'),
+              ('الأبرص والأقرع والأعمى', 'al-abras-wal-aqra-wal-aama'),
+          ]
+          titles = [t for t, _ in STORIES]
+          assert len(titles) == 19 and len(set(titles)) == 19
+
+          d_path = root / 'qisas-lilatfal' / 'qisas-diniyah' / 'index.html'
+          if d_path.exists():
+              d = d_path.read_text(encoding='utf-8')
+              assert 'qissat-yunus' not in d
+          else:
+              d = empty_page('قصص دينية', 'قصص للأطفال', '/qisas-lilatfal/')
+          rows = ['<div class="cards one full">']
+          for title, slug in STORIES:
+              rows.append('  <a class="card-link" href="/qisas-lilatfal/qisas-diniyah/' + slug + '/">' + title + '</a>')
+          rows.append('</div>')
+          d = insert_cards(d, 'قصص دينية', '\n'.join(rows))
+          d_path.parent.mkdir(parents=True, exist_ok=True)
+          d_path.write_text(d, encoding='utf-8')
+
+          # 3) 19 empty story pages
+          for title, slug in STORIES:
+              out = root / 'qisas-lilatfal' / 'qisas-diniyah' / slug / 'index.html'
+              out.parent.mkdir(parents=True, exist_ok=True)
+              out.write_text(empty_page(title, 'قصص دينية', '/qisas-lilatfal/qisas-diniyah/'), encoding='utf-8')
+
+          print('done', len(STORIES))
+          PY
+
+      - name: Commit and push
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "Add 19 religious stories inside قصص دينية [skip ci]"
+          git push
