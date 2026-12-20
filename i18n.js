@@ -415,3 +415,143 @@
     boot();
   }
 })();
+/* lillah:scroll-keep v1 — keep each page's scroll position for this session and
+   restore it when returning (in-page back link, browser back / Android back).
+   Hash-based views (the library's chapters) are kept per hash too.
+   The Mushaf page keeps its own last-read scroll logic and is left untouched. */
+(function () {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  var here = "";
+  try { here = String(window.location.pathname || "/"); } catch (e) { here = "/"; }
+  if (here === "/mushaf" || here.indexOf("/mushaf/") !== -1) return;
+  try { if (window.history && "scrollRestoration" in window.history) window.history.scrollRestoration = "manual"; } catch (e) {}
+
+  var PREFIX = "lillah:scroll:";
+  var saveTimer = 0;
+  var guardedUntil = 0;
+  var cancelled = false;
+  var wanted = null;
+
+  function normPath(p) {
+    p = String(p || "/");
+    try { p = p.replace(/\/index\.html?$/i, "/"); } catch (e2) {}
+    while (p.length > 1 && p.charAt(p.length - 1) === "/") p = p.slice(0, -1);
+    return p || "/";
+  }
+  function makeKey(pathname, search, hash) {
+    var h = hash || "";
+    if (h === "#" || h === "#library-list") h = "";
+    return PREFIX + normPath(pathname) + (search || "") + h;
+  }
+  function currentKey() {
+    try { return makeKey(window.location.pathname, window.location.search, window.location.hash); }
+    catch (e) { return PREFIX + "/"; }
+  }
+  function readY(k) {
+    try {
+      var v = window.sessionStorage.getItem(k);
+      if (v === null || v === "") return null;
+      var n = parseInt(v, 10);
+      return isFinite(n) && n > 0 ? n : null;
+    } catch (e) { return null; }
+  }
+  function writeY(k, y) {
+    try { window.sessionStorage.setItem(k, String(Math.max(0, Math.round(y || 0)))); } catch (e) {}
+  }
+  function getY() {
+    try {
+      return window.pageYOffset || document.documentElement.scrollTop ||
+        (document.body ? document.body.scrollTop : 0) || 0;
+    } catch (e) { return 0; }
+  }
+  function apply(y) {
+    try { window.scrollTo(0, y); }
+    catch (e) {
+      try { document.documentElement.scrollTop = y; } catch (e2) {}
+    }
+  }
+  function saveNow() {
+    if (Date.now() < guardedUntil) return;
+    writeY(currentKey(), getY());
+  }
+  function flush() {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; }
+    saveNow();
+  }
+  function scheduleSave() {
+    if (saveTimer) return;
+    saveTimer = setTimeout(function () { saveTimer = 0; saveNow(); }, 120);
+  }
+
+  window.addEventListener("scroll", scheduleSave, false);
+  window.addEventListener("pagehide", flush, false);
+  window.addEventListener("beforeunload", flush, false);
+  document.addEventListener("visibilitychange", function () {
+    try { if (document.visibilityState === "hidden") flush(); } catch (e) {}
+  });
+  document.addEventListener("click", function (ev) {
+    try {
+      var t = ev.target;
+      var a = t && t.closest ? t.closest("a[href]") : null;
+      if (a) flush();
+    } catch (e) {}
+  }, true);
+
+  function stopRestore() {
+    cancelled = true;
+    guardedUntil = 0;
+  }
+  var stopTypes = ["wheel", "touchstart", "pointerdown", "mousedown", "keydown"];
+  for (var s = 0; s < stopTypes.length; s += 1) {
+    window.addEventListener(stopTypes[s], stopRestore, true);
+  }
+
+  function restoreOnBoot() {
+    if (cancelled) return;
+    var y = readY(currentKey());
+    if (y === null) return;
+    wanted = y;
+    guardedUntil = Date.now() + 1000;
+    var delays = [0, 80, 200, 450, 900];
+    for (var i = 0; i < delays.length; i += 1) {
+      (function (ms) {
+        setTimeout(function () { if (!cancelled && wanted !== null) apply(wanted); }, ms);
+      })(delays[i]);
+    }
+    setTimeout(function () { guardedUntil = 0; }, 1050);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", restoreOnBoot);
+  } else {
+    restoreOnBoot();
+  }
+  window.addEventListener("load", function () {
+    if (!cancelled && wanted !== null) apply(wanted);
+  });
+  window.addEventListener("pageshow", function (ev) {
+    if (!ev || !ev.persisted) return;
+    cancelled = false;
+    wanted = null;
+    restoreOnBoot();
+  });
+
+  var hashTimer = 0;
+  function onHashNav() {
+    if (hashTimer) clearTimeout(hashTimer);
+    hashTimer = setTimeout(function () {
+      hashTimer = 0;
+      cancelled = false;
+      wanted = readY(currentKey());
+      if (wanted !== null) {
+        guardedUntil = Date.now() + 900;
+        apply(wanted);
+        setTimeout(function () { guardedUntil = 0; }, 950);
+      } else {
+        guardedUntil = 0;
+      }
+    }, 60);
+  }
+  window.addEventListener("hashchange", onHashNav, false);
+  window.addEventListener("popstate", onHashNav, false);
+})();
