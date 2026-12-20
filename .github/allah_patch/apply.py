@@ -1,155 +1,142 @@
 # -*- coding: utf-8 -*-
-import gzip, json, pathlib, re, html, sys
+# Adds buttons + empty pages for five Bukhari books:
+#   كتاب الإيمان (1-51), كتاب الوضوء (1-114), كتاب الغسل (1-46),
+#   كتاب الحيض (1-40), كتاب التيمم (1-15)
+# and bumps the /sw.js cache version to 65.
+import re, html, sys, pathlib
 
-base = pathlib.Path('.github/allah_patch')
 path = pathlib.Path('library-lillah/index.html')
-s = path.read_text(encoding='utf-8')
-meta = json.loads((base / 'meta.json').read_text(encoding='utf-8'))
+orig = path.read_text(encoding='utf-8')
+s = orig
 changed = False
 
-# 1) fill allah pages 2..7 if empty
-for n in range(2, 8):
-    body = gzip.decompress((base / ('page%d.html.gz' % n)).read_bytes()).decode('utf-8')
-    m = re.search(r'<section class="full" data-allah-page="%d" hidden>.*?</section>' % n, s, re.S)
-    if not m:
-        print('MISSING allah section', n); sys.exit(1)
-    sec = m.group(0)
-    if 'data-allah-body' in sec:
-        print('allah page', n, 'already filled')
-        continue
-    newsec = sec[:-len('</section>')] + '  <article class="fiqh-read" data-allah-body>\n' + body + '\n  </article>\n</section>'
-    assert s.count(sec) == 1
-    s = s.replace(sec, newsec, 1)
-    changed = True
-    print('filled allah page', n)
+def esc(t):
+    return html.escape(t, quote=False)
 
-# 2) lists + sub pages for islamic and bukhari sections
-all_sections = []
-for x in meta['islamic_sections']:
-    all_sections.append(('islamic', x))
-for x in meta['bukhari_sections']:
-    all_sections.append(('bukhari', x))
-
-subs_parts = []
-for kind, secdef in all_sections:
-    page_no, ns, label, items = secdef['page'], secdef['ns'], secdef['label'], secdef['items']
-    attr = 'data-islamic-page' if kind == 'islamic' else 'data-bukhari-page'
-    m = re.search(r'<section class="full" %s="%d" hidden>.*?</section>' % (attr, page_no), s, re.S)
-    if not m:
-        print('MISSING section', kind, page_no); sys.exit(1)
-    sec = m.group(0)
-    if ('data-%s-list' % ns) not in sec:
-        rows = []
-        for j, t in enumerate(items, 1):
-            rows.append('    <a class="fiqh-row" href="#%s-%d"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">%s</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>' % (ns, j, html.escape(t, quote=False)))
-        newsec = sec[:-len('</section>')] + '  <div class="fiqh-list" data-%s-list>\n%s\n  </div>\n</section>' % (ns, '\n'.join(rows))
-        assert s.count(sec) == 1
-        s = s.replace(sec, newsec, 1)
-        changed = True
-        print('added list', ns)
-    else:
-        print('list', ns, 'exists')
+def add_book(s, page, ns, label, count):
+    global changed
+    book_re = re.compile(r'<section class="full" data-bukhari-page="%d" hidden>.*?</section>' % page, re.S)
+    if not book_re.search(s):
+        print('MISSING book section', page); sys.exit(1)
     if ('data-%s-page="1"' % ns) in s:
-        print('sub pages', ns, 'exist')
-        continue
-    subs = []
-    for j, t in enumerate(items, 1):
-        subs.append(
-'<section class="full" data-%s-page="%d" hidden>\n'
-'  <div class="page-head">\n'
-'    <a class="back" href="#%s-%d"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>%s</span></a>\n'
-'    <h1>%s</h1>\n'
-'  </div>\n'
-'</section>' % (ns, j, 'islamic' if kind == 'islamic' else 'bukhari', page_no, label, html.escape(t, quote=False)))
-    subs_parts.append('\n'.join(subs))
+        print('sub pages already exist', ns)
+    else:
+        subs = []
+        for j in range(1, count + 1):
+            t = '%s (%d)' % (label, j)
+            subs.append(
+                '<section class="full" data-%s-page="%d" hidden>\n'
+                '  <div class="page-head">\n'
+                '    <a class="back" href="#bukhari-%d"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>%s</span></a>\n'
+                '    <h1>%s</h1>\n'
+                '  </div>\n'
+                '</section>' % (ns, j, page, esc(label), esc(t)))
+        anchor = '</section>\n</div><nav class="tabbar"'
+        if s.count(anchor) != 1:
+            print('MISSING anchor'); sys.exit(1)
+        s = s.replace(anchor, '</section>\n' + '\n'.join(subs) + '\n</div><nav class="tabbar"', 1)
+        changed = True
+        print('added sub pages', ns, count)
 
-if subs_parts:
-    start7 = s.index('<section class="full" data-allah-page="7" hidden>')
-    end7 = s.index('</section>', start7) + len('</section>')
-    sec7 = s[start7:end7]
-    assert s.count(sec7) == 1
-    s = s.replace(sec7, sec7 + '\n' + '\n'.join(subs_parts), 1)
+    m = book_re.search(s)
+    sec = m.group(0)
+    if ('data-%s-list' % ns) in sec:
+        print('list already exists', ns)
+        return s
+    rows = []
+    for j in range(1, count + 1):
+        t = '%s (%d)' % (label, j)
+        rows.append('    <a class="fiqh-row" href="#%s-%d"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">%s</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>' % (ns, j, esc(t)))
+    news = sec[:-len('</section>')] + '  <div class="fiqh-list" data-%s-list>\n%s\n  </div>\n</section>' % (ns, '\n'.join(rows))
+    if s.count(sec) != 1:
+        print('NON-UNIQUE book section', page); sys.exit(1)
+    s = s.replace(sec, news, 1)
     changed = True
-    print('added sub pages')
+    print('added list', ns, count)
+    return s
 
-# 3) JS support (incremental per namespace)
-all_ns = [x['ns'] for k, x in all_sections]
+books = [
+    (2, 'iman', 'كتاب الإيمان', 51),
+    (4, 'wudu', 'كتاب الوضوء', 114),
+    (5, 'ghusl', 'كتاب الغسل', 46),
+    (6, 'hayd', 'كتاب الحيض', 40),
+    (7, 'tayammum', 'كتاب التيمم', 15),
+]
+for page, ns, label, count in books:
+    s = add_book(s, page, ns, label, count)
 
-def once(old, new, label=''):
+def once(old, new, label):
     global s, changed
-    if new in s and old not in s:
-        return
     c = s.count(old)
     if c != 1:
-        print('COUNT', c, 'for', label or repr(old[:80])); sys.exit(1)
+        print('COUNT', c, 'for', label); sys.exit(1)
     s = s.replace(old, new, 1)
     changed = True
 
-for ns in all_ns:
-    if ('var %sChapters' % ns) not in s:
-        once('  var allahChapters = root.querySelectorAll("[data-allah-page]");\n',
-             '  var allahChapters = root.querySelectorAll("[data-allah-page]");\n'
-             '  var %sChapters = root.querySelectorAll("[data-%s-page]");\n' % (ns, ns), ns + ' chapters')
-        print('js chapters', ns)
-    if ('var %sChapter = null' % ns) not in s:
-        once('    var aChapter = null;\n',
-             '    var aChapter = null;\n    var %sChapter = null;\n' % ns, ns + ' Chapter')
-    if ('var %sMatch' % ns) not in s:
-        once('    var allahMatch = /^allah-([0-9]+)$/.exec(hash);\n',
-             '    var allahMatch = /^allah-([0-9]+)$/.exec(hash);\n'
-             '    var %sMatch = /^%s-([0-9]+)$/.exec(hash);\n' % (ns, ns), ns + ' Match')
-    if ('} else if (%sMatch) {' % ns) not in s:
-        anchor = '    } else if (/^library-[0-9]+$/.test(hash)) {\n'
-        branch = ('    } else if (%sMatch) {\n'
+names = ['iman', 'wudu', 'ghusl', 'hayd', 'tayammum']
+
+if 'var imanChapters' not in s:
+    block = ''.join('  var %sChapters = root.querySelectorAll("[data-%s-page]");\n' % (ns, ns) for ns in names)
+    once('  var ilmChapters = root.querySelectorAll("[data-ilm-page]");\n',
+         '  var ilmChapters = root.querySelectorAll("[data-ilm-page]");\n' + block, 'chapters vars')
+
+if 'var imanChapter = null' not in s:
+    block = ''.join('    var %sChapter = null;\n' % ns for ns in names)
+    once('    var ilmChapter = null;\n', '    var ilmChapter = null;\n' + block, 'chapter vars')
+
+if 'var imanMatch' not in s:
+    block = ''.join('    var %sMatch = /^%s-([0-9]+)$/.exec(hash);\n' % (ns, ns) for ns in names)
+    once('    var ilmMatch = /^ilm-([0-9]+)$/.exec(hash);\n',
+         '    var ilmMatch = /^ilm-([0-9]+)$/.exec(hash);\n' + block, 'match vars')
+
+if '} else if (imanMatch) {' not in s:
+    block = ''
+    for ns in names:
+        block += ('    } else if (%sMatch) {\n'
                   '      var %sKey = %sMatch[1];\n'
                   '      Array.prototype.forEach.call(%sChapters, function (page) {\n'
                   '        if (!%sChapter && page.getAttribute("data-%s-page") === %sKey) %sChapter = page;\n'
                   '      });\n') % (ns, ns, ns, ns, ns, ns, ns, ns)
-        once(anchor, branch + anchor, ns + ' branch')
-        print('js branch', ns)
-    # list hidden condition
-    lines = s.split('\n')
-    hit = None
-    for idx, line in enumerate(lines):
-        if 'if (list) list.hidden = !!' in line:
-            hit = idx; break
-    if hit is None:
-        print('no list hidden line'); sys.exit(1)
-    if ('|| %sChapter' % ns) not in lines[hit]:
-        line = lines[hit]
-        newline = line[:-2] + ' || %sChapter);' % ns
-        s = s.replace(line, newline, 1)
-        changed = True
-    # hide loop
-    loop_anchor = '    Array.prototype.forEach.call(allahChapters, function (page) { page.hidden = page !== aChapter; });\n'
-    loop_new = '    Array.prototype.forEach.call(%sChapters, function (page) { page.hidden = page !== %sChapter; });\n' % (ns, ns)
-    if loop_new not in s:
-        once(loop_anchor, loop_anchor + loop_new, ns + ' loop')
-    # scroll line
-    lines = s.split('\n')
-    hit = None
-    for idx, line in enumerate(lines):
-        if '(chosen ||' in line and 'window.scrollTo' in line:
-            hit = idx; break
-    if hit is None:
-        print('no scroll line'); sys.exit(1)
-    if ('|| %sChapter' % ns) not in lines[hit]:
-        line = lines[hit]
-        newline = line.replace(') && window.scrollTo', ' || %sChapter) && window.scrollTo' % ns, 1)
-        s = s.replace(line, newline, 1)
-        changed = True
-    print('js ok', ns)
+    once('    } else if (/^library-[0-9]+$/.test(hash)) {\n',
+         block + '    } else if (/^library-[0-9]+$/.test(hash)) {\n', 'branches')
 
-# 4) cache bump
-if '"/sw.js?v=63"' in s:
-    assert s.count('"/sw.js?v=63"') == 1
-    s = s.replace('"/sw.js?v=63"', '"/sw.js?v=64"', 1)
-    changed = True
-    print('bumped sw to v=64')
-elif '"/sw.js?v=64"' in s:
-    print('sw already v=64')
+extra = ' || imanChapter || wuduChapter || ghuslChapter || haydChapter || tayammumChapter'
+
+if 'imanChapter)' not in s.split('if (list) list.hidden')[1].split('\n')[0]:
+    line_old = next(l for l in s.split('\n') if 'if (list) list.hidden' in l)
+    line_new = line_old.replace('ilmChapter)', 'ilmChapter' + extra + ')')
+    once(line_old, line_new, 'list.hidden')
+
+if 'page !== imanChapter' not in s:
+    block = ''.join('    Array.prototype.forEach.call(%sChapters, function (page) { page.hidden = page !== %sChapter; });\n' % (ns, ns) for ns in names)
+    once('    Array.prototype.forEach.call(ilmChapters, function (page) { page.hidden = page !== ilmChapter; });\n',
+         '    Array.prototype.forEach.call(ilmChapters, function (page) { page.hidden = page !== ilmChapter; });\n' + block, 'hide loops')
+
+if 'imanChapter ||' not in s.split('window.scrollTo')[0].split('\n')[-1]:
+    line_old = next(l for l in s.split('\n') if 'window.scrollTo' in l and 'chosen ||' in l)
+    line_new = line_old.replace('ilmChapter)', 'ilmChapter' + extra + ')')
+    once(line_old, line_new, 'scrollTo')
+
+if '"/sw.js?v=64"' in s:
+    once('"/sw.js?v=64"', '"/sw.js?v=65"', 'cache bump')
+elif '"/sw.js?v=65"' in s:
+    print('cache already 65')
 else:
-    print('WARN: no sw.js?v=63 found'); sys.exit(1)
+    print('WARN: unknown sw version'); sys.exit(1)
+
+# final verification before writing
+for page, ns, label, count in books:
+    m = re.search(r'<section class="full" data-bukhari-page="%d" hidden>.*?</section>' % page, s, re.S)
+    titles = re.findall(r'fiqh-title">([^<]+)<', m.group(0))
+    expected = ['%s (%d)' % (label, j) for j in range(1, count + 1)]
+    if titles != expected:
+        print('VERIFY list failed', ns, len(titles)); sys.exit(1)
+    pages = re.findall(r'<section class="full" data-%s-page="([0-9]+)" hidden>' % ns, s)
+    if len(pages) != count or pages[0] != '1' or pages[-1] != str(count):
+        print('VERIFY pages failed', ns, len(pages)); sys.exit(1)
+
+if s == orig:
+    print('NO CHANGES'); sys.exit(0)
 
 path.write_text(s, encoding='utf-8')
-print('changed' if changed else 'no changes', len(s))
+print('changed: %d -> %d chars' % (len(orig), len(s)))
