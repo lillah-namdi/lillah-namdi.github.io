@@ -144,6 +144,10 @@ async function sendToToken(accessToken, token, message) {
         url: String(message.url || "/"),
         tag: String(message.key || "lillah"),
       },
+      android: {
+        priority: "HIGH",
+        ttl: "3600s",
+      },
       webpush: {
         headers: { Urgency: "high", TTL: "3600" },
       },

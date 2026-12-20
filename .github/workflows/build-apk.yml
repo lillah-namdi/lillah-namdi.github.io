@@ -1,0 +1,93 @@
+name: build-apk
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "android/**"
+      - ".github/workflows/build-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      KEYSTORE_PASSWORD: lillahNamdiRelease2026
+      KEY_ALIAS: lillah
+      KEY_PASSWORD: lillahNamdiRelease2026
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform and build tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" > /dev/null
+
+      - name: Ensure Firebase Android app and google-services.json
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node android/tools/ensure-firebase.mjs
+
+      - name: Prepare offline site assets
+        run: node android/tools/prepare-assets.mjs
+
+      - name: Copy app icon
+        run: |
+          mkdir -p android/app/src/main/res/mipmap-xxxhdpi
+          cp icon-512.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          ls -l android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Generate signing keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/lillah-release.keystore" \
+            -alias "$KEY_ALIAS" \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" \
+            -dname "CN=Lillah Namdi, OU=Lillah, O=Lillah, L=Aden, C=YE"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/lillah-release.keystore" >> "$GITHUB_ENV"
+
+      - name: Build release APK
+        run: gradle -p android assembleRelease --no-daemon --stacktrace
+
+      - name: Verify signed APK
+        run: |
+          set -e
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          BT="$ANDROID_HOME/build-tools/35.0.0"
+          test -f "$APK"
+          "$BT/apksigner" verify --verbose --print-certs "$APK"
+          "$BT/aapt2" dump permissions "$APK" | tee /tmp/perms.txt
+          grep -q "android.permission.POST_NOTIFICATIONS" /tmp/perms.txt
+          grep -q "android.permission.INTERNET" /tmp/perms.txt
+          unzip -l "$APK" | grep -q "assets/www/index.html"
+          unzip -l "$APK" | grep -q "assets/www/prayer/index.html"
+          ls -lh "$APK"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lillah-namdi-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
