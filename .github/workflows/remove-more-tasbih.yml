@@ -1,0 +1,37 @@
+name: remove-more-tasbih
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  remove:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove tasbih card from more page
+        run: |
+          python3 - <<'PY'
+          p = "more/index.html"
+          s = open(p, encoding="utf-8").read()
+          marker = '<section class="card" id="tasbih">'
+          assert s.count(marker) == 1, "tasbih card not found exactly once"
+          i = s.index(marker)
+          j = s.index('</section>', i) + len('</section>')
+          if s[j:j+1] == '\n':
+              j += 1
+          s2 = s[:i] + s[j:]
+          assert 'id="tasbih"' not in s2, "tasbih card still present"
+          assert 'href="/tasbih"' in s2, "tasbih tab missing"
+          assert '<section class="card" id="reminders">' in s2, "reminders card missing"
+          assert s2.count('<section') == s.count('<section') - 1
+          assert s2.count('</section>') == s.count('</section>') - 1
+          open(p, "w", encoding="utf-8").write(s2)
+          print("removed tasbih card from more/index.html")
+          PY
+      - name: Commit
+        run: |
+          git config user.name pally
+          git config user.email pally@users.noreply.github.com
+          git add more/index.html
+          git commit -m "Remove tasbih card from more page" || true
+          git push
