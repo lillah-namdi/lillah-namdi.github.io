@@ -7,6 +7,9 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.media.AudioAttributes;
+import android.media.RingtoneManager;
+import android.net.Uri;
 import android.os.Build;
 
 import androidx.core.app.NotificationCompat;
@@ -20,18 +23,39 @@ import java.util.Map;
 
 public class LillahMessagingService extends FirebaseMessagingService {
     static final String CHANNEL_ID = "lillah_default";
+    private static final long[] VIBRATION_PATTERN = new long[]{0, 300, 200, 300};
+
+    static Uri defaultSoundUri() {
+        return RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+    }
 
     static void ensureChannel(Context context) {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager manager = context.getSystemService(NotificationManager.class);
             if (manager == null) return;
-            if (manager.getNotificationChannel(CHANNEL_ID) == null) {
-                NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "تنبيهات لِله نمضي", NotificationManager.IMPORTANCE_HIGH);
-                channel.setDescription("أذكار ومواقيت وتذكيرات");
-                channel.enableLights(true);
-                channel.enableVibration(true);
-                manager.createNotificationChannel(channel);
+            NotificationChannel existing = manager.getNotificationChannel(CHANNEL_ID);
+            if (existing != null) {
+                boolean soundOk = existing.getSound() != null;
+                boolean importanceOk = existing.getImportance() >= NotificationManager.IMPORTANCE_HIGH;
+                if (soundOk && importanceOk) return;
+                manager.deleteNotificationChannel(CHANNEL_ID);
             }
+            Uri soundUri = defaultSoundUri();
+            NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "تنبيهات لِله نمضي", NotificationManager.IMPORTANCE_HIGH);
+            channel.setDescription("أذكار ومواقيت وتذكيرات");
+            if (soundUri != null) {
+                AudioAttributes audioAttributes = new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build();
+                channel.setSound(soundUri, audioAttributes);
+            }
+            channel.enableLights(true);
+            channel.setLightColor(0xFF0F4A37);
+            channel.enableVibration(true);
+            channel.setVibrationPattern(VIBRATION_PATTERN);
+            channel.setLockscreenVisibility(NotificationCompat.VISIBILITY_PUBLIC);
+            manager.createNotificationChannel(channel);
         }
     }
 
@@ -75,6 +99,7 @@ public class LillahMessagingService extends FirebaseMessagingService {
         if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
         PendingIntent pendingIntent = PendingIntent.getActivity(this, (int) (System.currentTimeMillis() % 100000), intent, flags);
 
+        Uri soundUri = defaultSoundUri();
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_lillah)
                 .setColor(0xFF0F4A37)
@@ -82,8 +107,12 @@ public class LillahMessagingService extends FirebaseMessagingService {
                 .setContentText(body)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setDefaults(NotificationCompat.DEFAULT_SOUND | NotificationCompat.DEFAULT_VIBRATE)
+                .setVibrate(VIBRATION_PATTERN)
+                .setLights(0xFF0F4A37, 1000, 1000)
                 .setAutoCancel(true)
                 .setContentIntent(pendingIntent);
+        if (soundUri != null) builder.setSound(soundUri);
 
         String tag = data.get("tag");
         int notificationId = (tag != null && !tag.isEmpty()) ? tag.hashCode() : 1001;
