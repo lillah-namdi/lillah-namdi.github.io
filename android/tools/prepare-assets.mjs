@@ -162,4 +162,4 @@ if (missing.size) {
   console.log(`missing targets (${missing.size}):`);
   for (const item of [...missing].slice(0, 60)) console.log("  " + item);
 }
-console.log("index.html present:", fs.existsSync(path.join(dest, ‰¥¹‘•à¹¡Ñµ°ˆ¤¤¤ì(
+console.log("index.html present:", fs.existsSync(path.join(dest, "index.html")));
