@@ -1,5 +1,6 @@
 name: tasbih-chips
 on:
+  workflow_dispatch:
   push:
     paths:
       - '.github/workflows/tasbih-chips.yml'
