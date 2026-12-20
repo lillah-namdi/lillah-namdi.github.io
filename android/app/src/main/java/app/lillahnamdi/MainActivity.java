@@ -42,6 +42,7 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 
 public class MainActivity extends Activity {
     private static final String BASE = "file:///android_asset/www/";
@@ -49,8 +50,17 @@ public class MainActivity extends Activity {
     private static final int REQ_NOTIFICATIONS = 11;
     private static final int REQ_LOCATION = 12;
 
-    private static final String UPDATE_URL = "https://mmr181669-ux.github.io/version.json";
-    private static final String DEFAULT_APK_URL = "https://mmr181669-ux.github.io/downloads/lillah-namdi.apk";
+    private static final String[] UPDATE_URLS = new String[]{
+            "https://lillah-namdi.web.app/version.json",
+            "https://cdn.jsdelivr.net/gh/mmr181669-ux/mmr181669-ux.github.io@main/version.json",
+            "https://mmr181669-ux.github.io/version.json"
+    };
+    private static final String DEFAULT_APK_URL = "https://lillah-namdi.web.app/downloads/lillah-namdi.apk";
+    private static final String[] FALLBACK_APK_URLS = new String[]{
+            "https://lillah-namdi.web.app/downloads/lillah-namdi.apk",
+            "https://cdn.jsdelivr.net/gh/mmr181669-ux/mmr181669-ux.github.io@main/downloads/lillah-namdi.apk",
+            "https://mmr181669-ux.github.io/downloads/lillah-namdi.apk"
+    };
     private static final String PREFS = "lillah_updates";
     private static final String REMINDER_PREFS = "lillah_reminders";
     private static final long MIN_CHECK_GAP_MS = 5000L;
@@ -67,6 +77,8 @@ public class MainActivity extends Activity {
     private long pendingDownloadId = -1;
     private boolean pendingInstallPermission = false;
     private String remoteApkUrl = DEFAULT_APK_URL;
+    private String[] remoteApkUrls = FALLBACK_APK_URLS;
+    private int apkUrlIndex = 0;
     private String remoteVersionName = "";
     private boolean updateDialogShowing = false;
     private boolean updateCheckRunning = false;
@@ -241,10 +253,10 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-    private void checkForUpdate() {
+    private JSONObject fetchVersionJson(String updateUrl) {
         HttpURLConnection conn = null;
         try {
-            URL url = new URL(UPDATE_URL + "?t=" + System.currentTimeMillis());
+            URL url = new URL(updateUrl + "?t=" + System.currentTimeMillis());
             conn = (HttpURLConnection) url.openConnection();
             conn.setConnectTimeout(8000);
             conn.setReadTimeout(8000);
@@ -252,13 +264,28 @@ public class MainActivity extends Activity {
             conn.setRequestProperty("Cache-Control", "no-cache");
             conn.setRequestProperty("Accept", "application/json");
             int code = conn.getResponseCode();
-            if (code != 200) return;
+            if (code != 200) return null;
             StringBuilder body = new StringBuilder();
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
                 String line;
                 while ((line = reader.readLine()) != null) body.append(line);
             }
-            JSONObject json = new JSONObject(body.toString());
+            return new JSONObject(body.toString());
+        } catch (Exception ignored) {
+            return null;
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+    }
+
+    private void checkForUpdate() {
+        JSONObject json = null;
+        for (String updateUrl : UPDATE_URLS) {
+            json = fetchVersionJson(updateUrl);
+            if (json != null) break;
+        }
+        if (json == null) return;
+        try {
             int remoteCode = json.optInt("versionCode", 0);
             if (remoteCode <= currentVersionCode()) return;
             String apkUrl = json.optString("apkUrl", DEFAULT_APK_URL);
@@ -272,15 +299,24 @@ public class MainActivity extends Activity {
                 }
             });
         } catch (Exception ignored) {
-        } finally {
-            if (conn != null) conn.disconnect();
         }
+    }
+
+    private void setApkUrls(String primary) {
+        ArrayList<String> list = new ArrayList<>();
+        if (primary != null && !primary.trim().isEmpty()) list.add(primary.trim());
+        for (String fallback : FALLBACK_APK_URLS) {
+            if (!list.contains(fallback)) list.add(fallback);
+        }
+        remoteApkUrls = list.toArray(new String[0]);
+        apkUrlIndex = 0;
+        remoteApkUrl = remoteApkUrls[0];
     }
 
     private void showUpdateDialog(String versionName, String apkUrl) {
         if (isFinishing() || isDestroyed() || updateDialogShowing) return;
         remoteVersionName = versionName;
-        remoteApkUrl = apkUrl;
+        setApkUrls(apkUrl);
         updateDialogShowing = true;
         new AlertDialog.Builder(this)
                 .setTitle("يوجد تحديث جديد")
@@ -315,6 +351,17 @@ public class MainActivity extends Activity {
             return;
         }
         startUpdateDownload();
+    }
+
+    private void retryUpdateDownload() {
+        if (apkUrlIndex + 1 < remoteApkUrls.length) {
+            apkUrlIndex += 1;
+            remoteApkUrl = remoteApkUrls[apkUrlIndex];
+            Toast.makeText(this, "جارٍ تجربة رابط آخر للتحديث…", Toast.LENGTH_SHORT).show();
+            startUpdateDownload();
+        } else {
+            Toast.makeText(this, "تعذر تنزيل التحديث، حاول مرة أخرى", Toast.LENGTH_LONG).show();
+        }
     }
 
     private void startUpdateDownload() {
@@ -358,6 +405,7 @@ public class MainActivity extends Activity {
                 installDownloadedApk();
             } else if (status == DownloadManager.STATUS_FAILED) {
                 setPendingDownloadId(-1);
+                retryUpdateDownload();
             }
         } catch (Exception ignored) {
         } finally {
@@ -377,7 +425,7 @@ public class MainActivity extends Activity {
                     installDownloadedApk();
                 } else if (status == DownloadManager.STATUS_FAILED) {
                     setPendingDownloadId(-1);
-                    Toast.makeText(this, "تعذر تنزيل التحديث، حاول مرة أخرى", Toast.LENGTH_LONG).show();
+                    retryUpdateDownload();
                 }
             }
         } catch (Exception ignored) {

@@ -98,7 +98,7 @@ jobs:
               -alias "$KEY_ALIAS" \
               -keyalg RSA -keysize 2048 -validity 10000 \
               -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" \
-              -dname "CN=Lillah Namdi, OU=Lillah, O=Lillah, L=Aden, C=YE"
+              -dname "CN=Lillah Namdi, OU=Lillah, O=Lillah, L=Adan, C=YE"
           fi
           echo "KEYSTORE_PATH=$RUNNER_TEMP/lillah-release.keystore" >> "$GITHUB_ENV"
 
@@ -139,7 +139,7 @@ jobs:
             const json = {
               versionCode: parseInt(process.env.CODE, 10),
               versionName: process.env.NAME,
-              apkUrl: 'https://mmr181669-ux.github.io/downloads/lillah-namdi.apk',
+              apkUrl: 'https://lillah-namdi.web.app/downloads/lillah-namdi.apk',
               sha256: crypto.createHash('sha256').update(data).digest('hex'),
               size: data.length,
               publishedAt: new Date().toISOString()
@@ -157,6 +157,46 @@ jobs:
           git commit -m "Publish APK ${NAME} (versionCode ${CODE})"
           git pull --rebase origin main
           git push origin HEAD:main
+
+      - name: Ensure Firebase Hosting site
+        continue-on-error: true
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node android/tools/ensure-hosting-site.mjs
+
+      - name: Deploy update files to Firebase Hosting
+        continue-on-error: true
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          CI: "true"
+        run: |
+          set -e
+          mkdir -p firebase-public/downloads
+          cp downloads/lillah-namdi.apk firebase-public/downloads/lillah-namdi.apk
+          cp version.json firebase-public/version.json
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
+          npx --yes firebase-tools@13.29.1 deploy --only hosting --project lillah-namdi --non-interactive
+
+      - name: Purge jsDelivr and verify live update URLs
+        if: always()
+        run: |
+          set +e
+          echo "== purge jsDelivr cache =="
+          curl -sS -m 30 "https://purge.jsdelivr.net/gh/mmr181669-ux/mmr181669-ux.github.io@main/version.json" | head -c 500; echo
+          curl -sS -m 30 "https://purge.jsdelivr.net/gh/mmr181669-ux/mmr181669-ux.github.io@main/downloads/lillah-namdi.apk" | head -c 500; echo
+          sleep 8
+          echo "== firebase version.json =="
+          curl -sS -m 30 -w "\nHTTP %{http_code}\n" "https://lillah-namdi.web.app/version.json?t=$(date +%s)"
+          echo "== firebase apk =="
+          curl -sS -m 90 -o /tmp/fb.apk -w "HTTP %{http_code} size=%{size_download}\n" "https://lillah-namdi.web.app/downloads/lillah-namdi.apk?t=$(date +%s)"
+          echo "built sha256: $(sha256sum downloads/lillah-namdi.apk | cut -d' ' -f1)"
+          echo "firebase sha256: $(sha256sum /tmp/fb.apk 2>/dev/null | cut -d' ' -f1)"
+          echo "== jsdelivr version.json =="
+          curl -sS -m 30 -w "\nHTTP %{http_code}\n" "https://cdn.jsdelivr.net/gh/mmr181669-ux/mmr181669-ux.github.io@main/version.json"
+          echo "== jsdelivr apk =="
+          curl -sS -m 90 -o /tmp/jsd.apk -w "HTTP %{http_code} size=%{size_download}\n" "https://cdn.jsdelivr.net/gh/mmr181669-ux/mmr181669-ux.github.io@main/downloads/lillah-namdi.apk"
+          echo "jsdelivr sha256: $(sha256sum /tmp/jsd.apk 2>/dev/null | cut -d' ' -f1)"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
