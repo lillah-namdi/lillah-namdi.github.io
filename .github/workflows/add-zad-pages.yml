@@ -1,0 +1,126 @@
+name: add-zad-pages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Apply changes
+        run: |
+          python3 - <<'PY'
+          import pathlib, sys
+
+          root = pathlib.Path('.')
+          tpl = (root / 'athar-tayyib' / 'index.html').read_text(encoding='utf-8')
+
+          TITLE_OLD = 'أثر طيب — لِله نمضي'
+          H1_OLD = '<h1>أثر طيب</h1>'
+          BACK_OLD = '<a class="back" href="/"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>لِله نمضي</span></a>'
+
+          assert tpl.count(TITLE_OLD) == 7, tpl.count(TITLE_OLD)
+          assert tpl.count(H1_OLD) == 1
+          assert tpl.count(BACK_OLD) == 1
+
+          CSS = ('<style>\n'
+                 '.cards { display: grid; gap: 0.65rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }\n'
+                 '.cards.one { grid-template-columns: minmax(0, 1fr); max-width: 34rem; margin-inline: auto; }\n'
+                 '.card-link { display: flex; align-items: center; justify-content: center; min-height: 4.4rem; padding: 1rem 0.75rem; border-radius: 1.3rem; border: 1px solid var(--app-line); background: var(--app-card); box-shadow: var(--app-shadow); color: var(--app-ink); font-family: var(--font-display); font-size: 1.02rem; font-weight: 600; line-height: 1.55; text-align: center; text-decoration: none; }\n'
+                 '.cards.one .card-link { min-height: 5.4rem; }\n'
+                 '.card-link:hover { color: var(--app-green); }\n'
+                 'html[data-lillah-theme="dark"] .card-link:hover { color: var(--app-gold); }\n'
+                 '@media (prefers-reduced-motion: no-preference) { .card-link { transition: transform 150ms ease-out; } .card-link:active { transform: scale(0.98); } }\n'
+                 '</style>\n')
+
+          def make_page(title, back_label, back_href, content=''):
+              s = tpl.replace(TITLE_OLD, title + ' — لِله نمضي')
+              s = s.replace(H1_OLD, '<h1>' + title + '</h1>')
+              new_back = ('<a class="back" href="' + back_href + '"><svg class="ic" aria-hidden="true" focusable="false">'
+                          '<use href="#i-chevron"></use></svg><span>' + back_label + '</span></a>')
+              s = s.replace(BACK_OLD, new_back)
+              if content:
+                  marker = '</div>\n</div><nav class="tabbar"'
+                  assert s.count(marker) == 1, s.count(marker)
+                  s = s.replace(marker, '</div>\n' + content + '\n</div><nav class="tabbar"')
+                  assert s.count('</style>\n<script src="/fcm-client.js?v=1"></script>') == 1
+                  s = s.replace('</style>\n<script src="/fcm-client.js?v=1"></script>', '</style>\n' + CSS + '<script src="/fcm-client.js?v=1"></script>')
+              return s
+
+          def cards(items, base, cls):
+              rows = ['<div class="cards ' + cls + ' full">']
+              for title, slug in items:
+                  rows.append('  <a class="card-link" href="/' + base + '/' + slug + '/">' + title + '</a>')
+              rows.append('</div>')
+              return '\n'.join(rows)
+
+          IBAD = [
+              ('صفات عباد الرحمن', 'sifat-ibad-alrahman'),
+              ('ورثة الفردوس', 'warathat-al-firdaws'),
+              ('لمحات من سورة الحجرات', 'lamahat-surah-al-hujurat'),
+              ('من صفات المؤمنين', 'min-sifat-al-mumineen'),
+              ('في ظلال عرش الله', 'fi-zilal-arsh-allah'),
+              ('حدائق المعروف لفيصل بن سعود الحليبي', 'hadaeq-al-maaruf'),
+              ('الوصايا العشر في آخر سورة الأنعام', 'al-wasaya-al-ashr'),
+              ('خطوات على درب الفلاح خالد أبو صالح', 'khutuwat-darb-al-falah'),
+          ]
+          ILA = [
+              ('الطريق إلى الله', 'al-tariq-ila-allah'),
+              ('نسائم إيمانية', 'nasaem-imaniyah'),
+              ('نحو القمة', 'nahw-al-qimma'),
+          ]
+
+          files = {}
+          files['ibad-alrahman/index.html'] = make_page('عباد الرحمن', 'لِله نمضي', '/', cards(IBAD, 'ibad-alrahman', 'two'))
+          files['ila-alhuda/index.html'] = make_page('إلى الهدى', 'لِله نمضي', '/', cards(ILA, 'ila-alhuda', 'one'))
+          files['qisas-lilatfal/index.html'] = make_page('قصص للأطفال', 'لِله نمضي', '/')
+          for title, slug in IBAD:
+              files['ibad-alrahman/' + slug + '/index.html'] = make_page(title, 'عباد الرحمن', '/ibad-alrahman/')
+          for title, slug in ILA:
+              files['ila-alhuda/' + slug + '/index.html'] = make_page(title, 'إلى الهدى', '/ila-alhuda/')
+
+          idx_path = root / 'index.html'
+          idx = idx_path.read_text(encoding='utf-8')
+          assert 'i-people' not in idx and 'i-hands' not in idx and 'i-kids' not in idx
+
+          athar_tile = '<a class="tile t-sage" href="/athar-tayyib"><svg class="ic" aria-hidden="true" focusable="false" style="color:#4f8f3a"><use href="#i-leaf"></use></svg><span>أثر طيب</span></a>'
+          assert idx.count(athar_tile) == 1
+          new_tiles = (athar_tile +
+                       '<a class="tile t-sage" href="/ibad-alrahman"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-people"></use></svg><span>عباد الرحمن</span></a>'
+                       '<a class="tile t-sage" href="/ila-alhuda"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-hands"></use></svg><span>إلى الهدى</span></a>'
+                       '<a class="tile t-sage" href="/qisas-lilatfal"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-kids"></use></svg><span>قصص للأطفال</span></a>')
+          idx = idx.replace(athar_tile, new_tiles)
+
+          SYMS = ('<symbol id="i-people" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M6.6 19.6c0-3 2.4-5.4 5.4-5.4s5.4 2.4 5.4 5.4"/><circle cx="4.9" cy="10" r="2"/><path d="M1.9 18.4c.2-2.2 1.4-3.8 3.6-4.3"/><circle cx="19.1" cy="10" r="2"/><path d="M22.1 18.4c-.2-2.2-1.4-3.8-3.6-4.3"/></symbol>\n'
+                  '<symbol id="i-hands" viewBox="0 0 24 24"><path d="M8.8 21v-5.4c0-.8-.4-1.6-1.1-2.1L6 12.2c-.9-.6-1.1-1.8-.5-2.7l3.6-5.4c.5-.7 1.5-.9 2.2-.4s.9 1.5.4 2.2L9.1 10"/><path d="M15.2 21v-5.4c0-.8.4-1.6 1.1-2.1l1.7-1.3c.9-.6 1.1-1.8.5-2.7L14.9 4.1c-.5-.7-1.5-.9-2.2-.4s-.9 1.5-.4 2.2L14.9 10"/><path d="M8.8 17.4h6.4"/></symbol>\n'
+                  '<symbol id="i-kids" viewBox="0 0 24 24"><path d="M20 14.6A8.6 8.6 0 0 1 9.4 4 8.6 8.6 0 1 0 20 14.6z" transform="scale(0.6)"/><path d="M12 6.6C10.4 5.1 8.2 4.4 5 4.6v13c3.2-.2 5.4.5 7 2 1.6-1.5 3.8-2.2 7-2v-13c-3.2-.2-5.4.5-7 2z" transform="translate(3 6.5) scale(0.75)"/><path d="M12 6.6v13" transform="translate(3 6.5) scale(0.75)"/></symbol>\n')
+          assert idx.count('<symbol id="i-leaf"') == 1
+          assert idx.count('</defs>') == 1, idx.count('</defs>')
+          idx = idx.replace('</defs>', SYMS + '</defs>')
+          idx_path.write_text(idx, encoding='utf-8')
+
+          for rel, text in files.items():
+              p = root / rel
+              p.parent.mkdir(parents=True, exist_ok=True)
+              p.write_text(text, encoding='utf-8')
+
+          print('wrote', len(files), 'pages')
+          PY
+
+      - name: Commit and push
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "Add ibad-alrahman, ila-alhuda, qisas-lilatfal buttons and inner pages [skip ci]"
+          git push
