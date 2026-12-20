@@ -23,31 +23,31 @@ const CITIES = {
   khartoum: { lat: 15.5007, lng: 32.5599, method: 5 },
   dubai: { lat: 25.2048, lng: 55.2708, method: 16 },
   abudhabi: { lat: 24.4539, lng: 54.3773, method: 16 },
-  doha: { lat: 25.2854, lng: 51.531, method: 8 },
-  kuwait: { lat: 29.3759, lng: 47.9774, method: 8 },
-  manama: { lat: 26.2285, lng: 50.586, method: 8 },
-  muscat: { lat: 23.588, lng: 58.3829, method: 8 },
+  doha: { lat: 25.2854, lng: 51.531, method: 10 },
+  kuwait: { lat: 29.3759, lng: 47.9774, method: 9 },
+  manama: { lat: 26.2285, lng: 50.586, method: 99, tune: "0,0,0,1,0,0,0,0,0", methodSettings: "18.5,null,18" },
+  muscat: { lat: 23.588, lng: 58.3829, method: 3, tune: "0,0,1,5,6,6,0,4,0" },
   sanaa: { lat: 15.3694, lng: 44.191, method: 3, tune: "0,0,0,0,0,8,0,-25,0" },
-  amman: { lat: 31.9539, lng: 35.9106, method: 3 },
-  quds: { lat: 31.7683, lng: 35.2137, method: 3 },
-  gaza: { lat: 31.5017, lng: 34.4668, method: 3 },
-  beirut: { lat: 33.8938, lng: 35.5018, method: 3 },
-  damascus: { lat: 33.5138, lng: 36.2765, method: 3 },
-  baghdad: { lat: 33.3152, lng: 44.3661, method: 3 },
-  tunis: { lat: 36.8065, lng: 10.1815, method: 3 },
-  algiers: { lat: 36.7538, lng: 3.0588, method: 3 },
-  rabat: { lat: 34.0138, lng: -6.8498, method: 3 },
-  tripoli: { lat: 32.8872, lng: 13.1913, method: 3 },
-  istanbul: { lat: 41.0082, lng: 28.9784, method: 13 },
-  london: { lat: 51.5074, lng: -0.1278, method: 3 },
-  paris: { lat: 48.8566, lng: 2.3522, method: 3 },
-  berlin: { lat: 52.52, lng: 13.404, method: 3 },
+  amman: { lat: 31.9539, lng: 35.9106, method: 23, tune: "0,0,-1,0,1,0,0,0,0" },
+  quds: { lat: 31.7683, lng: 35.2137, method: 99, tune: "0,0,0,0,0,3,0,1,0", methodSettings: "18,null,17.9" },
+  gaza: { lat: 31.5017, lng: 34.4668, method: 99, tune: "0,0,0,0,0,3,0,1,0", methodSettings: "18,null,17.9" },
+  beirut: { lat: 33.8938, lng: 35.5018, method: 3, tune: "0,-6,-1,0,2,4,0,3,0" },
+  damascus: { lat: 33.5138, lng: 36.2765, method: 3, tune: "0,0,0,0,0,2,0,0,0" },
+  baghdad: { lat: 33.3152, lng: 44.3661, method: 3, tune: "0,0,-1,5,3,3,0,0,0" },
+  tunis: { lat: 36.8065, lng: 10.1815, method: 18, tune: "0,0,0,7,1,3,0,2,0" },
+  algiers: { lat: 36.7538, lng: 3.0588, method: 19, tune: "0,0,0,1,1,4,0,1,0" },
+  rabat: { lat: 34.0138, lng: -6.8498, method: 21, tune: "0,-1,0,0,0,0,0,0,0" },
+  tripoli: { lat: 32.8872, lng: 13.1913, method: 5 },
+  istanbul: { lat: 41.0082, lng: 28.9784, method: 13, tune: "0,-1,0,4,0,0,0,0,0" },
+  london: { lat: 51.5074, lng: -0.1278, method: 15, school: 1 },
+  paris: { lat: 48.8566, lng: 2.3522, method: 12 },
+  berlin: { lat: 52.52, lng: 13.405, method: 99, tune: "0,0,-7,5,4,7,0,0,0", methodSettings: "18,null,16" },
   newyork: { lat: 40.7128, lng: -74.006, method: 2 },
   toronto: { lat: 43.6532, lng: -79.3832, method: 2 },
-  kualalumpur: { lat: 3.139, lng: 101.6869, method: 3 },
-  jakarta: { lat: -6.2088, lng: 106.8456, method: 3 },
-  islamabad: { lat: 33.6844, lng: 73.0479, method: 3 },
-  delhi: { lat: 28.6139, lng: 77.209, method: 3 },
+  kualalumpur: { lat: 3.139, lng: 101.6869, method: 17, tune: "0,11,0,2,1,2,0,1,0" },
+  jakarta: { lat: -6.2088, lng: 106.8456, method: 20, tune: "0,3,-3,4,3,3,0,3,0" },
+  islamabad: { lat: 33.6844, lng: 73.0479, method: 1, school: 1 },
+  delhi: { lat: 28.6139, lng: 77.209, method: 1, school: 1 },
 };
 
 function normalizeCityId(value) {
@@ -362,6 +362,8 @@ async function fetchPrayerTimings(cityId, adenDate) {
   const [year, month, day] = adenDate.split("-");
   let url = `https://api.aladhan.com/v1/timings/${day}-${month}-${year}?latitude=${city.lat}&longitude=${city.lng}&method=${city.method}`;
   if (city.tune) url += `&tune=${encodeURIComponent(city.tune)}`;
+  if (city.methodSettings) url += `&methodSettings=${encodeURIComponent(city.methodSettings)}`;
+  if (city.school) url += `&school=${encodeURIComponent(city.school)}`;
   const response = await fetch(url);
   if (!response.ok) throw new Error(`aladhan failed: ${response.status}`);
   const data = await response.json();
