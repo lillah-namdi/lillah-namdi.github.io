@@ -1,0 +1,28 @@
+name: fcm-texts-patch
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Apply FCM text patches
+        run: |
+          python3 .github/scripts/patch-fcm-texts-a.py
+          python3 .github/scripts/patch-fcm-texts-b.py
+      - name: Verify
+        run: |
+          node --check .github/scripts/send-fcm.mjs
+          node .github/scripts/send-fcm.mjs --preview
+      - name: Commit
+        run: |
+          git config user.name pally
+          git config user.email pally@users.noreply.github.com
+          git add .github/scripts/send-fcm.mjs
+          git commit -m "FCM: dhikr text + short meaning; daily ayah/hadith/dhikr notifications [skip ci]" || true
+          git push || true
