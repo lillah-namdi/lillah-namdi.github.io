@@ -15,6 +15,7 @@
   };
   var REMINDER_IDS = Object.keys(REMINDER_DEFAULTS);
   var REMINDER_STORAGE_KEY = "lillah:reminders";
+  var CITY_STORAGE_KEY = "lillah:city";
 
   function bridge() {
     try { return window.LillahNative || null; } catch (error) { return null; }
@@ -104,6 +105,53 @@
     return normalizeReminderSettings(parsed);
   }
 
+  function cleanCity(value) {
+    var city = String(value || "").trim().toLowerCase();
+    return /^[a-z0-9_-]{1,40}$/.test(city) ? city : "";
+  }
+
+  function readCity() {
+    var raw = null;
+    try { raw = localStorage.getItem(CITY_STORAGE_KEY); } catch (error) {}
+    if (raw === null || raw === "") {
+      try {
+        var native = bridge();
+        if (native && native.getCity) {
+          var stored = native.getCity();
+          if (stored) raw = stored;
+        }
+      } catch (error) {}
+    }
+    if (raw === null || raw === "") return "";
+    var parsed = raw;
+    try {
+      var value = JSON.parse(raw);
+      if (typeof value === "string") parsed = value;
+    } catch (error) {}
+    return cleanCity(parsed);
+  }
+
+  function pushCity(city) {
+    var id = cleanCity(city);
+    if (!id) return "";
+    try { localStorage.setItem(CITY_STORAGE_KEY, JSON.stringify(id)); } catch (error) {}
+    try {
+      var native = bridge();
+      if (native && native.saveCity) native.saveCity(id);
+    } catch (error) {}
+    return id;
+  }
+
+  function syncCity() {
+    return Promise.resolve(pushCity(readCity()));
+  }
+
+  function saveCity(city) {
+    var id = pushCity(city);
+    try { window.dispatchEvent(new CustomEvent("lillah:city-saved", { detail: id })); } catch (error) {}
+    return Promise.resolve(id);
+  }
+
   function pushNative(settings) {
     var json = JSON.stringify(settings);
     try { localStorage.setItem(REMINDER_STORAGE_KEY, json); } catch (error) {}
@@ -134,10 +182,16 @@
     cleanTime: cleanTime,
     get: readReminderSettings,
     save: saveReminderSettings,
-    sync: syncReminders
+    sync: syncReminders,
+    getCity: readCity,
+    saveCity: saveCity,
+    syncCity: syncCity
   };
 
-  /* At app open: push the saved settings (or defaults) for this device's FCM token. */
+  /* At app open: push the saved settings (or defaults) and city for this device's FCM token. */
   try { syncReminders(); } catch (error) {}
+  try { if (readCity()) syncCity(); } catch (error) {}
   window.addEventListener("lillah:reminders-updated", function () { syncReminders(); });
+  window.addEventListener("lillah:city-changed", function (event) { saveCity(event && event.detail ? event.detail : readCity()); });
+  window.addEventListener("storage", function (event) { if (!event || event.key === CITY_STORAGE_KEY) syncCity(); });
 })();

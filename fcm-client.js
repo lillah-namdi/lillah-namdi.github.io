@@ -32,6 +32,24 @@
   };
   var REMINDER_IDS = Object.keys(REMINDER_DEFAULTS);
   var REMINDER_STORAGE_KEY = "lillah:reminders";
+  var CITY_STORAGE_KEY = "lillah:city";
+
+  function cleanCity(value) {
+    var city = String(value || "").trim().toLowerCase();
+    return /^[a-z0-9_-]{1,40}$/.test(city) ? city : "";
+  }
+
+  function readCity() {
+    var raw = null;
+    try { raw = localStorage.getItem(CITY_STORAGE_KEY); } catch (error) {}
+    if (raw === null) return "";
+    var parsed = raw;
+    try {
+      var value = JSON.parse(raw);
+      if (typeof value === "string") parsed = value;
+    } catch (error) {}
+    return cleanCity(parsed);
+  }
 
   function cleanTime(value) {
     var match = /^(\d{1,2}):(\d{2})$/.exec(String(value || "").trim());
@@ -153,11 +171,38 @@
     return ensureFirebase().then(function (fb) {
       if (!fb || !fb.firestore) return false;
       var db = fb.firestore();
-      return db.collection("pushTokens").doc(token).set({
+      var payload = {
         reminders: settings,
         remindersUpdatedAt: new Date().toISOString()
+      };
+      var city = readCity();
+      if (city) {
+        payload.city = city;
+        payload.cityUpdatedAt = new Date().toISOString();
+      }
+      return db.collection("pushTokens").doc(token).set(payload, { merge: true }).then(function () { return true; }).catch(function () { return false; });
+    }).catch(function () { return false; });
+  }
+
+  function syncCity(cityValue) {
+    var city = cleanCity(cityValue) || readCity();
+    if (!city) return Promise.resolve(false);
+    var tk = storedToken();
+    if (!tk) return Promise.resolve(false);
+    return ensureFirebase().then(function (fb) {
+      if (!fb || !fb.firestore) return false;
+      return fb.firestore().collection("pushTokens").doc(tk).set({
+        city: city,
+        cityUpdatedAt: new Date().toISOString()
       }, { merge: true }).then(function () { return true; }).catch(function () { return false; });
     }).catch(function () { return false; });
+  }
+
+  function saveCity(cityValue) {
+    var city = cleanCity(cityValue);
+    if (!city) return Promise.resolve(false);
+    try { localStorage.setItem(CITY_STORAGE_KEY, JSON.stringify(city)); } catch (error) {}
+    return syncCity(city);
   }
 
   function syncReminders(token) {
@@ -181,11 +226,17 @@
     return ensureFirebase().then(function (fb) {
       if (!fb || !fb.firestore) return false;
       var db = fb.firestore();
-      return db.collection("pushTokens").doc(token).set({
+      var payload = {
         token: token,
         time: new Date().toISOString(),
         reminders: reminders
-      }, { merge: true }).then(function () { return true; }).catch(function () { return false; });
+      };
+      var city = readCity();
+      if (city) {
+        payload.city = city;
+        payload.cityUpdatedAt = new Date().toISOString();
+      }
+      return db.collection("pushTokens").doc(token).set(payload, { merge: true }).then(function () { return true; }).catch(function () { return false; });
     }).catch(function () { return false; });
   }
 
@@ -252,12 +303,17 @@
     cleanTime: cleanTime,
     get: readReminderSettings,
     save: saveReminderSettings,
-    sync: syncReminders
+    sync: syncReminders,
+    getCity: readCity,
+    saveCity: saveCity,
+    syncCity: syncCity
   };
 
-  /* عند فتح التطبيق: إن كان للجهاز توكن محفوظ، حدّث إعدادات التذكيرات في مستند pushTokens/{token} */
-  try { if (storedToken()) syncReminders(); } catch (error) {}
+  /* عند فتح التطبيق: إن كان للجهاز توكن محفوظ، حدّث إعدادات التذكيرات والمدينة في مستند pushTokens/{token} */
+  try { if (storedToken()) { syncReminders(); syncCity(); } } catch (error) {}
   window.addEventListener("lillah:reminders-updated", function () { syncReminders(); });
+  window.addEventListener("lillah:city-changed", function (event) { saveCity(event && event.detail ? event.detail : readCity()); });
+  window.addEventListener("storage", function (event) { if (!event || event.key === CITY_STORAGE_KEY) syncCity(); });
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", askPermission);
   else askPermission();

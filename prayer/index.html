@@ -661,7 +661,7 @@ html[data-lillah-theme="dark"] .mushaf-number { color: var(--app-gold-soft); }
 PALLY:APP:STYLES
 APP:STYLES
 </style>
-<script src="/fcm-client.js?v=1"></script>
+<script src="/fcm-client.js?v=2"></script>
 </head>
 <body>
   <main class="pally-shell pally-main"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Reem+Kufi:wght@500;600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap"><svg class="sprite" aria-hidden="true" focusable="false"><defs>
@@ -938,7 +938,7 @@ APP:STYLES
   { id: "kuwait", name: "الكويت", lat: 29.3759, lng: 47.9774, tz: "Asia/Kuwait", method: 8 },
   { id: "manama", name: "المنامة", lat: 26.2285, lng: 50.586, tz: "Asia/Bahrain", method: 8 },
   { id: "muscat", name: "مسقط", lat: 23.588, lng: 58.3829, tz: "Asia/Muscat", method: 8 },
-  { id: "sanaa", name: "صنعاء", lat: 15.3694, lng: 44.191, tz: "Asia/Aden", method: 3 },
+  { id: "sanaa", name: "صنعاء", lat: 15.3694, lng: 44.191, tz: "Asia/Aden", method: 3, tune: "0,0,0,0,0,8,0,25,0" },
   { id: "amman", name: "عمّان", lat: 31.9539, lng: 35.9106, tz: "Asia/Amman", method: 3 },
   { id: "quds", name: "القدس", lat: 31.7683, lng: 35.2137, tz: "Asia/Jerusalem", method: 3 },
   { id: "gaza", name: "غزة", lat: 31.5017, lng: 34.4668, tz: "Asia/Gaza", method: 3 },
@@ -969,6 +969,7 @@ APP:STYLES
   { key: "Isha", name: "العشاء", icon: "moon" }
     ];
     var padPrayer2 = function (n) { return (n < 10 ? "0" : "") + n; };
+    var notifyCityChange = function (id) { try { window.dispatchEvent(new CustomEvent("lillah:city-changed", { detail: id })); } catch (error) {} };
     var findPrayerCity = function (id) {
       for (var i = 0; i < PRAYER_CITIES.length; i += 1) if (PRAYER_CITIES[i].id === id) return PRAYER_CITIES[i];
       return null;
@@ -1029,12 +1030,14 @@ APP:STYLES
     var chosenCity = findPrayerCity(queryCityId) || findPrayerCity(savedCityId) || findPrayerCity(prayerState && prayerState.city) || PRAYER_CITIES[0];
     var prayerCity = chosenCity.id;
     save("city", prayerCity);
+    notifyCityChange(prayerCity);
     var prayerKey = "prayer:" + prayerCity;
-    var usablePrayer = function (value) { return !!value && !!value.entries && value.entries.length > 0; };
+    var cityTune = function (city) { return city && city.tune ? String(city.tune) : ""; };
+    var usablePrayer = function (value, city) { return !!value && !!value.entries && value.entries.length > 0 && (!city || String(value.calc || "") === cityTune(city)); };
     var cachedPrayer = load(prayerKey, null);
-    if (usablePrayer(cachedPrayer) && cachedPrayer.city === prayerCity) {
+    if (usablePrayer(cachedPrayer, chosenCity) && cachedPrayer.city === prayerCity) {
       prayerState = cachedPrayer;
-    } else if (usablePrayer(prayerState) && prayerState.city === prayerCity) {
+    } else if (usablePrayer(prayerState, chosenCity) && prayerState.city === prayerCity) {
       save(prayerKey, prayerState);
     } else {
       prayerState = { city: prayerCity, cityName: chosenCity.name, tz: chosenCity.tz, entries: [], fetchedAt: 0 };
@@ -1144,6 +1147,7 @@ APP:STYLES
     var fetchPrayerTimings = function (city, day) {
       var url = "https://api.aladhan.com/v1/timings/" + padPrayer2(day.d) + "-" + padPrayer2(day.m) + "-" + day.y +
         "?latitude=" + city.lat + "&longitude=" + city.lng + "&method=" + city.method;
+      if (city.tune) url += "&tune=" + encodeURIComponent(city.tune);
       return fetch(url, { headers: { accept: "application/json" } })
         .then(function (response) {
           if (!response.ok) throw new Error("prayer request failed");
@@ -1176,7 +1180,7 @@ APP:STYLES
       for (var i = 0; i < entries.length; i += 1) {
         if (entries[i].key !== "Sunrise" && entries[i].at > now.getTime()) { next = entries[i]; break; }
       }
-      return { city: city.id, cityName: city.name, tz: city.tz, entries: entries, next: next, fetchedAt: now.getTime() };
+      return { city: city.id, cityName: city.name, tz: city.tz, calc: cityTune(city), entries: entries, next: next, fetchedAt: now.getTime() };
     };
     var dueRefresh = function (delay) {
       var when = Date.now() + Math.max(0, delay);
@@ -1238,8 +1242,9 @@ APP:STYLES
       if (city.id === prayerCity) { paintPrayerCity(); return; }
       prayerCity = city.id;
       save("city", prayerCity);
+      notifyCityChange(prayerCity);
       var cached = load("prayer:" + prayerCity, null);
-      if (usablePrayer(cached) && cached.city === prayerCity) {
+      if (usablePrayer(cached, city) && cached.city === prayerCity) {
         prayerState = cached;
       } else {
         prayerState = { city: prayerCity, cityName: city.name, tz: city.tz, entries: [], fetchedAt: 0 };

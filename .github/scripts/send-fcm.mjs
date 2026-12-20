@@ -7,10 +7,53 @@ const SCOPES = [
   "https://www.googleapis.com/auth/cloud-platform",
 ].join(" ");
 const TIMEZONE = "Asia/Aden";
-const PRAYER_CITY = "Makkah";
-const PRAYER_COUNTRY = "Saudi Arabia";
-const PRAYER_METHOD = 4;
+const DEFAULT_CITY = "makkah";
 const WINDOW_MINUTES = 45;
+
+/* مدن التطبيق (نفس قائمة صفحة الصلاة والرئيسية). tune لصنعاء: المغرب +8 (17:45) والعشاء +25 (19:15). */
+const CITIES = {
+  makkah: { lat: 21.4225, lng: 39.8262, method: 4 },
+  madinah: { lat: 24.4672, lng: 39.6111, method: 4 },
+  riyadh: { lat: 24.7136, lng: 46.6753, method: 4 },
+  jeddah: { lat: 21.4858, lng: 39.1925, method: 4 },
+  dammam: { lat: 26.4207, lng: 50.0888, method: 4 },
+  abha: { lat: 18.2164, lng: 42.5053, method: 4 },
+  cairo: { lat: 30.0444, lng: 31.2357, method: 5 },
+  alexandria: { lat: 31.2001, lng: 29.9187, method: 5 },
+  khartoum: { lat: 15.5007, lng: 32.5599, method: 5 },
+  dubai: { lat: 25.2048, lng: 55.2708, method: 16 },
+  abudhabi: { lat: 24.4539, lng: 54.3773, method: 16 },
+  doha: { lat: 25.2854, lng: 51.531, method: 8 },
+  kuwait: { lat: 29.3759, lng: 47.9774, method: 8 },
+  manama: { lat: 26.2285, lng: 50.586, method: 8 },
+  muscat: { lat: 23.588, lng: 58.3829, method: 8 },
+  sanaa: { lat: 15.3694, lng: 44.191, method: 3, tune: "0,0,0,0,0,8,0,25,0" },
+  amman: { lat: 31.9539, lng: 35.9106, method: 3 },
+  quds: { lat: 31.7683, lng: 35.2137, method: 3 },
+  gaza: { lat: 31.5017, lng: 34.4668, method: 3 },
+  beirut: { lat: 33.8938, lng: 35.5018, method: 3 },
+  damascus: { lat: 33.5138, lng: 36.2765, method: 3 },
+  baghdad: { lat: 33.3152, lng: 44.3661, method: 3 },
+  tunis: { lat: 36.8065, lng: 10.1815, method: 3 },
+  algiers: { lat: 36.7538, lng: 3.0588, method: 3 },
+  rabat: { lat: 34.0138, lng: -6.8498, method: 3 },
+  tripoli: { lat: 32.8872, lng: 13.1913, method: 3 },
+  istanbul: { lat: 41.0082, lng: 28.9784, method: 13 },
+  london: { lat: 51.5074, lng: -0.1278, method: 3 },
+  paris: { lat: 48.8566, lng: 2.3522, method: 3 },
+  berlin: { lat: 52.52, lng: 13.404, method: 3 },
+  newyork: { lat: 40.7128, lng: -74.006, method: 2 },
+  toronto: { lat: 43.6532, lng: -79.3832, method: 2 },
+  kualalumpur: { lat: 3.139, lng: 101.6869, method: 3 },
+  jakarta: { lat: -6.2088, lng: 106.8456, method: 3 },
+  islamabad: { lat: 33.6844, lng: 73.0479, method: 3 },
+  delhi: { lat: 28.6139, lng: 77.209, method: 3 },
+};
+
+function normalizeCityId(value) {
+  const id = String(value || "").trim().toLowerCase();
+  return CITIES[id] ? id : DEFAULT_CITY;
+}
 
 const rawSecret = process.env.FIREBASE_SERVICE_ACCOUNT || "";
 if (!rawSecret) {
@@ -200,7 +243,8 @@ async function listTokens(accessToken) {
       const id = decodeURIComponent((doc.name || "").split("/").pop() || "");
       const token = docToken || id;
       const reminders = fields.reminders ? firestoreValue(fields.reminders) : null;
-      if (token && token.length > 50 && token !== "__probe__") tokens.push({ token, id, reminders });
+      const cityRaw = fields.city && fields.city.stringValue ? fields.city.stringValue : "";
+      if (token && token.length > 50 && token !== "__probe__") tokens.push({ token, id, reminders, city: normalizeCityId(cityRaw) });
     }
     pageToken = data.nextPageToken || "";
     if (!pageToken) break;
@@ -313,9 +357,11 @@ function dateFromAbs(abs) {
   return new Date(Math.floor(abs / 1440) * 86400000).toISOString().slice(0, 10);
 }
 
-async function fetchPrayerTimings(adenDate) {
+async function fetchPrayerTimings(cityId, adenDate) {
+  const city = CITIES[cityId] || CITIES[DEFAULT_CITY];
   const [year, month, day] = adenDate.split("-");
-  const url = `https://api.aladhan.com/v1/timingsByCity/${day}-${month}-${year}?city=${encodeURIComponent(PRAYER_CITY)}&country=${encodeURIComponent(PRAYER_COUNTRY)}&method=${PRAYER_METHOD}`;
+  let url = `https://api.aladhan.com/v1/timings/${day}-${month}-${year}?latitude=${city.lat}&longitude=${city.lng}&method=${city.method}`;
+  if (city.tune) url += `&tune=${encodeURIComponent(city.tune)}`;
   const response = await fetch(url);
   if (!response.ok) throw new Error(`aladhan failed: ${response.status}`);
   const data = await response.json();
@@ -459,26 +505,41 @@ async function main() {
   const now = adenNow();
   console.log(`Aden time: ${now.date} ${now.clock}`);
 
-  const ctx = {
-    today: now.date,
-    yesterday: addDays(now.date, -1),
-    tomorrow: addDays(now.date, 1),
-    timings: {},
-  };
-  for (const date of [ctx.yesterday, ctx.today, ctx.tomorrow]) {
-    try {
-      ctx.timings[date] = await fetchPrayerTimings(date);
-    } catch (error) {
-      console.warn(`prayer timings unavailable for ${date}: ${error.message}`);
+  /* مواقيت كل مدينة تُجلب مرة واحدة لكل تشغيل، حسب مدينة كل جهاز */
+  const ctxByCity = new Map();
+  const loadCityCtx = async (cityId) => {
+    if (ctxByCity.has(cityId)) return ctxByCity.get(cityId);
+    const ctx = {
+      today: now.date,
+      yesterday: addDays(now.date, -1),
+      tomorrow: addDays(now.date, 1),
+      timings: {},
+    };
+    for (const date of [ctx.yesterday, ctx.today, ctx.tomorrow]) {
+      try {
+        ctx.timings[date] = await fetchPrayerTimings(cityId, date);
+      } catch (error) {
+        console.warn(`prayer timings unavailable for ${cityId} ${date}: ${error.message}`);
+      }
     }
-  }
+    const todayTimings = ctx.timings[ctx.today];
+    if (todayTimings) {
+      console.log(`timings ${cityId} ${ctx.today}: Fajr ${String(todayTimings.Fajr || "").split(" ")[0]} Maghrib ${String(todayTimings.Maghrib || "").split(" ")[0]} Isha ${String(todayTimings.Isha || "").split(" ")[0]}`);
+    }
+    ctxByCity.set(cityId, ctx);
+    return ctx;
+  };
 
   const stats = {};
   let sentTotal = 0;
   let failedTotal = 0;
   let removedTotal = 0;
 
+  const cityCounts = {};
   for (const item of tokens) {
+    const cityId = normalizeCityId(item.city);
+    cityCounts[cityId] = (cityCounts[cityId] || 0) + 1;
+    const ctx = await loadCityCtx(cityId);
     const settings = normalizeReminderSettings(item.reminders);
     const hash = tokenHash(item.token);
     let tokenDead = false;
@@ -535,6 +596,7 @@ async function main() {
     }
   }
 
+  console.log(`cities: ${JSON.stringify(cityCounts)}`);
   for (const key of Object.keys(stats)) {
     console.log(`${key}: sent:${stats[key].sent} failed:${stats[key].failed}`);
   }

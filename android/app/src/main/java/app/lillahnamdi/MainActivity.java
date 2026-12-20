@@ -482,12 +482,35 @@ public class MainActivity extends Activity {
         if (token == null || token.isEmpty()) return;
         Thread t = new Thread(() -> {
             FcmTokenStore.save(token);
+            String city = getSharedPreferences(REMINDER_PREFS, MODE_PRIVATE).getString("city", "");
+            if (city != null && !city.isEmpty()) {
+                FcmTokenStore.saveCity(token, city);
+            }
             String reminders = getSharedPreferences(REMINDER_PREFS, MODE_PRIVATE).getString("reminders", "");
             if (reminders != null && !reminders.isEmpty()) {
-                FcmTokenStore.saveReminders(token, reminders);
+                FcmTokenStore.saveReminders(token, reminders, city);
             }
         });
         t.start();
+    }
+
+    private void pushCityWithToken(final String city) {
+        if (city == null || city.isEmpty()) return;
+        String token = getSharedPreferences(REMINDER_PREFS, MODE_PRIVATE).getString("token", "");
+        if (token != null && !token.isEmpty()) {
+            Thread t = new Thread(() -> FcmTokenStore.saveCity(token, city));
+            t.start();
+            return;
+        }
+        try {
+            FirebaseMessaging.getInstance().getToken().addOnSuccessListener(freshToken -> {
+                if (freshToken == null || freshToken.isEmpty()) return;
+                getSharedPreferences(REMINDER_PREFS, MODE_PRIVATE).edit().putString("token", freshToken).apply();
+                Thread t = new Thread(() -> FcmTokenStore.saveCity(freshToken, city));
+                t.start();
+            });
+        } catch (Exception ignored) {
+        }
     }
 
     private void pushRemindersWithToken(final String remindersJson) {
@@ -540,6 +563,21 @@ public class MainActivity extends Activity {
         public String getReminders() {
             String reminders = getSharedPreferences(REMINDER_PREFS, MODE_PRIVATE).getString("reminders", "");
             return reminders == null ? "" : reminders;
+        }
+
+        @JavascriptInterface
+        public String getCity() {
+            String city = getSharedPreferences(REMINDER_PREFS, MODE_PRIVATE).getString("city", "");
+            return city == null ? "" : city;
+        }
+
+        @JavascriptInterface
+        public void saveCity(String city) {
+            if (city == null) return;
+            final String clean = city.trim().toLowerCase();
+            if (clean.isEmpty() || clean.length() > 40 || !clean.matches("[a-z0-9_-]+")) return;
+            getSharedPreferences(REMINDER_PREFS, MODE_PRIVATE).edit().putString("city", clean).apply();
+            pushCityWithToken(clean);
         }
 
         @JavascriptInterface

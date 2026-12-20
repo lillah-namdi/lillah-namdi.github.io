@@ -61,7 +61,60 @@ public final class FcmTokenStore {
         }
     }
 
+    public static void saveCity(String token, String city) {
+        if (token == null || token.isEmpty() || city == null || city.isEmpty()) return;
+        String docId = URLEncoder.encode(token, StandardCharsets.UTF_8);
+        String url = "https://firestore.googleapis.com/v1/projects/" + PROJECT
+                + "/databases/(default)/documents/pushTokens/" + docId
+                + "?key=" + API_KEY
+                + "&updateMask.fieldPaths=token"
+                + "&updateMask.fieldPaths=time"
+                + "&updateMask.fieldPaths=city";
+        JSONObject body = new JSONObject();
+        try {
+            JSONObject fields = new JSONObject();
+            fields.put("token", stringValue(token));
+            fields.put("time", stringValue(Instant.now().toString()));
+            fields.put("city", stringValue(city));
+            body.put("fields", fields);
+        } catch (Exception error) {
+            return;
+        }
+        for (int attempt = 0; attempt < 3; attempt++) {
+            HttpURLConnection conn = null;
+            try {
+                conn = (HttpURLConnection) new URL(url).openConnection();
+                conn.setRequestMethod("PATCH");
+                conn.setConnectTimeout(15000);
+                conn.setReadTimeout(15000);
+                conn.setDoOutput(true);
+                conn.setRequestProperty("Content-Type", "application/json");
+                byte[] bytes = body.toString().getBytes(StandardCharsets.UTF_8);
+                conn.setFixedLengthStreamingMode(bytes.length);
+                try (OutputStream os = conn.getOutputStream()) {
+                    os.write(bytes);
+                }
+                int code = conn.getResponseCode();
+                if (code >= 200 && code < 300) return;
+                Log.w(TAG, "city save returned " + code);
+            } catch (Exception error) {
+                Log.w(TAG, "city save failed", error);
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+            try {
+                Thread.sleep(2000);
+            } catch (InterruptedException interrupted) {
+                return;
+            }
+        }
+    }
+
     public static void saveReminders(String token, String remindersJson) {
+        saveReminders(token, remindersJson, null);
+    }
+
+    public static void saveReminders(String token, String remindersJson, String city) {
         if (token == null || token.isEmpty() || remindersJson == null || remindersJson.isEmpty()) return;
         JSONObject reminders;
         try {
@@ -69,6 +122,7 @@ public final class FcmTokenStore {
         } catch (Exception error) {
             return;
         }
+        boolean hasCity = city != null && !city.isEmpty();
         String docId = URLEncoder.encode(token, StandardCharsets.UTF_8);
         String url = "https://firestore.googleapis.com/v1/projects/" + PROJECT
                 + "/databases/(default)/documents/pushTokens/" + docId
@@ -76,7 +130,8 @@ public final class FcmTokenStore {
                 + "&updateMask.fieldPaths=token"
                 + "&updateMask.fieldPaths=time"
                 + "&updateMask.fieldPaths=reminders"
-                + "&updateMask.fieldPaths=remindersUpdatedAt";
+                + "&updateMask.fieldPaths=remindersUpdatedAt"
+                + (hasCity ? "&updateMask.fieldPaths=city" : "");
         JSONObject body = new JSONObject();
         try {
             JSONObject fields = new JSONObject();
@@ -84,6 +139,7 @@ public final class FcmTokenStore {
             fields.put("time", stringValue(Instant.now().toString()));
             fields.put("reminders", mapValue(reminders));
             fields.put("remindersUpdatedAt", stringValue(Instant.now().toString()));
+            if (hasCity) fields.put("city", stringValue(city));
             body.put("fields", fields);
         } catch (Exception error) {
             return;
