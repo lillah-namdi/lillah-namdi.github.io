@@ -1,0 +1,26 @@
+name: rename-islamiyat
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/rename-islamiyat.yml'
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply rename
+        run: python3 .github/scripts/rename-islamiyat.py
+      - name: Commit and push
+        run: |
+          set -e
+          if grep -rl "\u0625\u0633\u0644\u0627\u0645\u064a\u0627\u062a \u0639\u0627\u0645\u0629" --include="*.html" --include="*.js" .; then echo 'old label remains'; exit 1; fi
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git rm .github/workflows/rename-islamiyat.yml .github/scripts/rename-islamiyat.py
+          git add 404.html i18n.js index.html islamiyat/index.html
+          git commit -m "[skip ci] rename \u0625\u0633\u0644\u0627\u0645\u064a\u0627\u062a \u0639\u0627\u0645\u0629 to \u0645\u0646\u0648\u0639\u0627\u062a \u0625\u0633\u0644\u0627\u0645\u064a\u0629"
+          git pull --rebase origin main
+          git push origin HEAD:main
