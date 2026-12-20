@@ -1,0 +1,73 @@
+name: add-qisas-diniyah
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Apply changes
+        run: |
+          python3 - <<'PY'
+          import pathlib
+
+          root = pathlib.Path('.')
+          page_path = root / 'qisas-lilatfal' / 'index.html'
+          page = page_path.read_text(encoding='utf-8')
+          assert 'qisas-diniyah' not in page
+
+          CSS = ('<style>\n'
+                 '.cards { display: grid; gap: 0.65rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }\n'
+                 '.cards.one { grid-template-columns: minmax(0, 1fr); max-width: 34rem; margin-inline: auto; }\n'
+                 '.card-link { display: flex; align-items: center; justify-content: center; min-height: 4.4rem; padding: 1rem 0.75rem; border-radius: 1.3rem; border: 1px solid var(--app-line); background: var(--app-card); box-shadow: var(--app-shadow); color: var(--app-ink); font-family: var(--font-display); font-size: 1.02rem; font-weight: 600; line-height: 1.55; text-align: center; text-decoration: none; }\n'
+                 '.cards.one .card-link { min-height: 5.4rem; }\n'
+                 '.card-link:hover { color: var(--app-green); }\n'
+                 'html[data-lillah-theme="dark"] .card-link:hover { color: var(--app-gold); }\n'
+                 '@media (prefers-reduced-motion: no-preference) { .card-link { transition: transform 150ms ease-out; } .card-link:active { transform: scale(0.98); } }\n'
+                 '</style>\n')
+          assert page.count('</style>\n<script src="/fcm-client.js?v=1"></script>') == 1
+          page = page.replace('</style>\n<script src="/fcm-client.js?v=1"></script>', '</style>\n' + CSS + '<script src="/fcm-client.js?v=1"></script>')
+
+          content = '<div class="cards one full">\n  <a class="card-link" href="/qisas-lilatfal/qisas-diniyah/">قصص دينية</a>\n</div>'
+          marker = '<h1>قصص للأطفال</h1>\n</div>\n</div><nav class="tabbar"'
+          assert page.count(marker) == 1, page.count(marker)
+          page = page.replace(marker, '<h1>قصص للأطفال</h1>\n</div>\n' + content + '\n</div><nav class="tabbar"')
+          page_path.write_text(page, encoding='utf-8')
+
+          tpl = (root / 'athar-tayyib' / 'index.html').read_text(encoding='utf-8')
+          TITLE_OLD = 'أثر طيب — لِله نمضي'
+          H1_OLD = '<h1>أثر طيب</h1>'
+          BACK_OLD = '<a class="back" href="/"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>لِله نمضي</span></a>'
+          assert tpl.count(TITLE_OLD) == 7
+          assert tpl.count(H1_OLD) == 1
+          assert tpl.count(BACK_OLD) == 1
+          title = 'قصص دينية'
+          sub = tpl.replace(TITLE_OLD, title + ' — لِله نمضي')
+          sub = sub.replace(H1_OLD, '<h1>' + title + '</h1>')
+          new_back = ('<a class="back" href="/qisas-lilatfal/"><svg class="ic" aria-hidden="true" focusable="false">'
+                      '<use href="#i-chevron"></use></svg><span>قصص للأطفال</span></a>')
+          sub = sub.replace(BACK_OLD, new_back)
+          out = root / 'qisas-lilatfal' / 'qisas-diniyah' / 'index.html'
+          out.parent.mkdir(parents=True, exist_ok=True)
+          out.write_text(sub, encoding='utf-8')
+          print('done')
+          PY
+
+      - name: Commit and push
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "Add Qisas Diniyah button inside Qisas lil-Atfal [skip ci]"
+          git push
