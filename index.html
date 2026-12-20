@@ -1022,7 +1022,7 @@ APP:STYLES
       return ar(hour12) + ":" + ar(two(minutes)) + " " + suffix;
     };
     var cityTune = function (city) { return city ? [city.method || "", city.tune || "", city.methodSettings || "", city.school || ""].join("|") : ""; };
-    var usablePrayer = function (value, city) { return !!value && !!value.entries && value.entries.length > 0 && (!city || String(value.calc || "") === cityTune(city)); };
+    var usablePrayer = function (value, city) { return !!value && !!value.entries && value.entries.length > 0 && (!city || String(value.calc || "") === cityTune(city) || (city.id === "makkah" && String(value.calc || "") === "")); };
     var embeddedPrayer = null;
     try { embeddedPrayer = JSON.parse(prayerNode.textContent); } catch (error) { embeddedPrayer = null; }
     var initialCity = findPrayerCity(String(load("city", "") || "")) || findPrayerCity(embeddedPrayer && embeddedPrayer.city) || PRAYER_CITIES[0];

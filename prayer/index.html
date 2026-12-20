@@ -1033,7 +1033,7 @@ APP:STYLES
     notifyCityChange(prayerCity);
     var prayerKey = "prayer:" + prayerCity;
     var cityTune = function (city) { return city ? [city.method || "", city.tune || "", city.methodSettings || "", city.school || ""].join("|") : ""; };
-    var usablePrayer = function (value, city) { return !!value && !!value.entries && value.entries.length > 0 && (!city || String(value.calc || "") === cityTune(city)); };
+    var usablePrayer = function (value, city) { return !!value && !!value.entries && value.entries.length > 0 && (!city || String(value.calc || "") === cityTune(city) || (city.id === "makkah" && String(value.calc || "") === "")); };
     var cachedPrayer = load(prayerKey, null);
     if (usablePrayer(cachedPrayer, chosenCity) && cachedPrayer.city === prayerCity) {
       prayerState = cachedPrayer;
