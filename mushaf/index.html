@@ -631,6 +631,8 @@ html[data-lillah-theme="dark"] .jannah-tally { color: var(--app-gold); }
 .mushaf-verse { border-radius: 0.4rem; padding-inline: 0.04em; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 180ms ease-out; }
 .mushaf-verse.is-saved { background-color: color-mix(in srgb, var(--app-gold) 34%, transparent); box-shadow: 0 0 0 0.08em color-mix(in srgb, var(--app-gold) 42%, transparent); }
 .ayah-mark.is-saved { border-color: var(--app-gold); background: var(--app-gold); color: #22190a; }
+.ayah-saved-tick { display: none; position: absolute; top: -0.55em; inset-inline-end: -0.65em; z-index: 2; align-items: center; justify-content: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--app-gold); color: #22190a; font-size: 1.05em; font-weight: 800; line-height: 1; box-shadow: 0 0 0 0.12em var(--app-card); pointer-events: none; }
+.ayah-mark.is-saved .ayah-saved-tick { display: inline-flex; }
 @media (prefers-reduced-motion: reduce) { .mushaf-verse { transition: none; } }
 .ayah-mark { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 3.2em; height: 3.2em; margin-inline: 0.2em; font-size: 0.42em; font-weight: 700; line-height: 1; vertical-align: middle; border-radius: 50%; border: 0.14em solid color-mix(in srgb, var(--app-gold) 68%, transparent); background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--app-gold) 22%, transparent) 0 44%, transparent 66%), color-mix(in srgb, var(--app-card) 90%, var(--app-gold)); color: color-mix(in srgb, var(--app-gold) 76%, var(--app-ink)); font-family: var(--font-body); font-variant-numeric: tabular-nums; }
 .ayah-mark::before { content: ""; position: absolute; inset: 0.2em; border-radius: 50%; border: 0.1em solid color-mix(in srgb, var(--app-gold) 42%, transparent); }
@@ -3270,6 +3272,7 @@ APP:STYLES
       var marks = body.querySelectorAll('[data-ayah-mark="' + String(ayah) + '"]');
       Array.prototype.forEach.call(marks, function (node) {
         if (on) node.classList.add("is-saved"); else node.classList.remove("is-saved");
+        node.setAttribute("aria-label", "نهاية الآية " + ar(ayah) + (on ? "، محفوظة" : ""));
       });
     };
     var toggleSavedVerse = function (body, chapter, ayah) {
@@ -3450,8 +3453,13 @@ APP:STYLES
         mark.className = "ayah-mark" + (saved ? " is-saved" : "");
         mark.setAttribute("role", "img");
         mark.setAttribute("data-ayah-mark", String(verse.n));
-        mark.setAttribute("aria-label", "نهاية الآية " + ar(verse.n));
+        mark.setAttribute("aria-label", "نهاية الآية " + ar(verse.n) + (saved ? "، محفوظة" : ""));
         mark.textContent = ar(verse.n);
+        var tick = document.createElement("span");
+        tick.className = "ayah-saved-tick";
+        tick.setAttribute("aria-hidden", "true");
+        tick.textContent = "✓";
+        mark.appendChild(tick);
         paragraph.appendChild(mark);
       });
       body.appendChild(paragraph);
