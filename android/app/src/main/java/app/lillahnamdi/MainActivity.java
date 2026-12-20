@@ -62,6 +62,11 @@ public class MainActivity extends Activity {
             "https://mmr181669-ux.github.io/downloads/lillah-namdi.apk"
     };
     private static final String PREFS = "lillah_updates";
+    private static final String KEY_DOWNLOAD_ID = "downloadId";
+    private static final String KEY_PENDING_PERMISSION = "pendingInstallPermission";
+    private static final String KEY_REMOTE_APK_URL = "remoteApkUrl";
+    private static final String KEY_REMOTE_VERSION_NAME = "remoteVersionName";
+    private static final String KEY_REMOTE_APK_URLS = "remoteApkUrls";
     private static final String REMINDER_PREFS = "lillah_reminders";
     private static final long MIN_CHECK_GAP_MS = 5000L;
     private static final String UPDATE_FILE_NAME = "lillah-update.apk";
@@ -181,7 +186,29 @@ public class MainActivity extends Activity {
 
     private void setupUpdater() {
         downloadManager = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
-        pendingDownloadId = getSharedPreferences(PREFS, MODE_PRIVATE).getLong("downloadId", -1);
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        pendingDownloadId = prefs.getLong(KEY_DOWNLOAD_ID, -1);
+        pendingInstallPermission = prefs.getBoolean(KEY_PENDING_PERMISSION, false);
+        String savedUrl = prefs.getString(KEY_REMOTE_APK_URL, DEFAULT_APK_URL);
+        remoteApkUrl = (savedUrl == null || savedUrl.trim().isEmpty()) ? DEFAULT_APK_URL : savedUrl.trim();
+        String savedVersion = prefs.getString(KEY_REMOTE_VERSION_NAME, "");
+        remoteVersionName = savedVersion == null ? "" : savedVersion;
+        String savedUrls = prefs.getString(KEY_REMOTE_APK_URLS, "");
+        ArrayList<String> list = new ArrayList<>();
+        list.add(remoteApkUrl);
+        if (savedUrls != null && !savedUrls.isEmpty()) {
+            for (String entry : savedUrls.split("\n")) {
+                String candidate = entry == null ? "" : entry.trim();
+                if (!candidate.isEmpty() && !list.contains(candidate)) list.add(candidate);
+            }
+        }
+        for (String fallback : FALLBACK_APK_URLS) {
+            if (!list.contains(fallback)) list.add(fallback);
+        }
+        remoteApkUrls = list.toArray(new String[0]);
+        apkUrlIndex = 0;
+        remoteApkUrl = remoteApkUrls[0];
+
         downloadReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
@@ -199,11 +226,26 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void persistUpdateState() {
+        StringBuilder urls = new StringBuilder();
+        for (int i = 0; i < remoteApkUrls.length; i++) {
+            if (i > 0) urls.append('\n');
+            urls.append(remoteApkUrls[i]);
+        }
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .putBoolean(KEY_PENDING_PERMISSION, pendingInstallPermission)
+                .putString(KEY_REMOTE_APK_URL, remoteApkUrl)
+                .putString(KEY_REMOTE_VERSION_NAME, remoteVersionName)
+                .putString(KEY_REMOTE_APK_URLS, urls.toString())
+                .commit();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
         if (pendingInstallPermission && canInstallPackages()) {
             pendingInstallPermission = false;
+            persistUpdateState();
             startUpdateDownload();
         }
         if (pendingDownloadId != -1) {
@@ -311,6 +353,7 @@ public class MainActivity extends Activity {
         remoteApkUrls = list.toArray(new String[0]);
         apkUrlIndex = 0;
         remoteApkUrl = remoteApkUrls[0];
+        persistUpdateState();
     }
 
     private void showUpdateDialog(String versionName, String apkUrl) {
@@ -338,18 +381,29 @@ public class MainActivity extends Activity {
     private void beginUpdate() {
         if (!canInstallPackages()) {
             pendingInstallPermission = true;
+            persistUpdateState();
             Toast.makeText(this, "اسمح للتطبيق بتثبيت التحديثات ثم ارجع للتطبيق", Toast.LENGTH_LONG).show();
+            boolean opened = false;
             try {
                 Intent intent = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()));
                 startActivity(intent);
+                opened = true;
             } catch (Exception error) {
                 try {
                     startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES));
+                    opened = true;
                 } catch (Exception ignored) {
                 }
             }
+            if (!opened) {
+                pendingInstallPermission = false;
+                persistUpdateState();
+                Toast.makeText(this, "تعذر فتح إعدادات السماح بالتثبيت", Toast.LENGTH_LONG).show();
+            }
             return;
         }
+        pendingInstallPermission = false;
+        persistUpdateState();
         startUpdateDownload();
     }
 
@@ -357,6 +411,7 @@ public class MainActivity extends Activity {
         if (apkUrlIndex + 1 < remoteApkUrls.length) {
             apkUrlIndex += 1;
             remoteApkUrl = remoteApkUrls[apkUrlIndex];
+            persistUpdateState();
             Toast.makeText(this, "جارٍ تجربة رابط آخر للتحديث…", Toast.LENGTH_SHORT).show();
             startUpdateDownload();
         } else {
@@ -366,6 +421,19 @@ public class MainActivity extends Activity {
 
     private void startUpdateDownload() {
         try {
+            if (downloadManager == null) {
+                downloadManager = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+            }
+            if (downloadManager == null) {
+                Toast.makeText(this, "تعذر بدء تنزيل التحديث", Toast.LENGTH_LONG).show();
+                return;
+            }
+            if (remoteApkUrl == null || remoteApkUrl.trim().isEmpty()) {
+                remoteApkUrl = DEFAULT_APK_URL;
+                remoteApkUrls = FALLBACK_APK_URLS;
+                apkUrlIndex = 0;
+            }
+            persistUpdateState();
             File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
             if (dir != null) {
                 File old = new File(dir, UPDATE_FILE_NAME);
@@ -378,16 +446,20 @@ public class MainActivity extends Activity {
             request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
             request.setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, UPDATE_FILE_NAME);
             long id = downloadManager.enqueue(request);
+            if (id == -1) {
+                Toast.makeText(this, "تعذر بدء تنزيل التحديث", Toast.LENGTH_LONG).show();
+                return;
+            }
             setPendingDownloadId(id);
             Toast.makeText(this, "بدأ تنزيل التحديث…", Toast.LENGTH_SHORT).show();
         } catch (Exception error) {
-            Toast.makeText(this, "تعذر بدء تنزيل التحديث", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "تعذر بدء تنزيل التحديث", Toast.LENGTH_LONG).show();
         }
     }
 
     private void setPendingDownloadId(long id) {
         pendingDownloadId = id;
-        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putLong("downloadId", id).apply();
+        getSharedPreferences(PREFS, MODE_PRIVATE).edit().putLong(KEY_DOWNLOAD_ID, id).commit();
     }
 
     private void checkPendingDownload() {
@@ -438,7 +510,10 @@ public class MainActivity extends Activity {
         try {
             File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
             File file = dir == null ? null : new File(dir, UPDATE_FILE_NAME);
-            if (file == null || !file.exists()) return;
+            if (file == null || !file.exists()) {
+                Toast.makeText(this, "تعذر العثور على ملف التحديث، حاول مرة أخرى", Toast.LENGTH_LONG).show();
+                return;
+            }
             Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", file);
             Intent intent = new Intent(Intent.ACTION_VIEW);
             intent.setDataAndType(uri, "application/vnd.android.package-archive");
