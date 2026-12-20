@@ -1,0 +1,35 @@
+name: patch-install-share
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch more page and MainActivity
+        run: |
+          set -e
+          python3 .github/scripts/patch-install-share.py .
+          python3 - <<'PY'
+          import re
+          html=open('more/index.html',encoding='utf-8').read()
+          java=open('android/app/src/main/java/app/lillahnamdi/MainActivity.java',encoding='utf-8').read()
+          assert 'data-install' in html and 'data-share' in html
+          assert 'data-copy-link' not in html and 'شارك الرابط مع من تحب' not in html
+          assert html.count('window.LillahNative.pinShortcut') == 2
+          assert html.count('window.LillahNative.shareApk') == 2
+          assert 'public void pinShortcut()' in java and 'public void shareApk()' in java
+          assert java.count('{') == java.count('}')
+          print('verified html bytes', len(html.encode()), 'java bytes', len(java.encode()))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add more/index.html android/app/src/main/java/app/lillahnamdi/MainActivity.java
+          git commit -m "[skip ci] install and share cards: pin shortcut button and share APK button"
+          git pull --rebase origin main
+          git push origin HEAD:main
