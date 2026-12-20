@@ -52,6 +52,7 @@ public class MainActivity extends Activity {
     private static final String UPDATE_URL = "https://mmr181669-ux.github.io/version.json";
     private static final String DEFAULT_APK_URL = "https://mmr181669-ux.github.io/downloads/lillah-namdi.apk";
     private static final String PREFS = "lillah_updates";
+    private static final String REMINDER_PREFS = "lillah_reminders";
     private static final long MIN_CHECK_GAP_MS = 5000L;
     private static final String UPDATE_FILE_NAME = "lillah-update.apk";
 
@@ -470,8 +471,37 @@ public class MainActivity extends Activity {
         try {
             FirebaseMessaging.getInstance().getToken().addOnSuccessListener(token -> {
                 if (token == null || token.isEmpty()) return;
-                Thread t = new Thread(() -> FcmTokenStore.save(token));
-                t.start();
+                getSharedPreferences(REMINDER_PREFS, MODE_PRIVATE).edit().putString("token", token).apply();
+                pushTokenAndReminders(token);
+            });
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void pushTokenAndReminders(final String token) {
+        if (token == null || token.isEmpty()) return;
+        Thread t = new Thread(() -> {
+            FcmTokenStore.save(token);
+            String reminders = getSharedPreferences(REMINDER_PREFS, MODE_PRIVATE).getString("reminders", "");
+            if (reminders != null && !reminders.isEmpty()) {
+                FcmTokenStore.saveReminders(token, reminders);
+            }
+        });
+        t.start();
+    }
+
+    private void pushRemindersWithToken(final String remindersJson) {
+        if (remindersJson == null || remindersJson.isEmpty()) return;
+        String token = getSharedPreferences(REMINDER_PREFS, MODE_PRIVATE).getString("token", "");
+        if (token != null && !token.isEmpty()) {
+            pushTokenAndReminders(token);
+            return;
+        }
+        try {
+            FirebaseMessaging.getInstance().getToken().addOnSuccessListener(freshToken -> {
+                if (freshToken == null || freshToken.isEmpty()) return;
+                getSharedPreferences(REMINDER_PREFS, MODE_PRIVATE).edit().putString("token", freshToken).apply();
+                pushTokenAndReminders(freshToken);
             });
         } catch (Exception ignored) {
         }
@@ -498,6 +528,30 @@ public class MainActivity extends Activity {
                     requestNotificationPermissionIfNeeded();
                 }
             });
+        }
+
+        @JavascriptInterface
+        public String getFcmToken() {
+            String token = getSharedPreferences(REMINDER_PREFS, MODE_PRIVATE).getString("token", "");
+            return token == null ? "" : token;
+        }
+
+        @JavascriptInterface
+        public String getReminders() {
+            String reminders = getSharedPreferences(REMINDER_PREFS, MODE_PRIVATE).getString("reminders", "");
+            return reminders == null ? "" : reminders;
+        }
+
+        @JavascriptInterface
+        public void saveReminders(String json) {
+            if (json == null || json.isEmpty()) return;
+            try {
+                new JSONObject(json);
+            } catch (Exception error) {
+                return;
+            }
+            getSharedPreferences(REMINDER_PREFS, MODE_PRIVATE).edit().putString("reminders", json).apply();
+            pushRemindersWithToken(json);
         }
     }
 }

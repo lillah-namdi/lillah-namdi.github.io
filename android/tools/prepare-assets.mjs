@@ -118,7 +118,13 @@ for (const abs of htmlFiles) {
 
 const fcmStub = path.join(dest, "fcm-client.js");
 if (fs.existsSync(fcmStub)) {
-  fs.writeFileSync(fcmStub, "/* Native app: notifications are handled by the Android service. */\n", "utf8");
+  const nativeFcm = path.join(repo, "android/tools/native-fcm-shim.js");
+  if (fs.existsSync(nativeFcm)) {
+    fs.copyFileSync(nativeFcm, fcmStub);
+    console.log("replaced assets/www/fcm-client.js with native reminder shim");
+  } else {
+    fs.writeFileSync(fcmStub, "/* Native app: notifications are handled by the Android service. */\n", "utf8");
+  }
 }
 
 const leftovers = new Set();
@@ -156,4 +162,4 @@ if (missing.size) {
   console.log(`missing targets (${missing.size}):`);
   for (const item of [...missing].slice(0, 60)) console.log("  " + item);
 }
-console.log("index.html present:", fs.existsSync(path.join(dest, "index.html")));
+console.log("index.html present:", fs.existsSync(path.join(dest, ‰¥¹‘•à¹¡Ñµ°ˆ¤¤¤ì(
