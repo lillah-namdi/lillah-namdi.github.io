@@ -1408,6 +1408,37 @@ APP:STYLES
     });
   });
 
+  var QURAN_LOCAL_URL = "../mushaf/quran-data.js";
+  var quranLocalPromise = null;
+  var quranLocalLoad = function () {
+    if (window.QURAN_LOCAL) return Promise.resolve(window.QURAN_LOCAL);
+    if (quranLocalPromise) return quranLocalPromise;
+    quranLocalPromise = new Promise(function (resolve, reject) {
+      var script = document.createElement("script");
+      script.src = QURAN_LOCAL_URL;
+      script.async = true;
+      script.onload = function () {
+        if (window.QURAN_LOCAL) resolve(window.QURAN_LOCAL);
+        else { quranLocalPromise = null; reject(new Error("quran local empty")); }
+      };
+      script.onerror = function () { quranLocalPromise = null; reject(new Error("quran local failed")); };
+      document.head.appendChild(script);
+    });
+    return quranLocalPromise;
+  };
+  var surahFetch = function (chapter) {
+    return quranLocalLoad().then(function (store) {
+      var list = store && store[String(chapter)];
+      if (!list || !list.length) throw new Error("no local surah");
+      return { verses: list };
+    }).catch(function () {
+      return fetch("/api/surah/" + encodeURIComponent(chapter), { headers: { accept: "application/json" } })
+        .then(function (response) {
+          if (!response.ok) throw new Error("surah request failed");
+          return response.json();
+        });
+    });
+  };
   var SURAH_PREFETCH = [2, 3];
   var surahReadCache = function (chapter) {
     var value = load("surah:" + chapter, null);
@@ -1440,11 +1471,7 @@ APP:STYLES
     SURAH_PREFETCH.forEach(function (chapter) {
       var storedAt = Number(load("surahAt:" + chapter, 0)) || 0;
       if (surahReadCache(chapter) && Date.now() - storedAt < 604800000) return;
-      fetch("/api/surah/" + chapter, { headers: { accept: "application/json" } })
-        .then(function (response) {
-          if (!response.ok) throw new Error("surah prefetch failed");
-          return response.json();
-        })
+      surahFetch(chapter)
         .then(function (data) { surahSaveCache(chapter, data); })
         .catch(function () {});
     });
@@ -1496,11 +1523,7 @@ APP:STYLES
         busy = true;
         if (msg) msg.textContent = "جارٍ تحميل نص السورة…";
         if (retry) retry.hidden = true;
-        fetch("/api/surah/" + encodeURIComponent(chapter), { headers: { accept: "application/json" } })
-          .then(function (response) {
-            if (!response.ok) throw new Error("surah request failed");
-            return response.json();
-          })
+        surahFetch(chapter)
           .then(function (data) {
             if (!data || !data.verses || !data.verses.length) throw new Error("surah data empty");
             var verses = [];
