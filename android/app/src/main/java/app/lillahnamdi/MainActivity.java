@@ -6,12 +6,16 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.DownloadManager;
 import android.content.BroadcastReceiver;
+import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
 import android.database.Cursor;
+import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -38,6 +42,8 @@ import org.json.JSONObject;
 
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -70,6 +76,8 @@ public class MainActivity extends Activity {
     private static final String REMINDER_PREFS = "lillah_reminders";
     private static final long MIN_CHECK_GAP_MS = 5000L;
     private static final String UPDATE_FILE_NAME = "lillah-update.apk";
+    private static final String SHARE_APK_FILE_NAME = "lillah-namdi.apk";
+    private static final String SHORTCUT_ID = "lillah_home";
 
     private WebView webView;
     private GeolocationPermissions.Callback pendingGeoCallback;
@@ -524,6 +532,93 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void pinAppShortcut() {
+        try {
+            if (Build.VERSION.SDK_INT < 26) {
+                Toast.makeText(this, "تثبيت الاختصار غير مدعوم في هذا الإصدار", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            ShortcutManager shortcutManager = (ShortcutManager) getSystemService(Context.SHORTCUT_SERVICE);
+            if (shortcutManager == null || !shortcutManager.isRequestPinShortcutSupported()) {
+                Toast.makeText(this, "هذا الجهاز لا يدعم تثبيت الاختصار على الشاشة الرئيسية", Toast.LENGTH_LONG).show();
+                return;
+            }
+            Intent launchIntent = new Intent(this, MainActivity.class);
+            launchIntent.setAction(Intent.ACTION_MAIN);
+            launchIntent.addCategory(Intent.CATEGORY_LAUNCHER);
+            launchIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            String label = getString(R.string.app_name);
+            ShortcutInfo shortcut = new ShortcutInfo.Builder(this, SHORTCUT_ID)
+                    .setShortLabel(label)
+                    .setLongLabel(label)
+                    .setIcon(Icon.createWithResource(this, R.mipmap.ic_launcher))
+                    .setIntent(launchIntent)
+                    .build();
+            boolean requested = shortcutManager.requestPinShortcut(shortcut, null);
+            if (!requested) {
+                Toast.makeText(this, "تعذر تثبيت الاختصار على هذا الجهاز", Toast.LENGTH_LONG).show();
+            }
+        } catch (Exception error) {
+            Toast.makeText(this, "تعذر تثبيت الاختصار على هذا الجهاز", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void shareApkFile() {
+        final String apkPath = getPackageCodePath();
+        final File source = apkPath == null ? null : new File(apkPath);
+        if (source == null || !source.exists()) {
+            Toast.makeText(this, "تعذر العثور على ملف التطبيق", Toast.LENGTH_LONG).show();
+            return;
+        }
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    File dir = new File(getExternalFilesDir(null), "share");
+                    if (!dir.exists()) dir.mkdirs();
+                    final File out = new File(dir, SHARE_APK_FILE_NAME);
+                    if (!out.exists() || out.length() != source.length()) {
+                        try (FileInputStream in = new FileInputStream(source);
+                             FileOutputStream os = new FileOutputStream(out)) {
+                            byte[] buffer = new byte[65536];
+                            int count;
+                            while ((count = in.read(buffer)) > 0) {
+                                os.write(buffer, 0, count);
+                            }
+                            os.flush();
+                        }
+                    }
+                    final Uri uri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fileprovider", out);
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                Intent share = new Intent(Intent.ACTION_SEND);
+                                share.setType("application/vnd.android.package-archive");
+                                share.putExtra(Intent.EXTRA_STREAM, uri);
+                                share.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.app_name));
+                                share.setClipData(ClipData.newRawUri(SHARE_APK_FILE_NAME, uri));
+                                share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                                Intent chooser = Intent.createChooser(share, "مشاركة التطبيق");
+                                chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                                startActivity(chooser);
+                            } catch (Exception error) {
+                                Toast.makeText(MainActivity.this, "تعذر مشاركة ملف التطبيق", Toast.LENGTH_LONG).show();
+                            }
+                        }
+                    });
+                } catch (Exception error) {
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            Toast.makeText(MainActivity.this, "تعذر مشاركة ملف التطبيق", Toast.LENGTH_LONG).show();
+                        }
+                    });
+                }
+            }
+        }).start();
+    }
+
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
@@ -713,6 +808,26 @@ public class MainActivity extends Activity {
             }
             getSharedPreferences(REMINDER_PREFS, MODE_PRIVATE).edit().putString("reminders", json).apply();
             pushRemindersWithToken(json);
+        }
+
+        @JavascriptInterface
+        public void pinShortcut() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    pinAppShortcut();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void shareApk() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    shareApkFile();
+                }
+            });
         }
     }
 }

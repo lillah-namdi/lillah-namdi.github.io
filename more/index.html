@@ -904,21 +904,12 @@ APP:STYLES
 </section>
 <section class="card" id="install">
   <div class="card-head"><h2>إضافة إلى الشاشة الرئيسية</h2><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-download"></use></svg></div>
-  <ol class="steps">
-    <li>افتح التطبيق من متصفح هاتفك.</li>
-    <li>على أندرويد: قائمة المتصفح ← «إضافة إلى الشاشة الرئيسية».</li>
-    <li>على آيفون في سفاري: زر المشاركة ← «إضافة إلى الشاشة الرئيسية».</li>
-    <li>سيفتح التطبيق بعدها بأيقونته واسمه، وتبقى أذكارك محفوظة على جهازك.</li>
-  </ol>
-  <button type="button" class="btn" data-install hidden>تثبيت التطبيق</button>
+  <button type="button" class="btn gold-btn" data-install style="width:100%">تثبيت التطبيق</button>
+  <p class="muted small" data-install-msg role="status" hidden></p>
 </section>
 <section class="card">
   <div class="card-head"><h2>مشاركة التطبيق</h2><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-share"></use></svg></div>
-  <p class="muted small">شارك الرابط مع من تحب.</p>
-  <div class="row">
-    <button type="button" class="btn" data-share>مشاركة</button>
-    <button type="button" class="btn ghost" data-copy-link>نسخ الرابط</button>
-  </div>
+  <button type="button" class="btn gold-btn" data-share style="width:100%">مشاركة</button>
 </section>
 <button type="button" class="devstats" data-devstats hidden aria-label="إحصائيات الزوار والمستخدمين">
   <span>الزوار <b data-dev-visitors>—</b></span>
@@ -1396,26 +1387,30 @@ APP:STYLES
   window.addEventListener("beforeinstallprompt", function (event) {
     event.preventDefault();
     installEvent = event;
-    var button = one("[data-install]");
-    if (button) button.hidden = false;
   });
   var installBtn = one("[data-install]");
+  var installMsg = one("[data-install-msg]");
   if (installBtn) installBtn.addEventListener("click", function () {
-    if (installEvent) { installEvent.prompt(); installEvent = null; installBtn.hidden = true; }
+    if (window.LillahNative && typeof window.LillahNative.pinShortcut === "function") {
+      try { window.LillahNative.pinShortcut(); } catch (e) {}
+      return;
+    }
+    if (installEvent) { installEvent.prompt(); installEvent = null; return; }
+    if (installMsg) {
+      installMsg.textContent = "افتح التطبيق من متصفح هاتفك ثم اختر «إضافة إلى الشاشة الرئيسية».";
+      installMsg.hidden = false;
+    }
   });
 
   var shareBtn = one("[data-share]");
   if (shareBtn) shareBtn.addEventListener("click", function () {
+    if (window.LillahNative && typeof window.LillahNative.shareApk === "function") {
+      try { window.LillahNative.shareApk(); } catch (e) {}
+      return;
+    }
     var link = window.location.origin + "/";
-    if (navigator.share) navigator.share({ title: document.title, text: "لِله نمضي", url: link }).catch(function () {});
-    else if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { shareBtn.textContent = "تم نسخ الرابط"; });
+    if (navigator.share) navigator.share({ title: document.title, url: link }).catch(function () {});
   });
-  var copyLinkBtn = one("[data-copy-link]");
-  if (copyLinkBtn) copyLinkBtn.addEventListener("click", function () {
-    var link = window.location.origin + "/";
-    if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { copyLinkBtn.textContent = "تم النسخ"; }, function () { copyLinkBtn.textContent = "تعذّر النسخ"; });
-  });
-
   var notifyBtn = one("[data-notify]");
   if (notifyBtn) {
     if (typeof window.Notification === "undefined") notifyBtn.textContent = "التنبيهات غير مدعومة في هذا المتصفح";
