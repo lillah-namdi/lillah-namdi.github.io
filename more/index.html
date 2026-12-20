@@ -358,6 +358,23 @@ html[data-lillah-theme="dark"] .seg button[aria-pressed="true"] { background: va
 .switch::after { content: ""; position: absolute; top: 50%; inset-inline-start: 0.18rem; width: 1.24rem; height: 1.24rem; border-radius: 50%; background: var(--app-muted); transform: translateY(-50%); transition: inset-inline-start 180ms ease-out, background 180ms ease-out; }
 .switch[aria-checked="true"] { background: var(--app-green); border-color: transparent; }
 .switch[aria-checked="true"]::after { background: var(--app-gold-soft); inset-inline-start: calc(100% - 1.42rem); }
+.switches li.rem-item { display: block; padding: 0; }
+.rem-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.55rem 0.75rem; }
+.rem-actions { display: flex; align-items: center; gap: 0.4rem; flex: none; }
+.rem-gear { width: 2.3rem; height: 2.3rem; border-radius: 0.8rem; border: 1px solid var(--app-line); background: var(--app-card); color: var(--app-muted); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.rem-gear .ic { width: 1.05rem; height: 1.05rem; transition: transform 180ms ease-out; }
+.rem-gear[aria-expanded="true"] { color: var(--app-green); border-color: color-mix(in srgb, var(--app-green) 35%, transparent); }
+.rem-gear[aria-expanded="true"] .ic { transform: rotate(180deg); }
+html[data-lillah-theme="dark"] .rem-gear[aria-expanded="true"] { color: var(--app-gold); }
+.rem-panel { border-block-start: 1px solid var(--app-line); padding: 0.65rem 0.75rem 0.75rem; display: grid; gap: 0.55rem; }
+.rem-field { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; }
+.rem-label { font-size: 0.82rem; font-weight: 700; color: var(--app-ink); }
+.rem-inline { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+.rem-panel input[type="time"], .rem-panel input[type="number"], .rem-panel select { min-height: 2.5rem; padding: 0.3rem 0.6rem; border-radius: 0.8rem; border: 1px solid var(--app-line); background: var(--app-card); color: var(--app-ink); font: inherit; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+.rem-panel input[type="number"] { width: 4.2rem; }
+.rem-seg { width: 100%; }
+.rem-seg button { flex: 1; }
+.rem-hint { font-size: 0.74rem; color: var(--app-muted); }
 .field { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; padding-block: 0.5rem; border-block-start: 1px solid var(--app-line); }
 .field:first-of-type { border-block-start: 0; }
 .field-label { font-size: 0.88rem; font-weight: 700; }
@@ -699,34 +716,172 @@ APP:STYLES
 <section class="card" id="reminders">
   <div class="card-head"><h2>التذكيرات</h2><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg></div>
   <p class="muted small">تُحفظ اختياراتك على جهازك. تظهر التنبيهات وأنت داخل التطبيق؛ وتثبيته على الشاشة الرئيسية يسهّل عودتك إليه.</p>
-  <ul class="switches"><li>
-      <div class="rem-text"><b>دخول كل صلاة</b><span>عند دخول الوقت</span></div>
-      <button type="button" class="switch" role="switch" aria-checked="false" data-reminder="prayer" aria-label="دخول كل صلاة"></button>
-    </li><li>
-      <div class="rem-text"><b>أذكار الاستيقاظ</b><span>قبل الفجر ١٥ دقيقة</span></div>
-      <button type="button" class="switch" role="switch" aria-checked="false" data-reminder="wake" aria-label="أذكار الاستيقاظ"></button>
-    </li><li>
-      <div class="rem-text"><b>أذكار الصباح</b><span>بعد الفجر ٢٠ دقيقة</span></div>
-      <button type="button" class="switch" role="switch" aria-checked="false" data-reminder="morning" aria-label="أذكار الصباح"></button>
-    </li><li>
-      <div class="rem-text"><b>ورد الصباح</b><span>٥:٣٠ صباحاً</span></div>
-      <button type="button" class="switch" role="switch" aria-checked="false" data-reminder="wirdMorning" aria-label="ورد الصباح"></button>
-    </li><li>
-      <div class="rem-text"><b>أذكار المساء</b><span>بعد العصر ١٥ دقيقة</span></div>
-      <button type="button" class="switch" role="switch" aria-checked="false" data-reminder="evening" aria-label="أذكار المساء"></button>
-    </li><li>
-      <div class="rem-text"><b>ورد المساء</b><span>٥:٣٠ مساءً</span></div>
-      <button type="button" class="switch" role="switch" aria-checked="false" data-reminder="wirdEvening" aria-label="ورد المساء"></button>
-    </li><li>
-      <div class="rem-text"><b>أذكار النوم</b><span>٩:٣٠ مساءً</span></div>
-      <button type="button" class="switch" role="switch" aria-checked="false" data-reminder="sleep" aria-label="أذكار النوم"></button>
-    </li><li>
-      <div class="rem-text"><b>تذكير الجدول</b><span>١٠:٠٠ مساءً</span></div>
-      <button type="button" class="switch" role="switch" aria-checked="false" data-reminder="schedule" aria-label="تذكير الجدول"></button>
-    </li><li>
-      <div class="rem-text"><b>قيام الليل</b><span>عند الثلث الأخير</span></div>
-      <button type="button" class="switch" role="switch" aria-checked="false" data-reminder="qiyam" aria-label="قيام الليل"></button>
-    </li></ul>
+  <ul class="switches rem-list">
+    <li class="rem-item" data-rem-card="prayer">
+        <div class="rem-row">
+          <div class="rem-text"><b>دخول كل صلاة</b><span data-rem-summary="prayer">عند دخول الوقت</span></div>
+          <div class="rem-actions"><button type="button" class="switch" role="switch" aria-checked="true" data-reminder="prayer" aria-label="دخول كل صلاة"></button><button type="button" class="rem-gear" data-rem-toggle="prayer" aria-expanded="false" aria-controls="rem-panel-prayer" aria-label="تعديل وقت دخول كل صلاة"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></button></div>
+        </div>
+      <div class="rem-panel" id="rem-panel-prayer" data-rem-panel="prayer" hidden>
+        <div class="rem-field">
+          <span class="rem-label">توقيت التنبيه</span>
+          <div class="rem-inline">
+            <select data-rem-dir="prayer" aria-label="قبل أو بعد الصلاة">
+              <option value="-1">قبل الصلاة</option>
+              <option value="1" selected>بعد الصلاة</option>
+            </select>
+            <input type="number" min="0" max="180" step="1" inputmode="numeric" data-rem-minutes="prayer" value="0" aria-label="عدد الدقائق">
+            <span class="rem-hint">دقيقة</span>
+          </div>
+        </div>
+      </div>
+    </li>
+    <li class="rem-item" data-rem-card="wake">
+        <div class="rem-row">
+          <div class="rem-text"><b>أذكار الاستيقاظ</b><span data-rem-summary="wake">قبل الفجر ١٥ دقيقة</span></div>
+          <div class="rem-actions"><button type="button" class="switch" role="switch" aria-checked="true" data-reminder="wake" aria-label="أذكار الاستيقاظ"></button><button type="button" class="rem-gear" data-rem-toggle="wake" aria-expanded="false" aria-controls="rem-panel-wake" aria-label="تعديل وقت أذكار الاستيقاظ"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></button></div>
+        </div>
+      <div class="rem-panel" id="rem-panel-wake" data-rem-panel="wake" hidden>
+        <div class="seg rem-seg" role="group" aria-label="طريقة التوقيت">
+          <button type="button" data-rem-mode="prayer" data-rem-id="wake" aria-pressed="true">حسب المواقيت</button>
+          <button type="button" data-rem-mode="fixed" data-rem-id="wake" aria-pressed="false">وقت ثابت</button>
+        </div>
+        <div class="rem-field" data-rem-when="prayer">
+          <span class="rem-label">قبل/بعد الصلاة</span>
+          <div class="rem-inline">
+            <select data-rem-dir="wake" aria-label="قبل أو بعد الصلاة">
+              <option value="-1">قبل الفجر</option>
+              <option value="1">بعد الفجر</option>
+            </select>
+            <input type="number" min="0" max="180" step="1" inputmode="numeric" data-rem-minutes="wake" value="15" aria-label="عدد الدقائق">
+            <span class="rem-hint">دقيقة</span>
+          </div>
+        </div>
+        <div class="rem-field" data-rem-when="fixed">
+          <label class="rem-label" for="rem-time-wake">الوقت</label>
+          <input type="time" id="rem-time-wake" data-rem-time="wake" step="60" value="05:00">
+        </div>
+      </div>
+    </li>
+    <li class="rem-item" data-rem-card="morning">
+        <div class="rem-row">
+          <div class="rem-text"><b>أذكار الصباح</b><span data-rem-summary="morning">بعد الفجر ٢٠ دقيقة</span></div>
+          <div class="rem-actions"><button type="button" class="switch" role="switch" aria-checked="true" data-reminder="morning" aria-label="أذكار الصباح"></button><button type="button" class="rem-gear" data-rem-toggle="morning" aria-expanded="false" aria-controls="rem-panel-morning" aria-label="تعديل وقت أذكار الصباح"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></button></div>
+        </div>
+      <div class="rem-panel" id="rem-panel-morning" data-rem-panel="morning" hidden>
+        <div class="seg rem-seg" role="group" aria-label="طريقة التوقيت">
+          <button type="button" data-rem-mode="prayer" data-rem-id="morning" aria-pressed="true">حسب المواقيت</button>
+          <button type="button" data-rem-mode="fixed" data-rem-id="morning" aria-pressed="false">وقت ثابت</button>
+        </div>
+        <div class="rem-field" data-rem-when="prayer">
+          <span class="rem-label">قبل/بعد الصلاة</span>
+          <div class="rem-inline">
+            <select data-rem-dir="morning" aria-label="قبل أو بعد الصلاة">
+              <option value="-1">قبل الفجر</option>
+              <option value="1">بعد الفجر</option>
+            </select>
+            <input type="number" min="0" max="180" step="1" inputmode="numeric" data-rem-minutes="morning" value="20" aria-label="عدد الدقائق">
+            <span class="rem-hint">دقيقة</span>
+          </div>
+        </div>
+        <div class="rem-field" data-rem-when="fixed">
+          <label class="rem-label" for="rem-time-morning">الوقت</label>
+          <input type="time" id="rem-time-morning" data-rem-time="morning" step="60" value="05:40">
+        </div>
+      </div>
+    </li>
+    <li class="rem-item" data-rem-card="wirdMorning">
+        <div class="rem-row">
+          <div class="rem-text"><b>ورد الصباح</b><span data-rem-summary="wirdMorning">٥:٣٠ صباحاً</span></div>
+          <div class="rem-actions"><button type="button" class="switch" role="switch" aria-checked="true" data-reminder="wirdMorning" aria-label="ورد الصباح"></button><button type="button" class="rem-gear" data-rem-toggle="wirdMorning" aria-expanded="false" aria-controls="rem-panel-wirdMorning" aria-label="تعديل وقت ورد الصباح"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></button></div>
+        </div>
+      <div class="rem-panel" id="rem-panel-wirdMorning" data-rem-panel="wirdMorning" hidden>
+        <div class="rem-field">
+          <label class="rem-label" for="rem-time-wirdMorning">الوقت</label>
+          <input type="time" id="rem-time-wirdMorning" data-rem-time="wirdMorning" step="60" value="05:30">
+        </div>
+      </div>
+    </li>
+    <li class="rem-item" data-rem-card="evening">
+        <div class="rem-row">
+          <div class="rem-text"><b>أذكار المساء</b><span data-rem-summary="evening">بعد العصر ١٥ دقيقة</span></div>
+          <div class="rem-actions"><button type="button" class="switch" role="switch" aria-checked="true" data-reminder="evening" aria-label="أذكار المساء"></button><button type="button" class="rem-gear" data-rem-toggle="evening" aria-expanded="false" aria-controls="rem-panel-evening" aria-label="تعديل وقت أذكار المساء"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></button></div>
+        </div>
+      <div class="rem-panel" id="rem-panel-evening" data-rem-panel="evening" hidden>
+        <div class="seg rem-seg" role="group" aria-label="طريقة التوقيت">
+          <button type="button" data-rem-mode="prayer" data-rem-id="evening" aria-pressed="true">حسب المواقيت</button>
+          <button type="button" data-rem-mode="fixed" data-rem-id="evening" aria-pressed="false">وقت ثابت</button>
+        </div>
+        <div class="rem-field" data-rem-when="prayer">
+          <span class="rem-label">قبل/بعد الصلاة</span>
+          <div class="rem-inline">
+            <select data-rem-dir="evening" aria-label="قبل أو بعد الصلاة">
+              <option value="-1">قبل العصر</option>
+              <option value="1">بعد العصر</option>
+            </select>
+            <input type="number" min="0" max="180" step="1" inputmode="numeric" data-rem-minutes="evening" value="15" aria-label="عدد الدقائق">
+            <span class="rem-hint">دقيقة</span>
+          </div>
+        </div>
+        <div class="rem-field" data-rem-when="fixed">
+          <label class="rem-label" for="rem-time-evening">الوقت</label>
+          <input type="time" id="rem-time-evening" data-rem-time="evening" step="60" value="15:45">
+        </div>
+      </div>
+    </li>
+    <li class="rem-item" data-rem-card="wirdEvening">
+        <div class="rem-row">
+          <div class="rem-text"><b>ورد المساء</b><span data-rem-summary="wirdEvening">٥:٣٠ مساءً</span></div>
+          <div class="rem-actions"><button type="button" class="switch" role="switch" aria-checked="true" data-reminder="wirdEvening" aria-label="ورد المساء"></button><button type="button" class="rem-gear" data-rem-toggle="wirdEvening" aria-expanded="false" aria-controls="rem-panel-wirdEvening" aria-label="تعديل وقت ورد المساء"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></button></div>
+        </div>
+      <div class="rem-panel" id="rem-panel-wirdEvening" data-rem-panel="wirdEvening" hidden>
+        <div class="rem-field">
+          <label class="rem-label" for="rem-time-wirdEvening">الوقت</label>
+          <input type="time" id="rem-time-wirdEvening" data-rem-time="wirdEvening" step="60" value="17:30">
+        </div>
+      </div>
+    </li>
+    <li class="rem-item" data-rem-card="sleep">
+        <div class="rem-row">
+          <div class="rem-text"><b>أذكار النوم</b><span data-rem-summary="sleep">٩:٣٠ مساءً</span></div>
+          <div class="rem-actions"><button type="button" class="switch" role="switch" aria-checked="true" data-reminder="sleep" aria-label="أذكار النوم"></button><button type="button" class="rem-gear" data-rem-toggle="sleep" aria-expanded="false" aria-controls="rem-panel-sleep" aria-label="تعديل وقت أذكار النوم"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></button></div>
+        </div>
+      <div class="rem-panel" id="rem-panel-sleep" data-rem-panel="sleep" hidden>
+        <div class="rem-field">
+          <label class="rem-label" for="rem-time-sleep">الوقت</label>
+          <input type="time" id="rem-time-sleep" data-rem-time="sleep" step="60" value="21:30">
+        </div>
+      </div>
+    </li>
+    <li class="rem-item" data-rem-card="schedule">
+        <div class="rem-row">
+          <div class="rem-text"><b>تذكير الجدول</b><span data-rem-summary="schedule">١٠:٠٠ مساءً</span></div>
+          <div class="rem-actions"><button type="button" class="switch" role="switch" aria-checked="true" data-reminder="schedule" aria-label="تذكير الجدول"></button><button type="button" class="rem-gear" data-rem-toggle="schedule" aria-expanded="false" aria-controls="rem-panel-schedule" aria-label="تعديل وقت تذكير الجدول"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></button></div>
+        </div>
+      <div class="rem-panel" id="rem-panel-schedule" data-rem-panel="schedule" hidden>
+        <div class="rem-field">
+          <label class="rem-label" for="rem-time-schedule">الوقت</label>
+          <input type="time" id="rem-time-schedule" data-rem-time="schedule" step="60" value="22:00">
+        </div>
+      </div>
+    </li>
+    <li class="rem-item" data-rem-card="qiyam">
+        <div class="rem-row">
+          <div class="rem-text"><b>قيام الليل</b><span data-rem-summary="qiyam">عند الثلث الأخير</span></div>
+          <div class="rem-actions"><button type="button" class="switch" role="switch" aria-checked="true" data-reminder="qiyam" aria-label="قيام الليل"></button><button type="button" class="rem-gear" data-rem-toggle="qiyam" aria-expanded="false" aria-controls="rem-panel-qiyam" aria-label="تعديل وقت قيام الليل"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></button></div>
+        </div>
+      <div class="rem-panel" id="rem-panel-qiyam" data-rem-panel="qiyam" hidden>
+        <div class="seg rem-seg" role="group" aria-label="طريقة التوقيت">
+          <button type="button" data-rem-mode="lastThird" data-rem-id="qiyam" aria-pressed="true">الثلث الأخير</button>
+          <button type="button" data-rem-mode="fixed" data-rem-id="qiyam" aria-pressed="false">وقت محدد</button>
+        </div>
+        <div class="rem-field" data-rem-when="fixed">
+          <label class="rem-label" for="rem-time-qiyam">الوقت</label>
+          <input type="time" id="rem-time-qiyam" data-rem-time="qiyam" step="60" value="02:00">
+        </div>
+      </div>
+    </li>
+  </ul>
 </section>
 <section class="card" id="display">
   <div class="card-head"><h2>العرض واللون</h2><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sliders"></use></svg></div>
@@ -1105,16 +1260,110 @@ APP:STYLES
     paintTasbih();
   }
 
-  var reminders = load("reminders", {}) || {};
-  all("[data-reminder]").forEach(function (btn) {
-    var id = btn.getAttribute("data-reminder");
-    btn.setAttribute("aria-checked", reminders[id] ? "true" : "false");
-    btn.addEventListener("click", function () {
-      reminders[id] = !reminders[id];
-      save("reminders", reminders);
-      btn.setAttribute("aria-checked", reminders[id] ? "true" : "false");
+  (function () {
+    var RM = window.LillahReminders;
+    if (!RM) return;
+    var settings = RM.get();
+    var ARD = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+    function ard(n) { return String(n).replace(/[0-9]/g, function (d) { return ARD[Number(d)]; }); }
+    function fmtTime(v) {
+      var m = /^(\d{1,2}):(\d{2})$/.exec(String(v || ""));
+      if (!m) return "";
+      var h = Number(m[1]);
+      var suffix = h < 12 ? "صباحاً" : "مساءً";
+      var h12 = h % 12;
+      if (h12 === 0) h12 = 12;
+      return ard(h12) + ":" + ard(m[2]) + " " + suffix;
+    }
+    var IDS = ["prayer", "wake", "morning", "wirdMorning", "evening", "wirdEvening", "sleep", "schedule", "qiyam"];
+    function prayerName(id) { return id === "evening" ? "العصر" : "الفجر"; }
+    function summary(id) {
+      var s = settings[id] || {};
+      if (id === "prayer") {
+        var off = Number(s.offset) || 0;
+        if (!off) return "عند دخول الوقت";
+        return (off < 0 ? "قبل دخول الوقت " : "بعد دخول الوقت ") + ard(Math.abs(off)) + " دقيقة";
+      }
+      if (id === "wake" || id === "morning" || id === "evening") {
+        if (s.mode === "fixed" && s.time) return "وقت ثابت " + fmtTime(s.time);
+        var o = Number(s.offset) || 0;
+        return (o < 0 ? "قبل " : "بعد ") + prayerName(id) + " " + ard(Math.abs(o)) + " دقيقة";
+      }
+      if (id === "qiyam") return s.mode === "fixed" && s.time ? "وقت محدد " + fmtTime(s.time) : "عند الثلث الأخير";
+      return fmtTime(s.time);
+    }
+    function q(sel) { return one(sel); }
+    function paint(id, init) {
+      var s = settings[id] || {};
+      var sw = q('[data-reminder="' + id + '"]');
+      if (sw) sw.setAttribute("aria-checked", s.enabled ? "true" : "false");
+      var sm = q('[data-rem-summary="' + id + '"]');
+      if (sm) sm.textContent = summary(id);
+      var panel = q('[data-rem-panel="' + id + '"]');
+      if (panel) {
+        all('[data-rem-id="' + id + '"][data-rem-mode]', panel).forEach(function (b) {
+          b.setAttribute("aria-pressed", b.getAttribute("data-rem-mode") === s.mode ? "true" : "false");
+        });
+        var fixedWhen = one('[data-rem-when="fixed"]', panel);
+        var prayerWhen = one('[data-rem-when="prayer"]', panel);
+        if (fixedWhen) fixedWhen.hidden = s.mode !== "fixed";
+        if (prayerWhen) prayerWhen.hidden = s.mode === "fixed";
+      }
+      var dir = q('[data-rem-dir="' + id + '"]');
+      var mins = q('[data-rem-minutes="' + id + '"]');
+      if (init) {
+        if (dir) dir.value = (Number(s.offset) || 0) < 0 ? "-1" : "1";
+        if (mins) mins.value = String(Math.abs(Number(s.offset) || 0));
+      }
+      var t = q('[data-rem-time="' + id + '"]');
+      if (t && s.time) t.value = s.time;
+    }
+    function commit() {
+      settings = RM.normalize(settings);
+      RM.save(settings);
+      IDS.forEach(function (item) { paint(item, false); });
+    }
+    IDS.forEach(function (id) {
+      var sw = q('[data-reminder="' + id + '"]');
+      if (sw) sw.addEventListener("click", function () {
+        settings[id].enabled = !settings[id].enabled;
+        commit();
+      });
+      var gear = q('[data-rem-toggle="' + id + '"]');
+      var panel = q('[data-rem-panel="' + id + '"]');
+      if (gear && panel) gear.addEventListener("click", function () {
+        var open = panel.hidden;
+        panel.hidden = !open;
+        gear.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      var t = q('[data-rem-time="' + id + '"]');
+      if (t) t.addEventListener("change", function () {
+        if (/^\d{2}:\d{2}$/.test(t.value)) { settings[id].time = t.value; commit(); }
+      });
+      all('[data-rem-id="' + id + '"][data-rem-mode]').forEach(function (b) {
+        b.addEventListener("click", function () {
+          var mode = b.getAttribute("data-rem-mode");
+          if (mode === "fixed" && !settings[id].time) {
+            var input = q('[data-rem-time="' + id + '"]');
+            settings[id].time = input && input.value ? input.value : (id === "qiyam" ? "02:00" : "05:00");
+          }
+          settings[id].mode = mode;
+          commit();
+        });
+      });
+      var dir = q('[data-rem-dir="' + id + '"]');
+      var mins = q('[data-rem-minutes="' + id + '"]');
+      function onOffset() {
+        var d = dir ? Number(dir.value) : 1;
+        var m = mins ? Math.max(0, Math.min(180, Number(mins.value) || 0)) : 0;
+        settings[id].offset = d < 0 ? -m : m;
+        commit();
+      }
+      if (dir) dir.addEventListener("change", onOffset);
+      if (mins) mins.addEventListener("change", onOffset);
+      paint(id, true);
     });
-  });
+  })();
 
   function applyTheme(value) {
     var dark = value === "dark" || (value === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);

@@ -29,19 +29,35 @@ if (!serviceAccount.client_email || !serviceAccount.private_key) {
   process.exit(1);
 }
 
+/* إعدادات التذكيرات لكل جهاز (تُكتب من التطبيق في pushTokens/{token}.reminders).
+   القيم هنا هي الافتراضية لأي توكن قديم بلا إعدادات. */
+const REMINDER_DEFAULTS = {
+  prayer: { enabled: true, mode: "prayer", prayer: "all", offset: 0, time: "" },
+  wake: { enabled: true, mode: "prayer", prayer: "Fajr", offset: -15, time: "" },
+  morning: { enabled: true, mode: "prayer", prayer: "Fajr", offset: 20, time: "" },
+  wirdMorning: { enabled: true, mode: "fixed", time: "05:30" },
+  evening: { enabled: true, mode: "prayer", prayer: "Asr", offset: 15, time: "" },
+  wirdEvening: { enabled: true, mode: "fixed", time: "17:30" },
+  sleep: { enabled: true, mode: "fixed", time: "21:30" },
+  schedule: { enabled: true, mode: "fixed", time: "22:00" },
+  qiyam: { enabled: true, mode: "lastThird", time: "" },
+};
+const REMINDER_IDS = Object.keys(REMINDER_DEFAULTS);
+
 const REMINDERS = [
-  { key: "fajr", type: "prayer", prayer: "Fajr", offset: 0, title: "صلاة الفجر", body: "حان الآن وقت صلاة الفجر 🌅", url: "/prayer" },
-  { key: "dhuhr", type: "prayer", prayer: "Dhuhr", offset: 0, title: "صلاة الظهر", body: "حان الآن وقت صلاة الظهر", url: "/prayer" },
-  { key: "asr", type: "prayer", prayer: "Asr", offset: 0, title: "صلاة العصر", body: "حان الآن وقت صلاة العصر", url: "/prayer" },
-  { key: "maghrib", type: "prayer", prayer: "Maghrib", offset: 0, title: "صلاة المغرب", body: "حان الآن وقت صلاة المغرب 🌇", url: "/prayer" },
-  { key: "isha", type: "prayer", prayer: "Isha", offset: 0, title: "صلاة العشاء", body: "حان الآن وقت صلاة العشاء", url: "/prayer" },
-  { key: "wirdMorning", type: "fixed", time: "05:30", title: "ورد الصباح", body: "حان وقت ورد الصباح — قُم معي لله نمضي", url: "/wird" },
-  { key: "wirdEvening", type: "fixed", time: "17:30", title: "ورد اليوم", body: "حان وقت ورد اليوم", url: "/wird" },
-  { key: "wake", type: "prayer", prayer: "Fajr", offset: -15, title: "أذكار الاستيقاظ", body: "قبل الفجر — حان وقت أذكار الاستيقاظ 🌙", url: "/adhkar?cat=wake" },
-  { key: "morning", type: "prayer", prayer: "Fajr", offset: 20, title: "أذكار الصباح", body: "حان وقت أذكار الصباح 🌿", url: "/adhkar?cat=morning" },
-  { key: "evening", type: "prayer", prayer: "Asr", offset: 15, title: "أذكار المساء", body: "حان وقت أذكار المساء 🌆", url: "/adhkar?cat=evening" },
-  { key: "sleep", type: "fixed", time: "21:30", title: "أذكار النوم", body: "حان وقت أذكار النوم 🌙", url: "/adhkar?cat=sleep" },
-  { key: "schedule", type: "fixed", time: "22:00", title: "تذكير الجدول", body: "تذكير: راجع جدولك واكتب ما تريد إنجازه", url: "/checkin" },
+  { key: "fajr", setting: "prayer", type: "prayer", prayer: "Fajr", offset: 0, title: "صلاة الفجر", body: "حان الآن وقت صلاة الفجر 🌅", url: "/prayer" },
+  { key: "dhuhr", setting: "prayer", type: "prayer", prayer: "Dhuhr", offset: 0, title: "صلاة الظهر", body: "حان الآن وقت صلاة الظهر", url: "/prayer" },
+  { key: "asr", setting: "prayer", type: "prayer", prayer: "Asr", offset: 0, title: "صلاة العصر", body: "حان الآن وقت صلاة العصر", url: "/prayer" },
+  { key: "maghrib", setting: "prayer", type: "prayer", prayer: "Maghrib", offset: 0, title: "صلاة المغرب", body: "حان الآن وقت صلاة المغرب 🌇", url: "/prayer" },
+  { key: "isha", setting: "prayer", type: "prayer", prayer: "Isha", offset: 0, title: "صلاة العشاء", body: "حان الآن وقت صلاة العشاء", url: "/prayer" },
+  { key: "wake", setting: "wake", type: "prayer", prayer: "Fajr", offset: -15, title: "أذكار الاستيقاظ", body: "قبل الفجر — حان وقت أذكار الاستيقاظ 🌙", url: "/adhkar?cat=wake" },
+  { key: "morning", setting: "morning", type: "prayer", prayer: "Fajr", offset: 20, title: "أذكار الصباح", body: "حان وقت أذكار الصباح 🌿", url: "/adhkar?cat=morning" },
+  { key: "wirdMorning", setting: "wirdMorning", type: "fixed", time: "05:30", title: "ورد الصباح", body: "حان وقت ورد الصباح — قُم معي لله نمضي", url: "/wird" },
+  { key: "evening", setting: "evening", type: "prayer", prayer: "Asr", offset: 15, title: "أذكار المساء", body: "حان وقت أذكار المساء 🌆", url: "/adhkar?cat=evening" },
+  { key: "wirdEvening", setting: "wirdEvening", type: "fixed", time: "17:30", title: "ورد اليوم", body: "حان وقت ورد اليوم", url: "/wird" },
+  { key: "sleep", setting: "sleep", type: "fixed", time: "21:30", title: "أذكار النوم", body: "حان وقت أذكار النوم 🌙", url: "/adhkar?cat=sleep" },
+  { key: "schedule", setting: "schedule", type: "fixed", time: "22:00", title: "تذكير الجدول", body: "تذكير: راجع جدولك واكتب ما تريد إنجازه", url: "/checkin" },
+  { key: "qiyam", setting: "qiyam", type: "lastThird", title: "قيام الليل", body: "حان الثلث الأخير من الليل — قُم لقيام الليل 🌙", url: "/" },
 ];
 
 const FS_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
@@ -83,6 +99,90 @@ async function getAccessToken() {
   return data.access_token;
 }
 
+function cleanTime(value) {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(String(value || "").trim());
+  if (!match) return "";
+  const h = Number(match[1]);
+  const m = Number(match[2]);
+  if (h < 0 || h > 23 || m < 0 || m > 59) return "";
+  return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+}
+
+function normalizeReminderSettings(raw) {
+  let source = raw;
+  if (typeof source === "string") {
+    try { source = JSON.parse(source); } catch (error) { source = null; }
+  }
+  if (!source || typeof source !== "object") source = {};
+  const out = {};
+  for (const id of REMINDER_IDS) {
+    const d = REMINDER_DEFAULTS[id];
+    const r = source[id];
+    const item = {};
+    if (typeof r === "boolean") {
+      item.enabled = r;
+    } else if (r && typeof r === "object") {
+      if (typeof r.enabled === "boolean") item.enabled = r.enabled;
+      if (typeof r.mode === "string") item.mode = r.mode;
+      if (typeof r.prayer === "string") item.prayer = r.prayer;
+      if (r.offset !== undefined && r.offset !== null && !isNaN(Number(r.offset))) item.offset = Math.round(Number(r.offset));
+      if (typeof r.time === "string") item.time = cleanTime(r.time);
+    }
+    const res = {
+      enabled: typeof item.enabled === "boolean" ? item.enabled : d.enabled,
+      mode: item.mode || d.mode,
+    };
+    if (id === "prayer") {
+      res.mode = "prayer";
+      res.prayer = "all";
+      res.offset = typeof item.offset === "number" ? item.offset : d.offset;
+      res.time = "";
+    } else if (d.mode === "fixed") {
+      res.mode = "fixed";
+      res.time = cleanTime(item.time) || d.time;
+    } else if (d.mode === "prayer") {
+      res.prayer = d.prayer;
+      res.offset = typeof item.offset === "number" ? item.offset : d.offset;
+      if (res.mode === "fixed" && cleanTime(item.time)) {
+        res.mode = "fixed";
+        res.time = cleanTime(item.time);
+      } else {
+        res.mode = "prayer";
+        res.time = "";
+      }
+    } else if (d.mode === "lastThird") {
+      if (res.mode === "fixed" && cleanTime(item.time)) {
+        res.mode = "fixed";
+        res.time = cleanTime(item.time);
+      } else {
+        res.mode = "lastThird";
+        res.time = "";
+      }
+    }
+    out[id] = res;
+  }
+  return out;
+}
+
+function firestoreValue(value) {
+  if (!value || typeof value !== "object") return null;
+  if ("stringValue" in value) return value.stringValue;
+  if ("booleanValue" in value) return Boolean(value.booleanValue);
+  if ("integerValue" in value) return Number(value.integerValue);
+  if ("doubleValue" in value) return Number(value.doubleValue);
+  if ("nullValue" in value) return null;
+  if ("mapValue" in value) {
+    const fields = (value.mapValue && value.mapValue.fields) || {};
+    const obj = {};
+    for (const key of Object.keys(fields)) obj[key] = firestoreValue(fields[key]);
+    return obj;
+  }
+  if ("arrayValue" in value) {
+    return ((value.arrayValue && value.arrayValue.values) || []).map(firestoreValue);
+  }
+  return null;
+}
+
 async function listTokens(accessToken) {
   const tokens = [];
   let pageToken = "";
@@ -95,10 +195,12 @@ async function listTokens(accessToken) {
     }
     const data = await response.json();
     for (const doc of data.documents || []) {
-      const docToken = doc.fields && doc.fields.token && doc.fields.token.stringValue;
+      const fields = doc.fields || {};
+      const docToken = fields.token && fields.token.stringValue;
       const id = decodeURIComponent((doc.name || "").split("/").pop() || "");
       const token = docToken || id;
-      if (token && token.length > 50 && token !== "__probe__") tokens.push({ token, id });
+      const reminders = fields.reminders ? firestoreValue(fields.reminders) : null;
+      if (token && token.length > 50 && token !== "__probe__") tokens.push({ token, id, reminders });
     }
     pageToken = data.nextPageToken || "";
     if (!pageToken) break;
@@ -181,10 +283,13 @@ function adenNow(date = new Date()) {
   for (const part of formatter.formatToParts(date)) {
     if (part.type !== "literal") parts[part.type] = part.value;
   }
+  const dateStr = `${parts.year}-${parts.month}-${parts.day}`;
+  const minutes = Number(parts.hour) * 60 + Number(parts.minute);
   return {
-    date: `${parts.year}-${parts.month}-${parts.day}`,
-    minutes: Number(parts.hour) * 60 + Number(parts.minute),
+    date: dateStr,
+    minutes,
     clock: `${parts.hour}:${parts.minute}`,
+    abs: dayNumber(dateStr) * 1440 + minutes,
   };
 }
 
@@ -192,6 +297,20 @@ function parseClock(value) {
   const match = /(\d{1,2}):(\d{2})/.exec(String(value || ""));
   if (!match) return null;
   return Number(match[1]) * 60 + Number(match[2]);
+}
+
+function dayNumber(dateStr) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return Math.round(Date.UTC(y, m - 1, d) / 86400000);
+}
+
+function addDays(dateStr, delta) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d) + delta * 86400000).toISOString().slice(0, 10);
+}
+
+function dateFromAbs(abs) {
+  return new Date(Math.floor(abs / 1440) * 86400000).toISOString().slice(0, 10);
 }
 
 async function fetchPrayerTimings(adenDate) {
@@ -203,6 +322,91 @@ async function fetchPrayerTimings(adenDate) {
   const timings = data && data.data && data.data.timings;
   if (!timings) throw new Error("aladhan returned no timings");
   return timings;
+}
+
+function reminderSetting(settings, reminder) {
+  if (reminder.setting === "prayer") {
+    const base = settings.prayer || REMINDER_DEFAULTS.prayer;
+    return {
+      enabled: base.enabled !== false,
+      mode: "prayer",
+      prayer: reminder.prayer,
+      offset: (Number(base.offset) || 0) + (reminder.offset || 0),
+    };
+  }
+  const s = settings[reminder.setting] || REMINDER_DEFAULTS[reminder.setting] || {};
+  return {
+    enabled: s.enabled !== false,
+    mode: s.mode || reminder.type,
+    prayer: s.prayer || reminder.prayer,
+    offset: typeof s.offset === "number" ? s.offset : (reminder.offset || 0),
+    time: s.time || reminder.time || "",
+  };
+}
+
+/* يعيد مواعيد هذا التذكير (بالدقائق من بداية اليوم 1970) لجهاز معيّن، وقد ترجع أكثر من واجهة (اليوم/أمس) */
+function dueTargets(reminder, setting, ctx, nowAbs) {
+  const targets = [];
+  const pushFixed = (timeValue) => {
+    const mins = parseClock(timeValue);
+    if (mins === null) return;
+    for (const date of [ctx.today, ctx.yesterday]) {
+      targets.push({ abs: dayNumber(date) * 1440 + mins, date });
+    }
+  };
+
+  if (reminder.type === "fixed") {
+    pushFixed(setting.time || reminder.time);
+    return targets;
+  }
+  if (setting.mode === "fixed" && setting.time) {
+    pushFixed(setting.time);
+    return targets;
+  }
+  if (reminder.type === "prayer") {
+    const prayer = setting.prayer || reminder.prayer;
+    const offset = Number.isFinite(setting.offset) ? setting.offset : (reminder.offset || 0);
+    for (const date of [ctx.today, ctx.yesterday]) {
+      const timings = ctx.timings[date];
+      if (!timings) continue;
+      const base = parseClock(timings[prayer]);
+      if (base === null) continue;
+      targets.push({ abs: dayNumber(date) * 1440 + base + offset, date });
+    }
+    return targets;
+  }
+  if (reminder.type === "lastThird") {
+    const todayFajr = ctx.timings[ctx.today] ? parseClock(ctx.timings[ctx.today].Fajr) : null;
+    let start = null;
+    let end = null;
+    if (todayFajr !== null && nowAbs < dayNumber(ctx.today) * 1440 + todayFajr) {
+      const yesterdayTimings = ctx.timings[ctx.yesterday];
+      const maghrib = yesterdayTimings ? parseClock(yesterdayTimings.Maghrib) : null;
+      if (maghrib !== null) {
+        start = dayNumber(ctx.yesterday) * 1440 + maghrib;
+        end = dayNumber(ctx.today) * 1440 + todayFajr;
+      }
+    } else {
+      const todayTimings = ctx.timings[ctx.today];
+      const tomorrowTimings = ctx.timings[ctx.tomorrow];
+      const maghrib = todayTimings ? parseClock(todayTimings.Maghrib) : null;
+      const tomorrowFajr = tomorrowTimings ? parseClock(tomorrowTimings.Fajr) : null;
+      if (maghrib !== null && tomorrowFajr !== null) {
+        start = dayNumber(ctx.today) * 1440 + maghrib;
+        end = dayNumber(ctx.tomorrow) * 1440 + tomorrowFajr;
+      }
+    }
+    if (start !== null && end !== null && end > start) {
+      const target = Math.round(end - (end - start) / 3);
+      targets.push({ abs: target, date: dateFromAbs(target) });
+    }
+    return targets;
+  }
+  return targets;
+}
+
+function tokenHash(token) {
+  return crypto.createHash("sha1").update(String(token)).digest("hex").slice(0, 12);
 }
 
 async function broadcast(accessToken, tokens, message) {
@@ -255,54 +459,87 @@ async function main() {
   const now = adenNow();
   console.log(`Aden time: ${now.date} ${now.clock}`);
 
-  let timings = null;
-  try {
-    timings = await fetchPrayerTimings(now.date);
-  } catch (error) {
-    console.warn(`prayer timings unavailable: ${error.message}`);
-  }
-
-  const due = [];
-  for (const reminder of REMINDERS) {
-    let target = null;
-    if (reminder.type === "fixed") {
-      target = parseClock(reminder.time);
-    } else if (reminder.type === "prayer" && timings) {
-      const base = parseClock(timings[reminder.prayer]);
-      if (base !== null) target = base + reminder.offset;
-    }
-    if (target === null) continue;
-    if (now.minutes >= target && now.minutes < target + WINDOW_MINUTES) {
-      due.push(reminder);
+  const ctx = {
+    today: now.date,
+    yesterday: addDays(now.date, -1),
+    tomorrow: addDays(now.date, 1),
+    timings: {},
+  };
+  for (const date of [ctx.yesterday, ctx.today, ctx.tomorrow]) {
+    try {
+      ctx.timings[date] = await fetchPrayerTimings(date);
+    } catch (error) {
+      console.warn(`prayer timings unavailable for ${date}: ${error.message}`);
     }
   }
 
-  if (!due.length) {
-    console.log("no reminder due at this time");
-    return;
+  const stats = {};
+  let sentTotal = 0;
+  let failedTotal = 0;
+  let removedTotal = 0;
+
+  for (const item of tokens) {
+    const settings = normalizeReminderSettings(item.reminders);
+    const hash = tokenHash(item.token);
+    let tokenDead = false;
+
+    for (const reminder of REMINDERS) {
+      if (tokenDead) break;
+      const setting = reminderSetting(settings, reminder);
+      if (!setting.enabled) continue;
+      const targets = dueTargets(reminder, setting, ctx, now.abs);
+      for (const target of targets) {
+        if (!(now.abs >= target.abs && now.abs < target.abs + WINDOW_MINUTES)) continue;
+        const docId = `${target.date}_${reminder.key}_${hash}`;
+        if (await stateExists(accessToken, docId)) continue;
+
+        let result;
+        try {
+          result = await sendToToken(accessToken, item.token, {
+            key: reminder.key,
+            title: reminder.title,
+            body: reminder.body,
+            url: reminder.url,
+          });
+        } catch (error) {
+          failedTotal += 1;
+          stats[reminder.key] = stats[reminder.key] || { sent: 0, failed: 0 };
+          stats[reminder.key].failed += 1;
+          continue;
+        }
+        if (result.ok) {
+          sentTotal += 1;
+          stats[reminder.key] = stats[reminder.key] || { sent: 0, failed: 0 };
+          stats[reminder.key].sent += 1;
+          await markState(accessToken, docId, {
+            key: reminder.key,
+            date: target.date,
+            sentAt: new Date().toISOString(),
+          });
+        } else {
+          failedTotal += 1;
+          stats[reminder.key] = stats[reminder.key] || { sent: 0, failed: 0 };
+          stats[reminder.key].failed += 1;
+          const text = result.text || "";
+          if (result.status === 404 || text.includes("UNREGISTERED")) {
+            const deleted = await deleteToken(accessToken, item.id);
+            if (deleted) removedTotal += 1;
+            tokenDead = true;
+            break;
+          }
+          if (failedTotal <= 3) {
+            console.warn(`fcm send failed: status=${result.status} ${text.slice(0, 300)}`);
+          }
+        }
+      }
+    }
   }
 
-  for (const reminder of due) {
-    const docId = `${now.date}_${reminder.key}`;
-    if (await stateExists(accessToken, docId)) {
-      console.log(`${reminder.key}: already sent today`);
-      continue;
-    }
-    if (!tokens.length) {
-      console.log(`${reminder.key}: no tokens yet`);
-      continue;
-    }
-    const result = await broadcast(accessToken, tokens, {
-      key: reminder.key,
-      title: reminder.title,
-      body: reminder.body,
-      url: reminder.url,
-    });
-    console.log(`${reminder.key}: sent:${result.sent} failed:${result.failed} removed:${result.removed}`);
-    if (result.sent > 0) {
-      await markState(accessToken, docId, { key: reminder.key, date: now.date, sentAt: new Date().toISOString() });
-    }
+  for (const key of Object.keys(stats)) {
+    console.log(`${key}: sent:${stats[key].sent} failed:${stats[key].failed}`);
   }
+  console.log(`done: sent:${sentTotal} failed:${failedTotal} removed:${removedTotal}`);
+  if (!sentTotal && !failedTotal) console.log("no reminder due at this time");
 }
 
 main().catch((error) => {
