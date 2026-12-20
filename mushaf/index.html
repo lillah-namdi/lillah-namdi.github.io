@@ -628,6 +628,10 @@ html[data-lillah-theme="dark"] .fadail-lead { color: var(--app-gold-soft); }
 html[data-lillah-theme="dark"] .jannah-tally { color: var(--app-gold); }
 .build-do, .build-up { position: relative; z-index: 6; pointer-events: auto; touch-action: manipulation; }
 .dhikr-text.mushaf { text-align: justify; text-align-last: center; line-height: 2.3; }
+.mushaf-verse { border-radius: 0.4rem; padding-inline: 0.04em; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 180ms ease-out; }
+.mushaf-verse.is-saved { background-color: color-mix(in srgb, var(--app-gold) 34%, transparent); box-shadow: 0 0 0 0.08em color-mix(in srgb, var(--app-gold) 42%, transparent); }
+.ayah-mark.is-saved { border-color: var(--app-gold); background: var(--app-gold); color: #22190a; }
+@media (prefers-reduced-motion: reduce) { .mushaf-verse { transition: none; } }
 .ayah-mark { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 3.2em; height: 3.2em; margin-inline: 0.2em; font-size: 0.42em; font-weight: 700; line-height: 1; vertical-align: middle; border-radius: 50%; border: 0.14em solid color-mix(in srgb, var(--app-gold) 68%, transparent); background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--app-gold) 22%, transparent) 0 44%, transparent 66%), color-mix(in srgb, var(--app-card) 90%, var(--app-gold)); color: color-mix(in srgb, var(--app-gold) 76%, var(--app-ink)); font-family: var(--font-body); font-variant-numeric: tabular-nums; }
 .ayah-mark::before { content: ""; position: absolute; inset: 0.2em; border-radius: 50%; border: 0.1em solid color-mix(in srgb, var(--app-gold) 42%, transparent); }
 .surah-state { display: grid; gap: 0.55rem; justify-items: start; padding-block: 0.35rem; }
@@ -3242,6 +3246,40 @@ APP:STYLES
         restoreAyah = savedAyah >= 1 ? savedAyah : 1;
       }
     }
+    var SAVED_KEY = "mushafSaved";
+    var savedVerses = load(SAVED_KEY, {});
+    if (!savedVerses || typeof savedVerses !== "object" || Array.isArray(savedVerses)) savedVerses = {};
+    var savedKey = function (chapter, ayah) { return String(chapter) + ":" + String(ayah); };
+    var isSaved = function (chapter, ayah) {
+      var key = savedKey(chapter, ayah);
+      try { return Object.prototype.hasOwnProperty.call(savedVerses, key) && !!savedVerses[key]; } catch (error) { return false; }
+    };
+    var setSaved = function (chapter, ayah, on) {
+      var key = savedKey(chapter, ayah);
+      if (on) savedVerses[key] = Date.now();
+      else delete savedVerses[key];
+      save(SAVED_KEY, savedVerses);
+    };
+    var paintSavedVerse = function (body, chapter, ayah) {
+      if (!body) return;
+      var on = isSaved(chapter, ayah);
+      var spans = body.querySelectorAll('[data-ayah="' + String(ayah) + '"]');
+      Array.prototype.forEach.call(spans, function (node) {
+        if (on) node.classList.add("is-saved"); else node.classList.remove("is-saved");
+      });
+      var marks = body.querySelectorAll('[data-ayah-mark="' + String(ayah) + '"]');
+      Array.prototype.forEach.call(marks, function (node) {
+        if (on) node.classList.add("is-saved"); else node.classList.remove("is-saved");
+      });
+    };
+    var toggleSavedVerse = function (body, chapter, ayah) {
+      ayah = Number(ayah);
+      if (!(ayah >= 1)) return false;
+      var on = !isSaved(chapter, ayah);
+      setSaved(chapter, ayah, on);
+      paintSavedVerse(body, chapter, ayah);
+      return on;
+    };
     var trackedChapter = restoreChapter;
     var trackedAyah = restoreAyah;
     var trackHoldUntil = 0;
@@ -3397,16 +3435,21 @@ APP:STYLES
     }
     var surahPaint = function (body, verses) {
       body.textContent = "";
+      var door = body.closest ? body.closest("[data-surah-door]") : null;
+      var paintChapter = door ? Number(door.getAttribute("data-surah-door")) : 0;
       var paragraph = document.createElement("p");
       paragraph.className = "dhikr-text mushaf";
       verses.forEach(function (verse) {
+        var saved = paintChapter >= 1 && isSaved(paintChapter, verse.n);
         var text = document.createElement("span");
+        text.className = "mushaf-verse" + (saved ? " is-saved" : "");
         text.setAttribute("data-ayah", String(verse.n));
         text.textContent = verse.text + " ";
         paragraph.appendChild(text);
         var mark = document.createElement("span");
-        mark.className = "ayah-mark";
+        mark.className = "ayah-mark" + (saved ? " is-saved" : "");
         mark.setAttribute("role", "img");
+        mark.setAttribute("data-ayah-mark", String(verse.n));
         mark.setAttribute("aria-label", "نهاية الآية " + ar(verse.n));
         mark.textContent = ar(verse.n);
         paragraph.appendChild(mark);
@@ -3424,6 +3467,18 @@ APP:STYLES
       var msg = one("[data-surah-msg]", door);
       var retry = one("[data-surah-retry]", door);
       if (!body) return;
+      body.addEventListener("click", function (event) {
+        var target = event.target && event.target.closest ? event.target.closest("[data-ayah], [data-ayah-mark]") : null;
+        if (!target || !body.contains(target)) return;
+        var selection = null;
+        try { selection = window.getSelection ? window.getSelection() : null; } catch (error) { selection = null; }
+        if (selection && selection.toString && selection.toString().trim()) return;
+        var raw = target.getAttribute("data-ayah");
+        if (!raw) raw = target.getAttribute("data-ayah-mark");
+        var ayah = Number(raw);
+        if (!(ayah >= 1)) return;
+        toggleSavedVerse(body, Number(chapter), ayah);
+      });
       var busy = false;
       var done = false;
       var reveal = function (verses) {
