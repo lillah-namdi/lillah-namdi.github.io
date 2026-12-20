@@ -660,6 +660,13 @@ html[data-lillah-theme="dark"] .mushaf-number { color: var(--app-gold-soft); }
 .mushaf-door .surah-state { padding-block: 0.2rem; }
 PALLY:APP:STYLES
 APP:STYLES
+
+.fiqh-list { display: grid; gap: 0.55rem; }
+.fiqh-row { display: flex; align-items: center; gap: 0.55rem; min-height: 3.2rem; padding: 0.75rem 1rem; border-radius: 1.2rem; border: 1px solid var(--app-line); background: var(--app-card); box-shadow: var(--app-shadow); color: var(--app-ink); text-decoration: none; }
+.fiqh-row .ic { width: 1.2rem; height: 1.2rem; color: var(--app-gold); }
+.fiqh-title { flex: 1; font-family: var(--font-display); font-size: 1rem; font-weight: 600; line-height: 1.4; }
+.fiqh-row .fiqh-chev { display: inline-flex; color: var(--app-muted); }
+.fiqh-row .fiqh-chev .ic { width: 1rem; height: 1rem; color: var(--app-muted); transform: rotate(180deg); }
 </style>
 <script src="/fcm-client.js?v=1"></script>
 </head>
@@ -716,6 +723,58 @@ APP:STYLES
     <a class="back" href="#library-list"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>مكتبة لِله نمضي</span></a>
     <h1>كتاب الفقه</h1>
   </div>
+  <div class="fiqh-list" data-fiqh-list>
+    <a class="fiqh-row" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الطهارة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الصلاة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-3"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الزكاة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-4"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الصيام</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-5"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الجنائز</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-6"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الحج</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-7"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الزواج</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-8"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الجهاد</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-9"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الأيمان</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-10"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">النذر</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-11"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">البيع</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-12"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">البيوع</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-13"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">السلم</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-14"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الربا</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-15"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">القرض</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-16"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الرهن</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-17"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">المزارعة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-18"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">إحياء الموات</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-19"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الإجارة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-20"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">المضاربة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-21"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الحوالة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-22"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الشفعة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-23"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الوكالة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-24"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الوديعة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-25"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الغصب</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-26"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">اللقيط</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-27"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">اللقطة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-28"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الأطعمة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-29"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الذكاة الشرعية</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-30"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الصيد</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-31"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الأضحية</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-32"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">العقيقة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-33"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الكفالة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-34"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">المسابقة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-35"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الشركة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-36"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الصلح</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-37"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">القضاء</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-38"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الدعاوى والبينات</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-39"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الإقرار</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-40"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الشهادة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-41"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">اليمين</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-42"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الإكراه</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-43"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">اللباس</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-44"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الوقف</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-45"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الهبة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-46"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الرقبى</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-47"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الحجر</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-48"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الوصية</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-49"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الفرائض</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#fiqh-50"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">متفرقات</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+  </div>
 </section>
 <section class="full" data-library-item="3" hidden>
   <div class="page-head">
@@ -733,6 +792,306 @@ APP:STYLES
   <div class="page-head">
     <a class="back" href="#library-list"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>مكتبة لِله نمضي</span></a>
     <h1>المكتبة الإسلامية</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="1" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الطهارة</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="2" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الصلاة</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="3" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الزكاة</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="4" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الصيام</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="5" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الجنائز</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="6" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الحج</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="7" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الزواج</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="8" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الجهاد</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="9" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الأيمان</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="10" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>النذر</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="11" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>البيع</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="12" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>البيوع</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="13" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>السلم</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="14" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الربا</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="15" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>القرض</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="16" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الرهن</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="17" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>المزارعة</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="18" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>إحياء الموات</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="19" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الإجارة</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="20" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>المضاربة</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="21" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الحوالة</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="22" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الشفعة</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="23" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الوكالة</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="24" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الوديعة</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="25" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الغصب</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="26" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>اللقيط</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="27" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>اللقطة</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="28" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الأطعمة</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="29" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الذكاة الشرعية</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="30" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الصيد</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="31" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الأضحية</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="32" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>العقيقة</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="33" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الكفالة</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="34" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>المسابقة</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="35" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الشركة</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="36" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الصلح</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="37" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>القضاء</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="38" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الدعاوى والبينات</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="39" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الإقرار</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="40" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الشهادة</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="41" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>اليمين</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="42" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الإكراه</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="43" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>اللباس</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="44" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الوقف</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="45" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الهبة</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="46" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الرقبى</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="47" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الحجر</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="48" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الوصية</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="49" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>الفرائض</h1>
+  </div>
+</section>
+<section class="full" data-fiqh-page="50" hidden>
+  <div class="page-head">
+    <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
+    <h1>متفرقات</h1>
   </div>
 </section>
 </div><nav class="tabbar" aria-label="أقسام التطبيق"><a class="tab is-active" href="/" aria-current="page"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-home"></use></svg><span>لِله نمضي</span></a><a class="tab" href="/prayer"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mosque"></use></svg><span>الصلاة</span></a><a class="tab" href="/tasbih"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-beads"></use></svg><span>السبحة</span></a><a class="tab" href="/wird"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>الورد</span></a><a class="tab" href="/more"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-grid"></use></svg><span>المزيد</span></a></nav><div class="notif-gate" data-notif-gate hidden>
@@ -2240,19 +2599,28 @@ APP:STYLES
   if (!root) return;
   var list = root.querySelector("[data-library-list]");
   var items = root.querySelectorAll("[data-library-item]");
+  var chapters = root.querySelectorAll("[data-fiqh-page]");
   function show() {
     var hash = "";
     try { hash = String(window.location.hash || "").replace(/^#/, ""); } catch (error) { hash = ""; }
     var chosen = null;
-    if (/^library-[0-9]+$/.test(hash)) {
+    var chapter = null;
+    var fiqhMatch = /^fiqh-[0-9]+$/.exec(hash);
+    if (fiqhMatch) {
+      var fiqhKey = hash.slice(5);
+      Array.prototype.forEach.call(chapters, function (page) {
+        if (!chapter && page.getAttribute("data-fiqh-page") === fiqhKey) chapter = page;
+      });
+    } else if (/^library-[0-9]+$/.test(hash)) {
       var key = hash.slice(8);
       Array.prototype.forEach.call(items, function (item) {
         if (!chosen && item.getAttribute("data-library-item") === key) chosen = item;
       });
     }
-    if (list) list.hidden = !!chosen;
+    if (list) list.hidden = !!(chosen || chapter);
     Array.prototype.forEach.call(items, function (item) { item.hidden = item !== chosen; });
-    if (chosen && window.scrollTo) window.scrollTo(0, 0);
+    Array.prototype.forEach.call(chapters, function (page) { page.hidden = page !== chapter; });
+    if ((chosen || chapter) && window.scrollTo) window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", show);
   show();
