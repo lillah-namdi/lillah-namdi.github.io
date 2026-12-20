@@ -666,6 +666,13 @@ APP:STYLES
 .fiqh-title { flex: 1; font-family: var(--font-display); font-size: 1rem; font-weight: 600; line-height: 1.4; }
 .fiqh-row .fiqh-chev { display: inline-flex; color: var(--app-muted); }
 .fiqh-row .fiqh-chev .ic { width: 1rem; height: 1rem; color: var(--app-muted); transform: rotate(180deg); }
+.fiqh-read { display: grid; gap: 0.7rem; padding: 1.15rem 1.1rem; border-radius: 1.7rem; border: 1px solid rgba(201, 167, 93, 0.34); background: linear-gradient(180deg, #fdfbf1 0%, #f8f2e1 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 6px rgba(23, 64, 47, 0.05), 0 26px 50px -34px rgba(7, 40, 30, 0.6); color: #17402f; }
+.fiqh-p { margin: 0; font-family: var(--font-quran); font-size: calc(1.04rem * min(var(--fs), 1.15)); line-height: 2; color: #17402f; text-align: start; overflow-wrap: break-word; word-break: normal; hyphens: none; }
+.fiqh-h { margin: 0.35rem 0 0; font-family: var(--font-display); font-size: 1.08rem; font-weight: 600; line-height: 1.5; color: var(--app-green); }
+.fiqh-h2 { margin: 0; font-family: var(--font-display); font-size: 1rem; font-weight: 600; line-height: 1.5; color: #17402f; }
+.fiqh-notes { display: grid; gap: 0.35rem; padding-top: 0.7rem; border-top: 1px dashed rgba(23, 64, 47, 0.2); }
+.fiqh-sep { margin: 0; font-size: 0.75rem; line-height: 1.4; color: #6b8072; letter-spacing: 0.02em; }
+.fiqh-note { margin: 0; font-family: var(--font-quran); font-size: calc(0.86rem * var(--fs)); line-height: 1.85; color: #3f5c4d; text-align: start; }
 </style>
 <script src="/i18n.js?v=1"></script>
 <script src="/fcm-client.js?v=1"></script>
@@ -971,6 +978,263 @@ APP:STYLES
   <div class="page-head">
     <a class="back" href="#library-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>كتاب الفقه</span></a>
     <h1>الطهارة</h1>
+  </div>
+  <div class="fiqh-list" data-tahara-list>
+    <a class="fiqh-row" href="#tahara-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">المياه وأقسامها</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">النجاسة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-3"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">التطهير</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-4"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">قضاء الحاجة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-5"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">سنن الفطرة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-6"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الوضوء</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-7"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">فرائض الوضوء</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-8"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">سنن الوضوء</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-9"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">نواقض الوضوء</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-10"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">ما لا ينقض الوضوء</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-11"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">ما يجب له الوضوء</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-12"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">ما يستحب له الوضوء</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-13"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">المسح على الخفين</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-14"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الغسل</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-15"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">يجب الغسل لأمور خمسة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-16"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">ما يحرم على الجنب</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-17"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الأغسال المستحبة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-18"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">أركان الغسل</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-19"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">سنن الغسل</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-20"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">غسل المرأة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-21"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">مسائل تتعلق بالغسل</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-22"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">التيمم</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-23"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">المسح على الجبيرة ونحوها</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-24"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الحيض</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-25"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">النفاس</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-26"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">ما يحرم على الحائض والنفساء</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="fiqh-row" href="#tahara-27"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">الاستحاضة</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+  </div>
+</section>
+<section class="full" data-tahara-page="1" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>المياه وأقسامها</h1>
+  </div>
+  <article class="fiqh-read" data-tahara-body>
+    <p class="fiqh-h">القسم الاول من المياه:</p>
+    <p class="fiqh-h2">الماء المطلق</p>
+    <p class="fiqh-p">وحكمه أنه طهور: أي أنه طاهر في نفسه مطهر لغيره ويندرج تحته من الانواع ما يأتي:</p>
+    <p class="fiqh-p">1 - ماء المطر والثلج والبرد لقول الله تعالى: (وينزل عليكم من السماء ماء ليطهركم به) (1) وقوله تعالى (وأنزلنا من السماء ماء طهورا) (2) ولحديث أبي هريرة رضي الله عنه قال: كان رسول الله صلى الله عليه وسلم إذا كبر في الصلاة سكت هنيهة قبل القراءة، فقلت: يا رسول الله - بأبي أنت وأمي - أرأيت سكوتك بين التكبير والقراءة ما تقول؟ قال: (أقول اللهم باعد بيني وبين خطاياي كما باعدت بين المشرق والمغرب، اللهم نقني من خطاياي كما ينقى الثوب الابيض من الدنس، اللهم اغسلني من خطاياي بالثلج والماء والبرد) رواه الجماعة إلا الترمذي.</p>
+    <p class="fiqh-p">وهي اما حقيقية كالطهارة بالماء أو حكمية كالطهارة بالتراب في التيمم.</p>
+    <p class="fiqh-p">2 - ماء البحر، لحديث أبي هريرة رضي الله عنه قال: سأل رجل رسول الله صلى الله عليه وسلم فقال يا رسول الله، إنا نركب البحر، ونحمل معنا القليل من الماء فإن توضأنا به عطينا، أفنتوضأ بماء البحر؟ فقال رسول الله صلى الله عليه وسلم: (هو الطهور (3) ماؤه، الحل ميتته) رواه الخمسة.</p>
+    <div class="fiqh-notes">
+    <p class="fiqh-sep">__________</p>
+    <p class="fiqh-note">(1) سورة الانفال آية: 11.</p>
+    <p class="fiqh-note">(2) سورة الفرقان آية 48.</p>
+    <p class="fiqh-note">(3) لم يقل رسول الله صلى الله عليه وسلم في جوابه (نعم) ليقرن الحكم بعلته، وهو الطهورية المتناهية في بابها، وزاده حكما لم يسأل عنه، وهو حل الميتة، إتماما للفائدة، وإفادة لحكم آخر غير المسؤول عنه، ويتأكد عند ظهور الحاجة الى الحكم، وهذا من محاسن الفتوى.</p>
+    </div>
+    <p class="fiqh-p">وقال الترمذي: هذا الحديث حسن صحيح، وسألت محمد بن إسماعيل البخاري عن هذا الحديث فقال: حديث صحيح.</p>
+    <p class="fiqh-p">3 - ماء زمزم، لما روي من حديث علي رضي الله عنه (أن رسول الله صلى الله عليه وسلم دعا بسجل (1) من ماء زمزم فشرب منه وتوضأ) رواه أحمد.</p>
+    <p class="fiqh-p">4 - الماء المتغير بطول المكث، أو بسبب مقره، أو بمخالطة ما لا ينفك عنه غالبا، كالطحلب وورق الشجر، فإن اسم الماء المطلق يتناوله باتفاق العلماء.</p>
+    <p class="fiqh-p">والاصل في هذا الباب أن كل ما يصدق عليه اسم الماء مطلقا عن التقييد يصح التطهر به، قال الله تعالى: (فلم تجدوا ماء فتيمموا) (2) .</p>
+    <p class="fiqh-h">القسم الثاني: الماء المستعمل</p>
+    <p class="fiqh-p">وهو المنفصل من أعضاء المتوضئ والمغتسل، وحكمه أنه طهور كالماء المطلق، سواء بسواء، اعتبارا بالاصل، حيث كان طهورا، ولم يوجد دليل يخرجه عن طهوريته، والحديث لربيع بنت معوذ في وصف وضوء رسول الله صلى الله عليه وسلم قالت: (ومسح رأسه بما بقي من وضوء في يديه) رواه أحمد وأبو داود، ولفظ أبي داود (أن رسول الله صلى الله عليه وسلم مسح رأسه من فضل ماء كان بيده) وعن أبي هريرة رضي الله عنه أن النبي صلى الله عليه وسلم لقيه في بعض طرق المدينة وهو جنب، فانخنس منه فذهب فاغتسل ثم جاء فقال: (أين كنت يا أبا هريرة؟) فقال: كنت جنبا، فكرهت أن أجالسك وأنا على غير طهارة، فقال: سبحان الله إن المؤمن لا ينجس) رواه الجماعة: ووجه دلالة الحديث، أن المؤمن إذا كان لا ينجس، فلا وجه لجعل الماء فاقدا للطهورية بمجرد مماسته له، إذ غايته التقاء طاهر بطاهر وهو لا يؤثر.</p>
+    <p class="fiqh-p">قال ابن المنذر: روي عن علي وابن عمر وأبي أمامة وعطاء والحسن ومكحول والنخعي: أنهم قالوا فيمن نسي مسح رأسه فوجد بللا في لحيته: يكفيه.</p>
+    <div class="fiqh-notes">
+    <p class="fiqh-sep">__________</p>
+    <p class="fiqh-note">(1) (السجل) الدلو المملوء.</p>
+    <p class="fiqh-note">(2) سورة المائدة بعض الاية 6.</p>
+    </div>
+    <p class="fiqh-p">مسحه بذلك، قال: وهذا يدل على أنهم يرون المستعمل مطهرا، وبه أقول: وهذا المذهب إحدى الروايات عن مالك والشافعي، ونسبه ابن حزم إلى سفيان الثوري وأبي ثور وجميع أهل الظاهر.</p>
+    <p class="fiqh-h">القسم الثالث: الماء الذي خالطه طاهر</p>
+    <p class="fiqh-p">كالصابون والزعفران والدقيق وغيرها من الاشياء التي تنفك عنها غالبا.</p>
+    <p class="fiqh-p">وحكمه أنه طهور مادام حافظا لاطلاقه، فإن خرج عن إطلاقه بحيث صار لا يتناوله اسم الماء المطلق كان طاهرا في نفسه، غير مطهر لغيره، فعن أم عطة قالت: دخل علينا رسول الله صلى الله عليه وسلم حين توفيت ابنته (زينب) فقال: (إغسلنها ثلاثا أو خمسا أو أكثر من ذلك - إن رأيتن - بماء وسدر واجعلن في الاخيرة كافورا أو شيئا من كافور، فإذا فرغتن فآذنني فلما فرغن آذناه، فأعطانا حقوه فقال: (أشعر نها إياه) تعني: إزاره، رواه الجماعة.</p>
+    <p class="fiqh-p">والميت لا يغسل إلا بما يصح به التطهير للحي، وعند أحمد والنسائي وابن خزيمة من حديث أم هانئ: أن النبي صلى الله عليه وسلم اغتسل هو وميمونة من إناء واحد: قصعة فيها أثر العجين، ففي الحديثين وجد الاختلاط، إلا أنه لم يبلغ بحيث يسلب عنه إطلاق اسم الماء عليه.</p>
+    <p class="fiqh-h">القسم الرابع: الماء الذي لاقته النجاسة</p>
+    <p class="fiqh-p">وله حالتان: (الاولى) أن تغير النجاسة طعمه أو لونه أو ريحه وهو في هذه الحالة لا يجوز التطهر به إجماعا، نقل ذلك ابن المنذر وابن الملقن.</p>
+    <p class="fiqh-p">(الثانية) أن يبقي الماء على إطلاقه، بأن لا يتغير أحد أوصافه الثلاثة.</p>
+    <p class="fiqh-p">وحكمه أنه طاهر مطهر.</p>
+    <p class="fiqh-p">قل أو كثر، دليل ذلك حديث أبي هريرة رضي الله عنه قال: قام أعرابي فبال في المسجد، فقام إليه الناس ليقعوا به.</p>
+    <p class="fiqh-p">فقال النبي صلى الله عليه وسلم: (دعوه وأريقوا على بوله سجلا من ماء، أو ذنوبا (1) من ماء، فإنما بعثتم ميسرين ولم تبعثوا معسرين) رواه الجماعة إلا مسلما وحديث أبي سعيد الخدري رضي الله عنه قال: قيل يا رسول الله أنتوضأ من بئر بضاعة؟ (2) فقال صلى الله عليه وسلم: (الماء طهور لا ينجسه شئ)</p>
+    <p class="fiqh-p">رواه أحمد والشافعي وأبو داود والنسائي والترمذي وحسنه، وقال أحمد: حديث بئر بضاعة صحيح وصححه يحيى بن معين وأبو محمد بن حزم.</p>
+    <p class="fiqh-p">وإلى هذا ذهب ابن عباس وأبو هريرة والحسن البصري، وابن المسيب وعكرمة وابن أبي ليلى والثوري وداود الظاهري والنخعي ومالك وغيرهم، وقال الغزالي: وددت لو أن مذهب الشافعي في المياه كان كمذهب مالك.</p>
+    <p class="fiqh-p">وأما حديث عبد الله بن عمر رضي الله عنهما: أن النبي صلى الله عليه وسلم قال: (إذا كان الماء قلتين لم يحمل الخبث) رواه الخمسة، فهو مضطرب سندا، ومتنا.</p>
+    <p class="fiqh-p">قال ابن عبد البر في التمهيد: ما ذهب إليه الشافعي من حديث القلتين، مذهب ضعيف من جهة النظر، غير ثابت من جهة الاثر.</p>
+    <p class="fiqh-p">قال أبو داود وسمعت قتيبة بن سعيد قال: سألت قيم بئر بضاعة عن عمقها؟ قال: أكثر ما يكون فيها الماء الى العانة، قلت: فإذا نقص؟ قال: دون العورة قال أبو داود: وقدرت أنا بئر بضاعة بردائي مددته عليها ثم ذرعته فإذا عرضها ستة أذرع، وسألت الذي فتح لي باب البستان فأدخلني إليه.</p>
+    <p class="fiqh-p">هل غير بناؤها عما كانت عليه؟ قال: لا، ورأيت فيها ماء متغير اللون، (ذرعته) ، قسته بالذراع.</p>
+    <p class="fiqh-h">السؤر:</p>
+    <p class="fiqh-p">السؤر هو: ما بقي في الاناء بعد الشرب وهو أنواع:</p>
+    <p class="fiqh-p">(1) سؤر الادمي: وهو طاهر من المسلم والكافر والجنب والحائض.</p>
+    <p class="fiqh-p">وأما قول الله تعالى: (إنما المشركون نجس) فالمراد به نجاستهم المعنوية، من جهة اعتقادهم الباطل، وعدم تحرزهم من الاقذار والنجاسات، لا أن أعيانهم وأبدانهم نجسة، وقد كانوا يخالطون المسلمين، وترد رسلهم ووفودهم على النبي صلى الله عليه وسلم</p>
+    <div class="fiqh-notes">
+    <p class="fiqh-sep">__________</p>
+    <p class="fiqh-note">(1) السجل أو الذنوب: وعاء به ماء.</p>
+    <p class="fiqh-note">(2) (بئر بضاعة) بضم أوله: بئر المدينة.</p>
+    </div>
+    <p class="fiqh-p">ويدخلون مسجده، ولم يأمر بغسل شئ مما أصابته أبدانهم، وعن عائشة رضي الله عنها قالت: (كنت أشرب وأنا حائض، فأناوله النبي صلى الله عليه وسلم، فيضع فاه على موضع في) (1) رواه مسلم.</p>
+    <p class="fiqh-p">(2) سؤر ما يؤكل لحمه: وهو طاهر، لان لعابه متولد من لحم طاهر فأخذ حكمه. قال أبو بكر بن المنذر: أجمع أهل العلم على أن سؤر ما أكل لحمه يجوز شربه والوضوء به.</p>
+    <p class="fiqh-p">(3) سؤر البغل والحمار والسباع وجوارح الطير: وهو طاهر، لحديث جابر رضي الله عنه عن النبي صلى الله عليه وسلم سئل: أنتوضأ بما أفضلت الحمر؟ قال نعم. وبما أفضلت السباع كلها) أخرجه الشافعي والدارقطني والبيهقي، وقال: له أسانيد إذا ضم بعضها إلى بعض كانت قوية، وعن ابن عمر رضي الله عنهما قال، خرج رسول الله صلى الله عليه وسلم في بعض أسفاره ليلا فمروا على رجل جالس عند مقراة له (2) فقال عمر رضي الله عنه: أولغت السباع عليك الليلة في متكلف!، لها ما حملت في بطونها، ولنا ما قي شراب وطهور) رواه الدارقطني، وعن يحيى بن سعيد (أن عمر خرج في ركب فيهم عمرو بن العاص حتى وردوا حوضا فقال عمرو يا صاحب الحوض هل ترد حوضك السباع؟ فقال عمر: لا تخبرنا، فإنا نرد على السباع وترد علينا) رواه مالك في الموطأ.</p>
+    <p class="fiqh-p">(4) سؤر الهرة: وهو طاهر، لحديث كبشة بنت كعب، وكانت تحت أبي قتادة، أن أبا</p>
+    <p class="fiqh-p">قتادة دخل عليها فسكبت له..فجاءت هرة تشرب منه فأصغى (3) لها الاناء حتى شربت منه، قالت كبشة: فرآني أنظر فقال: أتعجبين يا ابنة أخي؟ فقالت: نعم.</p>
+    <p class="fiqh-p">فقال: إن رسول الله صلى الله عليه وسلم قال: (إنها ليست بنجس، إنها من الطوافين عليكم والطوافات) رواه الخمسة، وقال الترمذي: حديث حسن صحيح، وصححه البخاري وغيره.</p>
+    <p class="fiqh-p">(5) سؤر الكلب والخنزير: وهو نجس يجب اجتنابه.</p>
+    <p class="fiqh-p">أما سؤر الكلب، فلما رواه البخاري ومسلم عن أبي هريرة رضي الله عنه: أن النبي صلى الله عليه وسلم قال: (إذا شرب الكلب في إناء أحدكم فليغسله سبعا) ولاحمد ومسلم (طهور إناء أحدكم إذا ولغ فيه الكلب أن يغسله سبع مرات أولاهن بالتراب) ، وأما سؤر الخنزير فلخبثه وقذارته.</p>
+    <div class="fiqh-notes">
+    <p class="fiqh-sep">__________</p>
+    <p class="fiqh-note">(1) المراد أنه صلى الله عليه وسلم كان يشرب من المكان الذي شربت منه.</p>
+    <p class="fiqh-note">(2) (المقراة) : الحوض الذي يجتمع فيه الماء.</p>
+    <p class="fiqh-note">(3) (أصغى) أي أمال.</p>
+    </div>
+  </article>
+</section>
+<section class="full" data-tahara-page="2" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>النجاسة</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="3" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>التطهير</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="4" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>قضاء الحاجة</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="5" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>سنن الفطرة</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="6" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>الوضوء</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="7" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>فرائض الوضوء</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="8" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>سنن الوضوء</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="9" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>نواقض الوضوء</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="10" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>ما لا ينقض الوضوء</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="11" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>ما يجب له الوضوء</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="12" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>ما يستحب له الوضوء</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="13" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>المسح على الخفين</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="14" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>الغسل</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="15" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>يجب الغسل لأمور خمسة</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="16" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>ما يحرم على الجنب</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="17" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>الأغسال المستحبة</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="18" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>أركان الغسل</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="19" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>سنن الغسل</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="20" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>غسل المرأة</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="21" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>مسائل تتعلق بالغسل</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="22" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>التيمم</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="23" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>المسح على الجبيرة ونحوها</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="24" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>الحيض</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="25" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>النفاس</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="26" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>ما يحرم على الحائض والنفساء</h1>
+  </div>
+</section>
+<section class="full" data-tahara-page="27" hidden>
+  <div class="page-head">
+    <a class="back" href="#fiqh-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الطهارة</span></a>
+    <h1>الاستحاضة</h1>
   </div>
 </section>
 <section class="full" data-fiqh-page="2" hidden>
@@ -3739,6 +4003,7 @@ APP:STYLES
   var list = root.querySelector("[data-library-list]");
   var items = root.querySelectorAll("[data-library-item]");
   var chapters = root.querySelectorAll("[data-fiqh-page]");
+  var taharaChapters = root.querySelectorAll("[data-tahara-page]");
   var bukhariChapters = root.querySelectorAll("[data-bukhari-page]");
   var muslimChapters = root.querySelectorAll("[data-muslim-page]");
   var islamicChapters = root.querySelectorAll("[data-islamic-page]");
@@ -3747,10 +4012,12 @@ APP:STYLES
     try { hash = String(window.location.hash || "").replace(/^#/, ""); } catch (error) { hash = ""; }
     var chosen = null;
     var chapter = null;
+    var tChapter = null;
     var bChapter = null;
     var mChapter = null;
     var iChapter = null;
     var fiqhMatch = /^fiqh-[0-9]+$/.exec(hash);
+    var taharaMatch = /^tahara-([0-9]+)$/.exec(hash);
     var bukhariMatch = /^bukhari-([0-9]+)$/.exec(hash);
     var muslimMatch = /^muslim-([0-9]+)$/.exec(hash);
     var islamicMatch = /^islamic-([0-9]+)$/.exec(hash);
@@ -3758,6 +4025,11 @@ APP:STYLES
       var fiqhKey = hash.slice(5);
       Array.prototype.forEach.call(chapters, function (page) {
         if (!chapter && page.getAttribute("data-fiqh-page") === fiqhKey) chapter = page;
+      });
+    } else if (taharaMatch) {
+      var taharaKey = taharaMatch[1];
+      Array.prototype.forEach.call(taharaChapters, function (page) {
+        if (!tChapter && page.getAttribute("data-tahara-page") === taharaKey) tChapter = page;
       });
     } else if (bukhariMatch) {
       var bukhariKey = bukhariMatch[1];
@@ -3780,13 +4052,14 @@ APP:STYLES
         if (!chosen && item.getAttribute("data-library-item") === key) chosen = item;
       });
     }
-    if (list) list.hidden = !!(chosen || chapter || bChapter || mChapter || iChapter);
+    if (list) list.hidden = !!(chosen || chapter || tChapter || bChapter || mChapter || iChapter);
     Array.prototype.forEach.call(items, function (item) { item.hidden = item !== chosen; });
     Array.prototype.forEach.call(chapters, function (page) { page.hidden = page !== chapter; });
+    Array.prototype.forEach.call(taharaChapters, function (page) { page.hidden = page !== tChapter; });
     Array.prototype.forEach.call(bukhariChapters, function (page) { page.hidden = page !== bChapter; });
     Array.prototype.forEach.call(muslimChapters, function (page) { page.hidden = page !== mChapter; });
     Array.prototype.forEach.call(islamicChapters, function (page) { page.hidden = page !== iChapter; });
-    if ((chosen || chapter || bChapter || mChapter || iChapter) && window.scrollTo) window.scrollTo(0, 0);
+    if ((chosen || chapter || tChapter || bChapter || mChapter || iChapter) && window.scrollTo) window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", show);
   show();
