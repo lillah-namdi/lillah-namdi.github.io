@@ -1,0 +1,273 @@
+  var prayerNode = one("[data-prayer-json]");
+  if (prayerNode) {
+    var PRAYER_CITIES = [
+      { id: "makkah", name: "مكة المكرمة", lat: 21.4225, lng: 39.8262, tz: "Asia/Riyadh", method: 4 },
+      { id: "madinah", name: "المدينة المنورة", lat: 24.4672, lng: 39.6111, tz: "Asia/Riyadh", method: 4 },
+      { id: "riyadh", name: "الرياض", lat: 24.7136, lng: 46.6753, tz: "Asia/Riyadh", method: 4 },
+      { id: "jeddah", name: "جدة", lat: 21.4858, lng: 39.1925, tz: "Asia/Riyadh", method: 4 },
+      { id: "dammam", name: "الدمام", lat: 26.4207, lng: 50.0888, tz: "Asia/Riyadh", method: 4 },
+      { id: "abha", name: "أبها", lat: 18.2164, lng: 42.5053, tz: "Asia/Riyadh", method: 4 },
+      { id: "cairo", name: "القاهرة", lat: 30.0444, lng: 31.2357, tz: "Africa/Cairo", method: 5 },
+      { id: "alexandria", name: "الإسكندرية", lat: 31.2001, lng: 29.9187, tz: "Africa/Cairo", method: 5 },
+      { id: "khartoum", name: "الخرطوم", lat: 15.5007, lng: 32.5599, tz: "Africa/Khartoum", method: 5 },
+      { id: "dubai", name: "دبي", lat: 25.2048, lng: 55.2708, tz: "Asia/Dubai", method: 16 },
+      { id: "abudhabi", name: "أبوظبي", lat: 24.4539, lng: 54.3773, tz: "Asia/Dubai", method: 16 },
+      { id: "doha", name: "الدوحة", lat: 25.2854, lng: 51.531, tz: "Asia/Qatar", method: 8 },
+      { id: "kuwait", name: "الكويت", lat: 29.3759, lng: 47.9774, tz: "Asia/Kuwait", method: 8 },
+      { id: "manama", name: "المنامة", lat: 26.2285, lng: 50.586, tz: "Asia/Bahrain", method: 8 },
+      { id: "muscat", name: "مسقط", lat: 23.588, lng: 58.3829, tz: "Asia/Muscat", method: 8 },
+      { id: "sanaa", name: "صنعاء", lat: 15.3694, lng: 44.191, tz: "Asia/Aden", method: 3 },
+      { id: "amman", name: "عمّان", lat: 31.9539, lng: 35.9106, tz: "Asia/Amman", method: 3 },
+      { id: "quds", name: "القدس", lat: 31.7683, lng: 35.2137, tz: "Asia/Jerusalem", method: 3 },
+      { id: "gaza", name: "غزة", lat: 31.5017, lng: 34.4668, tz: "Asia/Gaza", method: 3 },
+      { id: "beirut", name: "بيروت", lat: 33.8938, lng: 35.5018, tz: "Asia/Beirut", method: 3 },
+      { id: "damascus", name: "دمشق", lat: 33.5138, lng: 36.2765, tz: "Asia/Damascus", method: 3 },
+      { id: "baghdad", name: "بغداد", lat: 33.3152, lng: 44.3661, tz: "Asia/Baghdad", method: 3 },
+      { id: "tunis", name: "تونس", lat: 36.8065, lng: 10.1815, tz: "Africa/Tunis", method: 3 },
+      { id: "algiers", name: "الجزائر", lat: 36.7538, lng: 3.0588, tz: "Africa/Algiers", method: 3 },
+      { id: "rabat", name: "الرباط", lat: 34.0138, lng: -6.8498, tz: "Africa/Casablanca", method: 3 },
+      { id: "tripoli", name: "طرابلس", lat: 32.8872, lng: 13.1913, tz: "Africa/Tripoli", method: 3 },
+      { id: "istanbul", name: "إستانبول", lat: 41.0082, lng: 28.9784, tz: "Europe/Istanbul", method: 13 },
+      { id: "london", name: "لندن", lat: 51.5074, lng: -0.1278, tz: "Europe/London", method: 3 },
+      { id: "paris", name: "باريس", lat: 48.8566, lng: 2.3522, tz: "Europe/Paris", method: 3 },
+      { id: "berlin", name: "برلين", lat: 52.52, lng: 13.405, tz: "Europe/Berlin", method: 3 },
+      { id: "newyork", name: "نيويورك", lat: 40.7128, lng: -74.006, tz: "America/New_York", method: 2 },
+      { id: "toronto", name: "تورونتو", lat: 43.6532, lng: -79.3832, tz: "America/Toronto", method: 2 },
+      { id: "kualalumpur", name: "كوالالمبور", lat: 3.139, lng: 101.6869, tz: "Asia/Kuala_Lumpur", method: 3 },
+      { id: "jakarta", name: "جاكرتا", lat: -6.2088, lng: 106.8456, tz: "Asia/Jakarta", method: 3 },
+      { id: "islamabad", name: "إسلام آباد", lat: 33.6844, lng: 73.0479, tz: "Asia/Karachi", method: 3 },
+      { id: "delhi", name: "دلهي", lat: 28.6139, lng: 77.209, tz: "Asia/Kolkata", method: 3 }
+    ];
+    var PRAYER_ORDER = [
+      { key: "Fajr", name: "الفجر" },
+      { key: "Sunrise", name: "الشروق" },
+      { key: "Dhuhr", name: "الظهر" },
+      { key: "Asr", name: "العصر" },
+      { key: "Maghrib", name: "المغرب" },
+      { key: "Isha", name: "العشاء" }
+    ];
+    var padPrayer2 = function (n) { return (n < 10 ? "0" : "") + n; };
+    var findPrayerCity = function (id) {
+      for (var i = 0; i < PRAYER_CITIES.length; i += 1) if (PRAYER_CITIES[i].id === id) return PRAYER_CITIES[i];
+      return null;
+    };
+    var cityDateParts = function (tz, time) {
+      try {
+        var raw = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour12: false, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(time);
+        var map = {};
+        for (var i = 0; i < raw.length; i += 1) if (raw[i].type !== "literal") map[raw[i].type] = raw[i].value;
+        return { y: Number(map.year), m: Number(map.month), d: Number(map.day) };
+      } catch (error) {
+        return { y: time.getFullYear(), m: time.getMonth() + 1, d: time.getDate() };
+      }
+    };
+    var shiftDateParts = function (day, days) {
+      var next = new Date(Date.UTC(day.y, day.m - 1, day.d + days));
+      return { y: next.getUTCFullYear(), m: next.getUTCMonth() + 1, d: next.getUTCDate() };
+    };
+    var zoneOffsetMs = function (tz, date) {
+      try {
+        var raw = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour12: false, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }).formatToParts(date);
+        var map = {};
+        for (var i = 0; i < raw.length; i += 1) if (raw[i].type !== "literal") map[raw[i].type] = raw[i].value;
+        var asUtc = Date.UTC(Number(map.year), Number(map.month) - 1, Number(map.day), Number(map.hour) % 24, Number(map.minute), Number(map.second));
+        return asUtc - date.getTime();
+      } catch (error) { return 0; }
+    };
+    var wallToInstant = function (y, m, d, hours, minutes, tz) {
+      var guess = Date.UTC(y, m - 1, d, hours, minutes, 0);
+      var first = zoneOffsetMs(tz, new Date(guess));
+      var second = zoneOffsetMs(tz, new Date(guess - first));
+      return guess - second;
+    };
+    var formatPrayerClock = function (hhmm) {
+      var bits = String(hhmm || "00:00").split(":");
+      var hours = Number(bits[0]);
+      var minutes = Number(bits[1]);
+      if (isNaN(hours)) return "—";
+      var suffix = hours < 12 ? "ص" : "م";
+      var hour12 = hours % 12 === 0 ? 12 : hours % 12;
+      return ar(hour12) + ":" + ar(two(minutes)) + " " + suffix;
+    };
+    var usablePrayer = function (value) { return !!value && !!value.entries && value.entries.length > 0; };
+    var embeddedPrayer = null;
+    try { embeddedPrayer = JSON.parse(prayerNode.textContent); } catch (error) { embeddedPrayer = null; }
+    var initialCity = findPrayerCity(String(load("city", "") || "")) || findPrayerCity(embeddedPrayer && embeddedPrayer.city) || PRAYER_CITIES[0];
+    var prayerCity = initialCity.id;
+    var seedPrayer = function (city) {
+      var cached = load("prayer:" + city.id, null);
+      if (usablePrayer(cached) && cached.city === city.id) return cached;
+      if (city.id === "makkah" && usablePrayer(embeddedPrayer)) {
+        save("prayer:makkah", embeddedPrayer);
+        return embeddedPrayer;
+      }
+      return { city: city.id, cityName: city.name, tz: city.tz, entries: [], next: null, fetchedAt: 0 };
+    };
+    var prayerState = seedPrayer(initialCity);
+    var prayerList = function () { return prayerState.entries || []; };
+    var prayerNext = function () {
+      var list = prayerList();
+      var stamp = Date.now();
+      for (var index = 0; index < list.length; index += 1) {
+        if (list[index].key !== "Sunrise" && list[index].at > stamp) return list[index];
+      }
+      return null;
+    };
+    var elCountdowns = all("[data-prayer-countdown]");
+    var elPrayerNames = all("[data-prayer-name]");
+    var elPrayerTimes = all("[data-prayer-time]");
+    var elPrayerLabels = all("[data-prayer-label]");
+    var elPrayerCities = all(".np-city span");
+    var paintedPrayer = "";
+    var refreshTimer = 0;
+    var refreshDue = 0;
+    var refreshTicket = 0;
+    var refreshing = false;
+    var clockOut = function (milliseconds) {
+      var total = Math.max(0, Math.floor(milliseconds / 1000));
+      return ar(two(Math.floor(total / 3600))) + ":" + ar(two(Math.floor((total % 3600) / 60))) + ":" + ar(two(total % 60));
+    };
+    var paintPrayerName = function (next) {
+      var name = next ? next.name : "المواقيت";
+      var clock = next ? next.clock : "جارٍ التحديث";
+      var label = next ? "الصلاة القادمة" : "مواقيت الصلاة";
+      elPrayerNames.forEach(function (el) { if (el.textContent !== name) el.textContent = name; });
+      elPrayerTimes.forEach(function (el) { if (el.textContent !== clock) el.textContent = clock; });
+      elPrayerLabels.forEach(function (el) { if (el.textContent !== label) el.textContent = label; });
+    };
+    var paintPrayerCity = function () {
+      var city = findPrayerCity(prayerCity) || PRAYER_CITIES[0];
+      var name = (prayerState && prayerState.city === city.id && prayerState.cityName) ? prayerState.cityName : city.name;
+      elPrayerCities.forEach(function (el) { if (el.textContent !== name) el.textContent = name; });
+    };
+    var fetchPrayerTimings = function (city, day) {
+      var url = "https://api.aladhan.com/v1/timings/" + padPrayer2(day.d) + "-" + padPrayer2(day.m) + "-" + day.y +
+        "?latitude=" + city.lat + "&longitude=" + city.lng + "&method=" + city.method;
+      return fetch(url, { headers: { accept: "application/json" } })
+        .then(function (response) {
+          if (!response.ok) throw new Error("prayer request failed");
+          return response.json();
+        })
+        .then(function (payload) {
+          var timings = payload && payload.data && payload.data.timings;
+          if (!timings) throw new Error("prayer data empty");
+          var out = {};
+          PRAYER_ORDER.forEach(function (prayer) {
+            out[prayer.key] = String(timings[prayer.key] || "00:00").split(" ")[0];
+          });
+          return out;
+        });
+    };
+    var pushPrayerEntries = function (city, day, timings, list) {
+      var dayStamp = day.y + "-" + padPrayer2(day.m) + "-" + padPrayer2(day.d);
+      PRAYER_ORDER.forEach(function (prayer) {
+        var raw = timings[prayer.key] || "00:00";
+        var bits = raw.split(":");
+        var at = wallToInstant(day.y, day.m, day.d, Number(bits[0]) || 0, Number(bits[1]) || 0, city.tz);
+        list.push({ key: prayer.key, name: prayer.name, clock: formatPrayerClock(raw), at: at, day: dayStamp });
+      });
+    };
+    var buildPrayerState = function (city, today, todayTimings, tomorrow, tomorrowTimings, now) {
+      var entries = [];
+      pushPrayerEntries(city, today, todayTimings, entries);
+      pushPrayerEntries(city, tomorrow, tomorrowTimings, entries);
+      var next = null;
+      for (var i = 0; i < entries.length; i += 1) {
+        if (entries[i].key !== "Sunrise" && entries[i].at > now.getTime()) { next = entries[i]; break; }
+      }
+      return { city: city.id, cityName: city.name, tz: city.tz, entries: entries, next: next, fetchedAt: now.getTime() };
+    };
+    var dueRefresh = function (delay) {
+      var when = Date.now() + Math.max(0, delay);
+      if (refreshDue && when >= refreshDue) return;
+      refreshDue = when;
+      if (refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(refreshPrayer, Math.max(0, delay));
+    };
+    var refreshPrayer = function () {
+      refreshDue = 0;
+      var city = findPrayerCity(prayerCity);
+      if (!city || refreshing) return;
+      refreshing = true;
+      var ticket = ++refreshTicket;
+      var now = new Date();
+      var dayOne = cityDateParts(city.tz, now);
+      var dayTwo = shiftDateParts(dayOne, 1);
+      fetchPrayerTimings(city, dayOne)
+        .then(function (todayTimings) {
+          return fetchPrayerTimings(city, dayTwo)
+            .then(function (tomorrowTimings) { return { today: todayTimings, tomorrow: tomorrowTimings }; })
+            .catch(function () { return { today: todayTimings, tomorrow: todayTimings }; });
+        })
+        .then(function (result) {
+          if (ticket !== refreshTicket || prayerCity !== city.id) return;
+          var built = buildPrayerState(city, dayOne, result.today, dayTwo, result.tomorrow, new Date());
+          prayerState = built;
+          save("prayer:" + city.id, built);
+          paintedPrayer = "";
+          paintPrayerCity();
+          drawPrayer();
+        })
+        .catch(function () {
+          if (ticket === refreshTicket && prayerCity === city.id) dueRefresh(20000);
+        })
+        .then(function () { if (ticket === refreshTicket) refreshing = false; });
+    };
+    var drawPrayer = function () {
+      syncPrayerCity();
+      var list = prayerList();
+      var next = prayerNext();
+      if (!next) {
+        paintedPrayer = "none";
+        paintPrayerName(null);
+        paintPrayerCity();
+        elCountdowns.forEach(function (el) { el.hidden = true; });
+        dueRefresh(15000);
+        return;
+      }
+      var key = next.at + "|" + next.name + "|" + next.clock + "|" + prayerCity;
+      if (key !== paintedPrayer) { paintedPrayer = key; paintPrayerName(next); paintPrayerCity(); }
+      var text = clockOut(next.at - Date.now());
+      elCountdowns.forEach(function (el) {
+        el.hidden = false;
+        if (el.textContent !== text) el.textContent = text;
+      });
+      if (list.indexOf(next) >= list.length - 2) dueRefresh(30000);
+    };
+    var setPrayerCity = function (id) {
+      var city = findPrayerCity(String(id || ""));
+      if (!city) city = PRAYER_CITIES[0];
+      if (city.id === prayerCity) { paintPrayerCity(); return; }
+      prayerCity = city.id;
+      refreshTicket += 1;
+      refreshing = false;
+      refreshDue = 0;
+      if (refreshTimer) { clearTimeout(refreshTimer); refreshTimer = 0; }
+      prayerState = seedPrayer(city);
+      paintedPrayer = "";
+      paintPrayerCity();
+      drawPrayer();
+      if (!prayerState.fetchedAt || Date.now() - Number(prayerState.fetchedAt) > 300000 || !prayerNext()) dueRefresh(300);
+    };
+    var syncPrayerCity = function () {
+      var saved = String(load("city", "") || "");
+      var city = findPrayerCity(saved);
+      if (city && city.id !== prayerCity) setPrayerCity(city.id);
+    };
+    paintPrayerCity();
+    drawPrayer();
+    setInterval(drawPrayer, 1000);
+    if (!prayerState.fetchedAt || Date.now() - Number(prayerState.fetchedAt) > 300000 || !prayerNext()) dueRefresh(1200);
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) return;
+      syncPrayerCity();
+      drawPrayer();
+      if (!prayerNext()) refreshPrayer();
+    });
+    window.addEventListener("pageshow", function () { syncPrayerCity(); drawPrayer(); });
+    window.addEventListener("focus", function () { syncPrayerCity(); drawPrayer(); });
+    window.addEventListener("storage", function (event) {
+      if (!event || event.key === "lillah:city") { syncPrayerCity(); drawPrayer(); }
+    });
+    window.addEventListener("online", function () { refreshPrayer(); });
+  }
