@@ -1,0 +1,26 @@
+name: bukhari-fill
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Apply patch
+        run: |
+          python3 .github/bukhari_fill/patch.py library-lillah/index.html
+          git config user.name "pally-bot"
+          git config user.email "pally-bot@users.noreply.github.com"
+          git add library-lillah/index.html
+          if [ -d .github/allah_patch ]; then git rm -r -q .github/allah_patch; fi
+          if git diff --cached --quiet; then
+            echo "NO_CHANGES"
+          else
+            git commit -m "library: complete Bukhari sub-books (20-27) + sw v66, remove temp allah_patch [skip ci]"
+            git push
+          fi
