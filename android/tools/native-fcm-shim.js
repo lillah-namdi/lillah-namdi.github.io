@@ -1,0 +1,143 @@
+/* Native app (APK): local reminder settings + Firestore sync through the Android bridge. */
+(function () {
+  "use strict";
+
+  var REMINDER_DEFAULTS = {
+    prayer: { enabled: true, mode: "prayer", prayer: "all", offset: 0, time: "" },
+    wake: { enabled: true, mode: "prayer", prayer: "Fajr", offset: -15, time: "" },
+    morning: { enabled: true, mode: "prayer", prayer: "Fajr", offset: 20, time: "" },
+    wirdMorning: { enabled: true, mode: "fixed", time: "05:30" },
+    evening: { enabled: true, mode: "prayer", prayer: "Asr", offset: 15, time: "" },
+    wirdEvening: { enabled: true, mode: "fixed", time: "17:30" },
+    sleep: { enabled: true, mode: "fixed", time: "21:30" },
+    schedule: { enabled: true, mode: "fixed", time: "22:00" },
+    qiyam: { enabled: true, mode: "lastThird", time: "" }
+  };
+  var REMINDER_IDS = Object.keys(REMINDER_DEFAULTS);
+  var REMINDER_STORAGE_KEY = "lillah:reminders";
+
+  function bridge() {
+    try { return window.LillahNative || null; } catch (error) { return null; }
+  }
+
+  function cleanTime(value) {
+    var match = /^(\d{1,2}):(\d{2})$/.exec(String(value || "").trim());
+    if (!match) return "";
+    var h = Number(match[1]);
+    var m = Number(match[2]);
+    if (h < 0 || h > 23 || m < 0 || m > 59) return "";
+    return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+  }
+
+  function normalizeReminderSettings(raw) {
+    var source = raw;
+    if (typeof source === "string") {
+      try { source = JSON.parse(source); } catch (error) { source = null; }
+    }
+    if (!source || typeof source !== "object") source = {};
+    var out = {};
+    REMINDER_IDS.forEach(function (id) {
+      var d = REMINDER_DEFAULTS[id];
+      var r = source[id];
+      var item = {};
+      if (typeof r === "boolean") {
+        item.enabled = r;
+      } else if (r && typeof r === "object") {
+        if (typeof r.enabled === "boolean") item.enabled = r.enabled;
+        if (typeof r.mode === "string") item.mode = r.mode;
+        if (typeof r.prayer === "string") item.prayer = r.prayer;
+        if (r.offset !== undefined && r.offset !== null && !isNaN(Number(r.offset))) item.offset = Math.round(Number(r.offset));
+        if (typeof r.time === "string") item.time = cleanTime(r.time);
+      }
+      var res = {
+        enabled: typeof item.enabled === "boolean" ? item.enabled : d.enabled,
+        mode: item.mode || d.mode
+      };
+      if (id === "prayer") {
+        res.mode = "prayer";
+        res.prayer = "all";
+        res.offset = typeof item.offset === "number" ? item.offset : d.offset;
+        res.time = "";
+      } else if (d.mode === "fixed") {
+        res.mode = "fixed";
+        res.time = cleanTime(item.time) || d.time;
+      } else if (d.mode === "prayer") {
+        res.prayer = d.prayer;
+        res.offset = typeof item.offset === "number" ? item.offset : d.offset;
+        if (res.mode === "fixed" && cleanTime(item.time)) {
+          res.mode = "fixed";
+          res.time = cleanTime(item.time);
+        } else {
+          res.mode = "prayer";
+          res.time = "";
+        }
+      } else if (d.mode === "lastThird") {
+        if (res.mode === "fixed" && cleanTime(item.time)) {
+          res.mode = "fixed";
+          res.time = cleanTime(item.time);
+        } else {
+          res.mode = "lastThird";
+          res.time = "";
+        }
+      }
+      out[id] = res;
+    });
+    return out;
+  }
+
+  function readReminderSettings() {
+    var raw = null;
+    try { raw = localStorage.getItem(REMINDER_STORAGE_KEY); } catch (error) {}
+    if (raw === null) {
+      try {
+        var native = bridge();
+        if (native && native.getReminders) {
+          var stored = native.getReminders();
+          if (stored) raw = stored;
+        }
+      } catch (error) {}
+    }
+    var parsed = null;
+    if (raw !== null) {
+      try { parsed = JSON.parse(raw); } catch (error) { parsed = null; }
+    }
+    return normalizeReminderSettings(parsed);
+  }
+
+  function pushNative(settings) {
+    var json = JSON.stringify(settings);
+    try { localStorage.setItem(REMINDER_STORAGE_KEY, json); } catch (error) {}
+    try {
+      var native = bridge();
+      if (native && native.saveReminders) native.saveReminders(json);
+    } catch (error) {}
+    return json;
+  }
+
+  function syncReminders() {
+    var settings = readReminderSettings();
+    pushNative(settings);
+    return Promise.resolve(true);
+  }
+
+  function saveReminderSettings(raw) {
+    var settings = normalizeReminderSettings(raw);
+    pushNative(settings);
+    try { window.dispatchEvent(new CustomEvent("lillah:reminders-saved", { detail: settings })); } catch (error) {}
+    return Promise.resolve(settings);
+  }
+
+  window.LillahReminders = {
+    defaults: REMINDER_DEFAULTS,
+    ids: REMINDER_IDS,
+    normalize: normalizeReminderSettings,
+    cleanTime: cleanTime,
+    get: readReminderSettings,
+    save: saveReminderSettings,
+    sync: syncReminders
+  };
+
+  /* At app open: push the saved settings (or defaults) for this device's FCM token. */
+  try { syncReminders(); } catch (error) {}
+  window.addEventListener("lillah:reminders-updated", function () { syncReminders(); });
+})();
