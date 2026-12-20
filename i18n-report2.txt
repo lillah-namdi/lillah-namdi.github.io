@@ -1,0 +1,1660 @@
+### adhkar/index.html (15)
+h1.rd-sr	الأذكار
+p.rd-section	أذكار الصباح
+p.rd-index	الذكر ١ من ١٢٤
+span.rd-badge	يقال مرة
+button.rd-count	٠/١
+p.rd-empty	لا يوجد ذكر مطابق لهذه التصفية.
+span	لِله نمضي
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### athar-tayyib/index.html (10)
+span	لِله نمضي
+h1	أثر طيب
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### checkin/index.html (43)
+span	لِله نمضي
+h1	حاسب نفسك
+p.muted	عيّن ما أنجزته اليوم؛ يُحفظ تقدمك وسجل أيامك على جهازك.
+h2	جدول اليوم
+span.day-badge	اليوم رقم
+b	١
+p.progress-label	٠ من ١٩
+h3	الصلاة
+p.check-note	الصلاة دائماً مقرونة بالفلاح، فكيف يفلح من لا يصلي.
+span	الفجر
+span	الظهر
+span	العصر
+span	المغرب
+span	العشاء
+span	السنن
+span	القيام
+span	المسجد
+h3	القرآن الكريم
+p.check-note	القرآن هو جنة، ورفعة، وهداية، وهو سبيل إسعاد ودرب أمان.
+span	حفظ
+span	تسميع
+span	ورد
+h3	الأذكار
+p.check-note	ذكر الله يلين القلب ويصلحه وبه يصلح العبد.
+span	الصباح
+span	المساء
+h3	الطاعات
+p.check-note	ماذا أنجزت اليوم؟
+span	صدقة
+span	حفظ حديث
+span	دعاء للمسلمين
+span	تسابيح
+span	زيارة مريض
+span	قراءة وإطلاع
+p.history-title	سجل الأيام
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### hisn/index.html (167)
+span	لِله نمضي
+h1	حصن المسلم
+span.hisn-title	أذكار دخول البيت
+span.hisn-count	٢
+p.dhikr-title	دعاء دخول البيت
+button.count-btn	٠ / ١
+p.dhikr-title	ثم يسلّم على أهله
+p.dhikr-text	السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ
+span.hisn-title	أذكار الخروج من البيت
+p.dhikr-title	دعاء الخروج من البيت
+p.dhikr-title	اللهم إني أعوذ بك أن أضل
+span.hisn-title	أذكار ركوب الدابة/السيارة
+p.dhikr-title	دعاء الركوب
+p.dhikr-title	الحمد لله ثلاثاً ثم التكبير
+span.hisn-title	أذكار السفر
+span.hisn-count	٣
+p.dhikr-title	دعاء السفر
+p.dhikr-title	عند نزول منزل
+p.dhikr-text	أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ
+p.dhikr-title	دعاء الرجوع من السفر
+p.dhikr-text	آيِبُونَ، تَائِبُونَ، عَابِدُونَ، لِرَبِّنَا حَامِدُونَ
+span.hisn-title	أذكار دخول الخلاء والخروج منه
+p.dhikr-title	دعاء دخول الخلاء
+p.dhikr-text	اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ
+p.dhikr-title	دعاء الخروج من الخلاء
+p.dhikr-text	غُفْرَانَكَ
+span.hisn-title	أذكار الوضوء
+p.dhikr-title	قبل الوضوء
+p.dhikr-text	بِسْمِ اللَّهِ
+p.dhikr-title	بعد الوضوء
+span.hisn-title	أذكار الطعام والشراب
+span.hisn-count	٥
+p.dhikr-title	قبل الطعام
+p.dhikr-title	إذا نسي في أوله
+p.dhikr-text	بِسْمِ اللَّهِ أَوَّلَهُ وَآخِرَهُ
+p.dhikr-title	عند إفطار الصائم
+p.dhikr-title	بعد الطعام
+p.dhikr-title	دعاء من سقاه الله لبناً
+p.dhikr-text	اللَّهُمَّ بَارِكْ لَنَا فِيهِ وَزِدْنَا مِنْهُ
+span.hisn-title	أذكار اللباس
+p.dhikr-title	عند لبس ثوب
+p.dhikr-title	دعاء لبس الثوب
+span.hisn-title	أذكار العطاس
+p.dhikr-title	إذا عطس
+p.dhikr-text	الْحَمْدُ لِلَّهِ
+p.dhikr-title	ما يقول له أخوه
+p.dhikr-text	يَرْحَمُكَ اللَّهُ
+p.dhikr-title	يرد العاطس
+p.dhikr-text	يَهْدِيكُمُ اللَّهُ وَيُصْلِحُ بَالَكُمْ
+span.hisn-title	أذكار المسجد
+p.dhikr-title	دعاء دخول المسجد
+p.dhikr-text	اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ
+p.dhikr-title	دعاء الخروج من المسجد
+p.dhikr-text	اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ
+p.dhikr-title	بعد السلام من الصلاة
+span.hisn-title	دعاء الاستخارة
+span.hisn-count	١
+p.dhikr-title	دعاء الاستخارة
+span.hisn-title	الأدعية الجامعة
+span.hisn-count	١٠
+p.dhikr-text	اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى
+p.dhikr-text	اللَّهُمَّ إِنِّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي
+p.dhikr-text	حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ
+p.dhikr-text	رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي
+p.dhikr-text	اللَّهُمَّ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ
+span.hisn-title	دعاء لبس الثوب
+span.hisn-count	٠
+span.hisn-title	دعاء لبس الثوب الجديد
+span.hisn-title	دعاء دخول الخلاء
+span.hisn-title	دعاء الخروج من الخلاء
+span.hisn-title	الذكر قبل الوضوء
+span.hisn-title	الذكر بعد الفراغ من الوضوء
+span.hisn-title	الذكر عند الخروج من المنزل
+span.hisn-title	الذكر عند الدخول في المنزل
+span.hisn-title	دعاء الذهاب إلى المسجد
+span.hisn-title	دعاء دخول المسجد
+span.hisn-title	دعاء الخروج من المسجد
+span.hisn-title	أذكار الأذان
+span.hisn-title	دعاء الاستفتاح
+span.hisn-title	دعاء الركوع
+span.hisn-title	دعاء الرفع من الركوع
+span.hisn-title	دعاء السجود
+span.hisn-title	دعاء سجود التلاوة
+span.hisn-title	التشهد
+span.hisn-title	الأذكار بعد السلام من الصلاة
+span.hisn-title	دعاء صلاة الاستخارة
+span.hisn-title	الدعاء إذا تقلب ليلاً
+span.hisn-title	دعاء القلق والفزع في النوم ومن بلي بالوحشة
+span.hisn-title	ما يفعل من رأى الرؤيا أو الحلم
+span.hisn-title	دعاء قنوت الوتر
+span.hisn-title	الذكر عقب السلام من الوتر
+span.hisn-title	دعاء الهم والحزن
+span.hisn-title	دعاء الكرب
+span.hisn-title	دعاء من أصابه شك في الإيمان
+span.hisn-title	الدعاء لقضاء الدين
+span.hisn-title	دعاء الوسوسة في الصلاة والقراءة
+span.hisn-title	دعاء من استصعب عليه أمر
+span.hisn-title	ما يقول ويفعل من أذنب ذنباً
+span.hisn-title	دعاء طرد الشيطان ووساوسه
+span.hisn-title	الدعاء حينما يقع مالا يرضاه أو غلب على أمره
+span.hisn-title	تهنئة المولود له وجوابه
+span.hisn-title	الدعاء للمريض في عيادته
+span.hisn-title	دعاء من أصيب بمصيبة
+span.hisn-title	الدعاء عند إغماض الميت
+span.hisn-title	دعاء التعزية
+span.hisn-title	دعاء زيارة القبور
+span.hisn-title	دعاء الريح
+span.hisn-title	دعاء الرعد
+span.hisn-title	الدعاء إذا نزل المطر
+span.hisn-title	دعاء رؤية الهلال
+span.hisn-title	الدعاء عند إفطار الصائم
+span.hisn-title	دعاء العطاس
+span.hisn-title	الدعاء للمتزوج
+span.hisn-title	دعاء الغضب
+span.hisn-title	الدعاء لمن قال إني أحبك في الله
+span.hisn-title	الدعاء لمن عرض عليك ماله
+span.hisn-title	الدعاء لمن أقرض عند القضاء
+span.hisn-title	دعاء الخوف من الشرك
+span.hisn-title	الدعاء لمن قال بارك الله فيك
+span.hisn-title	دعاء كراهية الطيرة
+span.hisn-title	دعاء ركوب الدابة
+span.hisn-title	دعاء السفر
+span.hisn-title	دعاء دخول القرية أو البلدة
+span.hisn-title	دعاء دخول السوق
+span.hisn-title	الدعاء إذا تعس المركوب
+span.hisn-title	دعاء المسافر للمقيم
+span.hisn-title	دعاء المقيم للمسافر
+span.hisn-title	التكبير والتسبيح في سير السفر
+span.hisn-title	دعاء المسافر إذا أسحر
+span.hisn-title	الدعاء إذا نزل منزلاً في سفر أو غيره
+span.hisn-title	ذكر الرجوع من السفر
+span.hisn-title	ما يقول ويفعل من أتاه أمر يسره أو يكرهه
+span.hisn-title	فضل الصلاة على النبي صلى الله عليه وسلم
+span.hisn-title	إفشاء السلام
+span.hisn-title	كيف يرد السلام على الكافر إذا سلم
+span.hisn-title	دعاء صباح الديك ونهيق الحم
+span.hisn-title	دعاء نباح الكلاب بالليل
+span.hisn-title	الدعاء لمن سبه
+span.hisn-title	ما يقول المسلم إذا مدح المسلم
+span.hisn-title	ما يقول المسلم إذا زكي
+span.hisn-title	كيف يلبي المحرم في الحج أو العمرة
+span.hisn-title	التكبيرة إذا أتي الركن الأسود
+span.hisn-title	دعاء الوقوف على الصفا والمروة
+span.hisn-title	الدعاء يوم عرفة
+span.hisn-title	الذكر عند المشعر الحرام
+span.hisn-title	التكبيرة عند رمي الجمار مع كل حصاة
+span.hisn-title	ما يقول عند التعجب والأمر السار
+span.hisn-title	ما يفعل من أتاه أمر يسره
+span.hisn-title	ما يقول من أحس وجعاً في جسده
+span.hisn-title	دعاء من خشي أن يصيب شيئاً بعينه
+span.hisn-title	ما يقال عند الفزع
+span.hisn-title	ما يقول عند الذبح أو النحر
+span.hisn-title	ما يقول لرد كيد مردة الشياطين
+span.hisn-title	الاستغفار والتوبة
+span.hisn-title	كيف كان النبي صلى الله عليه وسلم يسبح؟
+span.hisn-title	من أنواع الخير والآداب الجامعة
+p.full	للقراءة المتدرجة ذكراً ذكراً:
+a	صفحة الأذكار
+p.full	.
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### ibad-alrahman/al-wasaya-al-ashr/* (11)
+span	عباد الرحمن
+h1	الوصايا العشر في آخر سورة الأنعام
+span	لِله نمضي
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### ibad-alrahman/fi-zilal-arsh-allah/* (11)
+span	عباد الرحمن
+h1	في ظلال عرش الله
+span	لِله نمضي
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### ibad-alrahman/hadaeq-al-maaruf/* (11)
+span	عباد الرحمن
+h1	حدائق المعروف لفيصل بن سعود الحليبي
+span	لِله نمضي
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### ibad-alrahman/index.html (18)
+span	لِله نمضي
+h1	عباد الرحمن
+a.card-link	صفات عباد الرحمن
+a.card-link	ورثة الفردوس
+a.card-link	لمحات من سورة الحجرات
+a.card-link	من صفات المؤمنين
+a.card-link	في ظلال عرش الله
+a.card-link	حدائق المعروف لفيصل بن سعود الحليبي
+a.card-link	الوصايا العشر في آخر سورة الأنعام
+a.card-link	خطوات على درب الفلاح خالد أبو صالح
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### ibad-alrahman/khutuwat-darb-al-falah/* (11)
+span	عباد الرحمن
+h1	خطوات على درب الفلاح خالد أبو صالح
+span	لِله نمضي
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### ibad-alrahman/lamahat-surah-al-hujurat/* (11)
+span	عباد الرحمن
+h1	لمحات من سورة الحجرات
+span	لِله نمضي
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### ibad-alrahman/min-sifat-al-mumineen/* (11)
+span	عباد الرحمن
+h1	من صفات المؤمنين
+span	لِله نمضي
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### ibad-alrahman/sifat-ibad-alrahman/* (11)
+span	عباد الرحمن
+h1	صفات عباد الرحمن
+span	لِله نمضي
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### ibad-alrahman/warathat-al-firdaws/* (11)
+span	عباد الرحمن
+h1	ورثة الفردوس
+span	لِله نمضي
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### ila-alhuda/al-tariq-ila-allah/* (11)
+span	إلى الهدى
+h1	الطريق إلى الله
+span	لِله نمضي
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### ila-alhuda/index.html (13)
+span	لِله نمضي
+h1	إلى الهدى
+a.card-link	الطريق إلى الله
+a.card-link	نسائم إيمانية
+a.card-link	نحو القمة
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### ila-alhuda/nahw-al-qimma/* (11)
+span	إلى الهدى
+h1	نحو القمة
+span	لِله نمضي
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### ila-alhuda/nasaem-imaniyah/* (11)
+span	إلى الهدى
+h1	نسائم إيمانية
+span	لِله نمضي
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### index.html (46)
+h1	لِله نمضي
+p.hero-date	السبت، ١٠ رجب ١٤٤٨ هـ
+p.hero-sub	19 ديسمبر 2026
+span	الأذكار/الورد القادم
+p.np-name	التذكيرات
+p.np-time	—
+p.np-count	—
+span	مكة المكرمة
+span.seed-title	أذكار الصباح
+span.seed-meta	٢٤ أذكار · بعد الفجر
+span.seed-title	أذكار المساء
+span.seed-meta	٢٢ أذكار · بعد العصر
+h2.block-title	أذكار
+span	المصحف
+span	أذكار النوم
+span	أذكار الاستيقاظ
+span	حاسب نفسك
+span	حصن المسلم
+span	أذكار الصلاة
+span	ابني جنتك
+h2.block-title	زاد الإيمان
+span	حياة الرسول
+span	تعلّم الصلاة
+span	إسلاميات عامة
+span	التجويد
+span	سنن مهجورة
+span	مكتبة لِله نمضي
+span	أثر طيب
+span	عباد الرحمن
+span	إلى الهدى
+span	قصص للأطفال
+h2	آية اليوم
+p.quran-text	وَاصْبِرْ فَإِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ الْمُحْسِنِينَ
+p.source	هود ١١٥
+h2	ذكر اليوم
+p.quran-text	أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ
+p.source	متفق عليه
+span	لِله نمضي
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### islamiyat/index.html (35)
+span	لِله نمضي
+h1	إسلاميات عامة
+span	أدعية
+span	أدعية من القرآن
+span	أدعية من السنة
+span	الرقية الشرعية
+span	فرائض و سنن
+span	دعاء الاستخارة
+span	أدعية عامة
+span	أدعية طلب العلم
+span	أدعية للميت
+span	الوتر وقيام الليل
+span	النوافل
+span	سنن
+span	إسلاميات عامة
+h1	أدعية
+h1	أدعية من القرآن
+h1	أدعية من السنة
+h1	الرقية الشرعية
+h1	فرائض و سنن
+h1	دعاء الاستخارة
+h1	أدعية عامة
+h1	أدعية طلب العلم
+h1	أدعية للميت
+h1	الوتر وقيام الليل
+h1	النوافل
+h1	سنن
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### istighfar/index.html (14)
+h1.rd-sr	أذكار الاستغفار
+span	ابنِ جنتك
+span.ist-tally	٠
+span.ist-text	سُبْحَانَ اللَّهِ وَبِحَمْدِهِ
+span	لوحة الجنة
+span	لِله نمضي
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### jannah/index.html (36)
+span	الرئيسية
+h1	ابنِ جنتك
+p.muted	اضغط العمل الذي أديته؛ فيزداد غرسك وبناؤك، ويُحفظ كل شيء على جهازك.
+p.garden-note	اللهم اقبلنا وتقبّلنا بفضلك لا بأعمالنا.🌿
+p.garden-stage	كل عمل يبدأ بخطوة؛ اختر عملاً من الأسفل.
+button.garden-reset	تصفير
+b	0
+span	الكل
+span	زيّن جنتك
+span	ابني جنتك
+h2	زيّن جنتك
+span.build-emoji	💰
+span.build-emoji	🏠
+span.build-emoji	🏰
+span.build-emoji	🌳
+span.build-emoji	🌲
+span.build-emoji	🏝️
+h2	ابني جنتك
+span.deed-label	استغفر الله
+span.deed-note	أذكار الاستغفار ·
+b	٠
+span.deed-label	اكسب حسنات
+span.deed-note	ستة أذكار
+span.deed-label	حسن لقاؤك
+span.deed-note	أدعية اللقاء والسلام
+span.deed-label	فضائل السور
+span.deed-note	تسع سور بفضلها
+span	لِله نمضي
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### learn-salah/index.html (84)
+span	لِله نمضي
+h1	تعلّم الصلاة
+span.mushaf-number	١
+span.hisn-title	الصلوات الخمس
+h3	الخطوات
+li	يتوضّأ وضوءاً كاملاً، ثم يستقبل القبلة.
+li	يكبّر تكبيرة الإحرام، ثم يقرأ الفاتحة وما تيسّر من القرآن.
+h3	ما يُقرأ فيها
+h3	دعاؤها الثابت
+h3	الدليل
+p.source	متفق عليه
+span.mushaf-number	٢
+span.hisn-title	السنن الرواتب
+p.fadl-note	صلوات تطوّع مؤكدة مع الفرائض، اثنتا عشرة ركعة في اليوم والليلة.
+li	أربع ركعات قبل الظهر، وركعتان بعده.
+li	ركعتان بعد المغرب، وركعتان بعد العشاء.
+li	ركعتان قبل الفجر، وهي آكدها.
+li	يُسلّم من كل ركعتين، ويصلّيها في بيته أو في المسجد.
+p.source	رواه مسلم
+span.mushaf-number	٣
+span.hisn-title	الوتر
+p.fadl-note	سنة مؤكدة تُختم بها صلاة الليل، ووقتها بعد العشاء إلى طلوع الفجر.
+li	يبدأ بعد صلاة العشاء، ويمتدّ وقته إلى طلوع الفجر.
+li	أقله ركعة، وأكثره إحدى عشرة ركعة، وأدنى الكمال ثلاث ركعات.
+li	يُسلّم من كل ركعتين ثم يوتر بركعة، أو يصلّي ثلاثاً بسلام واحد.
+li	يجهر بالقراءة فيه، ويقنت في الركعة الأخيرة إن أحبّ.
+p.source	رواه أبو داود والترمذي، والأخير متفق عليه
+span.mushaf-number	٤
+span.hisn-title	صلاة الاستخارة
+p.fadl-note	ركعتان من غير الفريضة يطلب بهما العبدُ الخيرةَ من الله في أمر يهمّه.
+li	يتوضّأ ثم يصلّي ركعتين من غير الفريضة.
+li	يدعو بعد السلام بدعاء الاستخارة، ويسمّي حاجته عند قوله «هذا الأمر».
+li	ثم يمضي لما انشرح له صدره، ولا يشترط رؤيا ولا علامة.
+p.muted	يقرأ في الركعتين الفاتحة وما تيسّر من القرآن سراً.
+p.source	رواه البخاري
+span.mushaf-number	٥
+span.hisn-title	صلاة الاستسقاء
+p.fadl-note	ركعتان يُطلب بهما نزول المطر عند الجدب وتأخّر الغيث.
+li	يخرج الإمام والناس إلى المصلّى متواضعين متذلّلين.
+li	يصلّي بهم ركعتين جهراً بلا أذان ولا إقامة.
+li	يخطب بعد الصلاة فيذكّر ويستغفر كثيراً ويدعو.
+li	يحوّل رداءه فيجعل يمينه على شماله.
+p.muted	يقرأ في الركعتين جهراً بالفاتحة وما تيسّر من القرآن.
+p.source	رواه البخاري ومسلم، ودعاؤه رواه أبو داود
+span.mushaf-number	٦
+span.hisn-title	صلاة العيدين
+p.fadl-note	ركعتان في عيد الفطر وعيد الأضحى، تُصلّيان جماعةً في المصلّى.
+li	ركعتان بلا أذان ولا إقامة، قبل الخطبة.
+li	يكبّر في الأولى سبع تكبيرات بعد تكبيرة الإحرام.
+li	يكبّر في الثانية خمس تكبيرات بعد تكبيرة الانتقال.
+li	ثم يخطب الإمام خطبتين يذكّر فيهما الناس.
+li	من فاتته الصلاة مع الإمام صلّى ركعتين.
+p.dhikr-text	لم يثبت دعاء مخصوص بعد التكبيرات، ويُشرع فيها التكبير والذكر والصدقة.
+p.source	رواه البخاري ومسلم
+span.mushaf-number	٧
+span.hisn-title	صلاة الجنازة
+p.fadl-note	صلاة على الميت بأربع تكبيرات، لا ركوع فيها ولا سجود.
+li	يقوم الإمام والمنتظرون مستقبلين القبلة، والميت بينهم.
+li	يكبّر التكبيرة الأولى ثم يقرأ الفاتحة.
+li	يكبّر الثانية ثم يصلّي على النبي ﷺ.
+li	يكبّر الثالثة ثم يدعو للميت.
+li	يكبّر الرابعة ثم يقف قليلاً ويسلّم تسليمة واحدة، أو تسليمتين.
+p.source	الأول متفق عليه، والدعاء رواه مسلم
+span.mushaf-number	٨
+span.hisn-title	صلاة الكسوف
+p.fadl-note	ركعتان تُصلّيان عند كسوف الشمس أو خسوف القمر، في كل ركعة ركوعان وسجودان.
+li	يصلّي الإمام بالناس ركعتين جهراً.
+li	في كل ركعة: يقوم قياماً طويلاً يقرأ الفاتحة وسورة طويلة.
+li	يرفع ثم يسجد سجدتين طويلتين، ثم يفعل في الركعة الثانية مثل ذلك.
+li	ثم يخطب فيذكّر الناس ويعظهم ويأمرهم بالصدقة.
+p.full	لمزيد من الأذكار:
+a	الأذكار
+p.full	·
+a	فضائل السور
+a	مواقيت الصلاة
+p.full	.
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### library-lillah/index.html (407)
+span	لِله نمضي
+h1	مكتبة لِله نمضي
+span	كتاب الفقه
+span	صحيح البخاري
+span	صحيح مسلم
+span	تفسير الأحلام
+span	المكتبة الإسلامية
+span	مكتبة لِله نمضي
+h1	صحيح البخاري
+span.fiqh-title	كتاب بدء الوحي
+span.fiqh-title	كتاب الإيمان
+span.fiqh-title	كتاب العلم
+span.fiqh-title	كتاب الوضوء
+span.fiqh-title	كتاب الغسل
+span.fiqh-title	كتاب الحيض
+span.fiqh-title	كتاب التيمم
+span.fiqh-title	كتاب الصلاة
+span.fiqh-title	كتاب مواقيت الصلاة
+span.fiqh-title	كتاب الأذان
+span.fiqh-title	كتاب الجمعة
+span.fiqh-title	كتاب صلاة الخوف
+span.fiqh-title	كتاب العيدين
+span.fiqh-title	كتاب الوتر
+span.fiqh-title	كتاب الاستسقاء
+span.fiqh-title	كتاب الكسوف
+span.fiqh-title	كتاب سجود القرآن
+span.fiqh-title	كتاب تقصير الصلاة
+span.fiqh-title	كتاب التهجد
+span.fiqh-title	كتاب فضل الصلاة
+span.fiqh-title	كتاب العمل في الصلاة
+span.fiqh-title	كتاب السهو
+span.fiqh-title	كتاب الجنائز
+span.fiqh-title	كتاب الزكاة
+span.fiqh-title	كتاب الحج
+span.fiqh-title	كتاب العمرة
+span.fiqh-title	كتاب المحصر
+span.fiqh-title	كتاب جزاء الصيد
+span.fiqh-title	كتاب فضائل المدينة
+span.fiqh-title	كتاب الصوم
+span.fiqh-title	كتاب صلاة التراويح
+span.fiqh-title	كتاب فضل ليلة القدر
+span.fiqh-title	كتاب الاعتكاف
+span.fiqh-title	كتاب البيوع
+span.fiqh-title	كتاب السلم
+span.fiqh-title	كتاب الشفعة
+span.fiqh-title	كتاب الإجارة
+span.fiqh-title	كتاب الحوالات
+span.fiqh-title	كتاب الكفالة
+span.fiqh-title	كتاب الوكالة
+span.fiqh-title	كتاب المزارعة
+span.fiqh-title	كتاب المساقاة
+span.fiqh-title	كتاب الاستقراض
+span.fiqh-title	كتاب الخصومات
+span.fiqh-title	كتاب اللقطة
+span.fiqh-title	كتاب المظالم
+span.fiqh-title	كتاب الشركة
+span.fiqh-title	كتاب الرهن
+span.fiqh-title	كتاب العتق
+span.fiqh-title	كتاب المكاتب
+span.fiqh-title	كتاب الهبة
+span.fiqh-title	كتاب الشهادات
+span.fiqh-title	كتاب الصلح
+span.fiqh-title	كتاب الشروط
+span.fiqh-title	كتاب الوصايا
+span.fiqh-title	كتاب الجهاد
+span.fiqh-title	كتاب فرض الخمس
+span.fiqh-title	كتاب الجزية
+span.fiqh-title	كتاب بدء الخلق
+span.fiqh-title	كتاب أحاديث الأنبياء
+span.fiqh-title	كتاب المناقب
+span.fiqh-title	كتاب فضائل الصحابة
+span.fiqh-title	كتاب مناقب الأنصار
+span.fiqh-title	كتاب المغازي
+span.fiqh-title	كتاب التفسير
+span.fiqh-title	كتاب فضائل القرآن
+span.fiqh-title	كتاب النكاح
+span.fiqh-title	كتاب الطلاق
+span.fiqh-title	كتاب النفقات
+span.fiqh-title	كتاب الأطعمة
+span.fiqh-title	كتاب العقيقة
+span.fiqh-title	كتاب الذبائح
+span.fiqh-title	كتاب الأضاحي
+span.fiqh-title	كتاب الأشربة
+span.fiqh-title	كتاب المرضى
+span.fiqh-title	كتاب الطب
+span.fiqh-title	كتاب اللباس
+span.fiqh-title	كتاب الأدب
+span.fiqh-title	كتاب الاستئذان
+span.fiqh-title	كتاب الدعوات
+span.fiqh-title	كتاب الرقاق
+span.fiqh-title	كتاب القدر
+span.fiqh-title	كتاب الأيمان والنذور
+span.fiqh-title	كتاب كفارات الأيمان
+span.fiqh-title	كتاب الفرائض
+span.fiqh-title	كتاب الحدود
+span.fiqh-title	كتاب المحاربين
+span.fiqh-title	كتاب الديات
+span.fiqh-title	كتاب استتابة المرتدين
+span.fiqh-title	كتاب الإكراه
+span.fiqh-title	كتاب الحيل
+span.fiqh-title	كتاب التعبير
+span.fiqh-title	كتاب الفتن
+span.fiqh-title	كتاب الأحكام
+span.fiqh-title	كتاب التمنى
+span.fiqh-title	كتاب أخبار الآحاد
+span.fiqh-title	كتاب الاعتصام بالكتاب
+span.fiqh-title	كتاب التوحيد
+h1	كتاب الفقه
+span.fiqh-title	الطهارة
+span.fiqh-title	الصلاة
+span.fiqh-title	الزكاة
+span.fiqh-title	الصيام
+span.fiqh-title	الجنائز
+span.fiqh-title	الحج
+span.fiqh-title	الزواج
+span.fiqh-title	الجهاد
+span.fiqh-title	الأيمان
+span.fiqh-title	النذر
+span.fiqh-title	البيع
+span.fiqh-title	البيوع
+span.fiqh-title	السلم
+span.fiqh-title	الربا
+span.fiqh-title	القرض
+span.fiqh-title	الرهن
+span.fiqh-title	المزارعة
+span.fiqh-title	إحياء الموات
+span.fiqh-title	الإجارة
+span.fiqh-title	المضاربة
+span.fiqh-title	الحوالة
+span.fiqh-title	الشفعة
+span.fiqh-title	الوكالة
+span.fiqh-title	الوديعة
+span.fiqh-title	الغصب
+span.fiqh-title	اللقيط
+span.fiqh-title	اللقطة
+span.fiqh-title	الأطعمة
+span.fiqh-title	الذكاة الشرعية
+span.fiqh-title	الصيد
+span.fiqh-title	الأضحية
+span.fiqh-title	العقيقة
+span.fiqh-title	الكفالة
+span.fiqh-title	المسابقة
+span.fiqh-title	الشركة
+span.fiqh-title	الصلح
+span.fiqh-title	القضاء
+span.fiqh-title	الدعاوى والبينات
+span.fiqh-title	الإقرار
+span.fiqh-title	الشهادة
+span.fiqh-title	اليمين
+span.fiqh-title	الإكراه
+span.fiqh-title	اللباس
+span.fiqh-title	الوقف
+span.fiqh-title	الهبة
+span.fiqh-title	الرقبى
+span.fiqh-title	الحجر
+span.fiqh-title	الوصية
+span.fiqh-title	الفرائض
+span.fiqh-title	متفرقات
+h1	تفسير الأحلام
+h1	صحيح مسلم
+span.fiqh-title	مقدمة
+span.fiqh-title	كتاب الطهارة
+span.fiqh-title	كتاب المساجد ومواضع الصلاة
+span.fiqh-title	كتاب صلاة المسافرين وقصرها
+span.fiqh-title	كتاب فضائل القرآن وما يتعلق به
+span.fiqh-title	كتاب صلاة العيدين
+span.fiqh-title	كتاب صلاة الاستسقاء
+span.fiqh-title	كتاب الصيام
+span.fiqh-title	كتاب الرضاع
+span.fiqh-title	كتاب اللعان
+span.fiqh-title	كتاب الهبات
+span.fiqh-title	كتاب الوصية
+span.fiqh-title	كتاب النذر
+span.fiqh-title	كتاب الأيمان
+span.fiqh-title	كتاب القسامة والمحاربين والقصاص والديات
+span.fiqh-title	كتاب الأقضية
+span.fiqh-title	كتاب الجهاد والسير
+span.fiqh-title	كتاب الإمارة
+span.fiqh-title	كتاب الصيد والذبائح وما يؤكل من الحيوان
+span.fiqh-title	كتاب اللباس والزينة
+span.fiqh-title	كتاب الآداب
+span.fiqh-title	كتاب السلام
+span.fiqh-title	كتاب الألفاظ من الأدب وغيرها
+span.fiqh-title	كتاب الشعر
+span.fiqh-title	كتاب الرؤيا
+span.fiqh-title	كتاب الفضائل
+span.fiqh-title	كتاب البر والصلة والآداب
+span.fiqh-title	كتاب الذكر والدعاء والتوبة والاستغفار
+span.fiqh-title	كتاب التوبة
+span.fiqh-title	كتاب صفة القيامة والجنة والنار
+span.fiqh-title	كتاب الجنة وصفة نعيمها وأهلها
+span.fiqh-title	كتاب الفتن وأشراط الساعة
+span.fiqh-title	كتاب الزهد والرقائق
+h1	المكتبة الإسلامية
+span.fiqh-title	الله - عز وجل
+span.fiqh-title	إعجاز القرآن
+span.fiqh-title	الملائكة
+span.fiqh-title	شمائل الرسول
+span.fiqh-title	علامات الساعة الكبرى
+span.fiqh-title	باب المعرفة
+span.fiqh-title	55 وصية من وصايا الرسول صلى الله عليه وسلم
+span.fiqh-title	الأحاديث القدسية
+span.fiqh-title	القرآن الكريم
+span.fiqh-title	الناسخ والمنسوخ
+span.fiqh-title	الطب النبوي
+span.fiqh-title	الطب البديل
+h1	الطهارة
+h1	الصلاة
+h1	الزكاة
+h1	الصيام
+h1	الجنائز
+h1	الحج
+h1	الزواج
+h1	الجهاد
+h1	الأيمان
+h1	النذر
+h1	البيع
+h1	البيوع
+h1	السلم
+h1	الربا
+h1	القرض
+h1	الرهن
+h1	المزارعة
+h1	إحياء الموات
+h1	الإجارة
+h1	المضاربة
+h1	الحوالة
+h1	الشفعة
+h1	الوكالة
+h1	الوديعة
+h1	الغصب
+h1	اللقيط
+h1	اللقطة
+h1	الأطعمة
+h1	الذكاة الشرعية
+h1	الصيد
+h1	الأضحية
+h1	العقيقة
+h1	الكفالة
+h1	المسابقة
+h1	الشركة
+h1	الصلح
+h1	القضاء
+h1	الدعاوى والبينات
+h1	الإقرار
+h1	الشهادة
+h1	اليمين
+h1	الإكراه
+h1	اللباس
+h1	الوقف
+h1	الهبة
+h1	الرقبى
+h1	الحجر
+h1	الوصية
+h1	الفرائض
+h1	متفرقات
+h1	كتاب بدء الوحي
+h1	كتاب الإيمان
+h1	كتاب العلم
+h1	كتاب الوضوء
+h1	كتاب الغسل
+h1	كتاب الحيض
+h1	كتاب التيمم
+h1	كتاب الصلاة
+h1	كتاب مواقيت الصلاة
+h1	كتاب الأذان
+h1	كتاب الجمعة
+h1	كتاب صلاة الخوف
+h1	كتاب العيدين
+h1	كتاب الوتر
+h1	كتاب الاستسقاء
+h1	كتاب الكسوف
+h1	كتاب سجود القرآن
+h1	كتاب تقصير الصلاة
+h1	كتاب التهجد
+h1	كتاب فضل الصلاة
+h1	كتاب العمل في الصلاة
+h1	كتاب السهو
+h1	كتاب الجنائز
+h1	كتاب الزكاة
+h1	كتاب الحج
+h1	كتاب العمرة
+h1	كتاب المحصر
+h1	كتاب جزاء الصيد
+h1	كتاب فضائل المدينة
+h1	كتاب الصوم
+h1	كتاب صلاة التراويح
+h1	كتاب فضل ليلة القدر
+h1	كتاب الاعتكاف
+h1	كتاب البيوع
+h1	كتاب السلم
+h1	كتاب الشفعة
+h1	كتاب الإجارة
+h1	كتاب الحوالات
+h1	كتاب الكفالة
+h1	كتاب الوكالة
+h1	كتاب المزارعة
+h1	كتاب المساقاة
+h1	كتاب الاستقراض
+h1	كتاب الخصومات
+h1	كتاب اللقطة
+h1	كتاب المظالم
+h1	كتاب الشركة
+h1	كتاب الرهن
+h1	كتاب العتق
+h1	كتاب المكاتب
+h1	كتاب الهبة
+h1	كتاب الشهادات
+h1	كتاب الصلح
+h1	كتاب الشروط
+h1	كتاب الوصايا
+h1	كتاب الجهاد
+h1	كتاب فرض الخمس
+h1	كتاب الجزية
+h1	كتاب بدء الخلق
+h1	كتاب أحاديث الأنبياء
+h1	كتاب المناقب
+h1	كتاب فضائل الصحابة
+h1	كتاب مناقب الأنصار
+h1	كتاب المغازي
+h1	كتاب التفسير
+h1	كتاب فضائل القرآن
+h1	كتاب النكاح
+h1	كتاب الطلاق
+h1	كتاب النفقات
+h1	كتاب الأطعمة
+h1	كتاب العقيقة
+h1	كتاب الذبائح
+h1	كتاب الأضاحي
+h1	كتاب الأشربة
+h1	كتاب المرضى
+h1	كتاب الطب
+h1	كتاب اللباس
+h1	كتاب الأدب
+h1	كتاب الاستئذان
+h1	كتاب الدعوات
+h1	كتاب الرقاق
+h1	كتاب القدر
+h1	كتاب الأيمان والنذور
+h1	كتاب كفارات الأيمان
+h1	كتاب الفرائض
+h1	كتاب الحدود
+h1	كتاب المحاربين
+h1	كتاب الديات
+h1	كتاب استتابة المرتدين
+h1	كتاب الإكراه
+h1	كتاب الحيل
+h1	كتاب التعبير
+h1	كتاب الفتن
+h1	كتاب الأحكام
+h1	كتاب التمنى
+h1	كتاب أخبار الآحاد
+h1	كتاب الاعتصام بالكتاب
+h1	كتاب التوحيد
+h1	مقدمة
+h1	كتاب الطهارة
+h1	كتاب المساجد ومواضع الصلاة
+h1	كتاب صلاة المسافرين وقصرها
+h1	كتاب فضائل القرآن وما يتعلق به
+h1	كتاب صلاة العيدين
+h1	كتاب صلاة الاستسقاء
+h1	كتاب الصيام
+h1	كتاب الرضاع
+h1	كتاب اللعان
+h1	كتاب الهبات
+h1	كتاب الوصية
+h1	كتاب النذر
+h1	كتاب الأيمان
+h1	كتاب القسامة والمحاربين والقصاص والديات
+h1	كتاب الأقضية
+h1	كتاب الجهاد والسير
+h1	كتاب الإمارة
+h1	كتاب الصيد والذبائح وما يؤكل من الحيوان
+h1	كتاب اللباس والزينة
+h1	كتاب الآداب
+h1	كتاب السلام
+h1	كتاب الألفاظ من الأدب وغيرها
+h1	كتاب الشعر
+h1	كتاب الرؤيا
+h1	كتاب الفضائل
+h1	كتاب البر والصلة والآداب
+h1	كتاب الذكر والدعاء والتوبة والاستغفار
+h1	كتاب التوبة
+h1	كتاب صفة القيامة والجنة والنار
+h1	كتاب الجنة وصفة نعيمها وأهلها
+h1	كتاب الفتن وأشراط الساعة
+h1	كتاب الزهد والرقائق
+h1	الله - عز وجل
+h1	إعجاز القرآن
+h1	الملائكة
+h1	شمائل الرسول
+h1	علامات الساعة الكبرى
+h1	باب المعرفة
+h1	55 وصية من وصايا الرسول صلى الله عليه وسلم
+h1	الأحاديث القدسية
+h1	القرآن الكريم
+h1	الناسخ والمنسوخ
+h1	الطب النبوي
+h1	الطب البديل
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### more/index.html (59)
+span	لِله نمضي
+h1	المزيد
+h2	التذكيرات
+b	دخول كل صلاة
+span	عند دخول الوقت
+span.rem-label	توقيت التنبيه
+option	قبل الصلاة
+option	بعد الصلاة
+span.rem-hint	دقيقة
+b	أذكار الاستيقاظ
+span	قبل الفجر ١٥ دقيقة
+button	حسب المواقيت
+button	وقت ثابت
+span.rem-label	قبل/بعد الصلاة
+option	قبل الفجر
+option	بعد الفجر
+label.rem-label	الوقت
+b	أذكار الصباح
+span	بعد الفجر ٢٠ دقيقة
+b	ورد الصباح
+span	٥:٣٠ صباحاً
+b	أذكار المساء
+span	بعد العصر ١٥ دقيقة
+option	قبل العصر
+option	بعد العصر
+b	ورد المساء
+span	٥:٣٠ مساءً
+b	أذكار النوم
+span	٩:٣٠ مساءً
+b	تذكير الجدول
+span	١٠:٠٠ مساءً
+b	قيام الليل
+span	عند الثلث الأخير
+button	الثلث الأخير
+button	وقت محدد
+h2	العرض واللون
+span.field-label	الوضع
+button	تلقائي
+button	نهاري
+button	ليلي
+span.field-label	حجم الخط
+button	صغير
+button	متوسط
+button	كبير
+h2	إضافة إلى الشاشة الرئيسية
+button.btn	تثبيت التطبيق
+h2	مشاركة التطبيق
+button.btn	مشاركة
+span	الزوار
+b	—
+span	المستخدمون
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### mushaf/index.html (248)
+span	لِله نمضي
+h1	المصحف
+span.resume-title	متابعة القراءة
+p.rd-empty	لا توجد سورة مطابقة لهذا البحث.
+span.mushaf-number	١
+span.hisn-title	سورة الفاتحة
+p.muted	نص السورة يُحمَّل عند فتح الباب، ويُحفظ على جهازك فتُقرأ بلا إنترنت.
+button.btn	إعادة المحاولة
+span.mushaf-number	٢
+span.hisn-title	سورة البقرة
+span.mushaf-number	٣
+span.hisn-title	سورة آل عمران
+span.mushaf-number	٤
+span.hisn-title	سورة النساء
+span.mushaf-number	٥
+span.hisn-title	سورة المائدة
+span.mushaf-number	٦
+span.hisn-title	سورة الأنعام
+span.mushaf-number	٧
+span.hisn-title	سورة الأعراف
+span.mushaf-number	٨
+span.hisn-title	سورة الأنفال
+span.mushaf-number	٩
+span.hisn-title	سورة التوبة
+span.mushaf-number	١٠
+span.hisn-title	سورة يونس
+span.mushaf-number	١١
+span.hisn-title	سورة هود
+span.mushaf-number	١٢
+span.hisn-title	سورة يوسف
+span.mushaf-number	١٣
+span.hisn-title	سورة الرعد
+span.mushaf-number	١٤
+span.hisn-title	سورة إبراهيم
+span.mushaf-number	١٥
+span.hisn-title	سورة الحجر
+span.mushaf-number	١٦
+span.hisn-title	سورة النحل
+span.mushaf-number	١٧
+span.hisn-title	سورة الإسراء
+span.mushaf-number	١٨
+span.hisn-title	سورة الكهف
+span.mushaf-number	١٩
+span.hisn-title	سورة مريم
+span.mushaf-number	٢٠
+span.hisn-title	سورة طه
+span.mushaf-number	٢١
+span.hisn-title	سورة الأنبياء
+span.mushaf-number	٢٢
+span.hisn-title	سورة الحج
+span.mushaf-number	٢٣
+span.hisn-title	سورة المؤمنون
+span.mushaf-number	٢٤
+span.hisn-title	سورة النور
+span.mushaf-number	٢٥
+span.hisn-title	سورة الفرقان
+span.mushaf-number	٢٦
+span.hisn-title	سورة الشعراء
+span.mushaf-number	٢٧
+span.hisn-title	سورة النمل
+span.mushaf-number	٢٨
+span.hisn-title	سورة القصص
+span.mushaf-number	٢٩
+span.hisn-title	سورة العنكبوت
+span.mushaf-number	٣٠
+span.hisn-title	سورة الروم
+span.mushaf-number	٣١
+span.hisn-title	سورة لقمان
+span.mushaf-number	٣٢
+span.hisn-title	سورة السجدة
+span.mushaf-number	٣٣
+span.hisn-title	سورة الأحزاب
+span.mushaf-number	٣٤
+span.hisn-title	سورة سبأ
+span.mushaf-number	٣٥
+span.hisn-title	سورة فاطر
+span.mushaf-number	٣٦
+span.hisn-title	سورة يس
+span.mushaf-number	٣٧
+span.hisn-title	سورة الصافات
+span.mushaf-number	٣٨
+span.hisn-title	سورة ص
+span.mushaf-number	٣٩
+span.hisn-title	سورة الزمر
+span.mushaf-number	٤٠
+span.hisn-title	سورة غافر
+span.mushaf-number	٤١
+span.hisn-title	سورة فصلت
+span.mushaf-number	٤٢
+span.hisn-title	سورة الشورى
+span.mushaf-number	٤٣
+span.hisn-title	سورة الزخرف
+span.mushaf-number	٤٤
+span.hisn-title	سورة الدخان
+span.mushaf-number	٤٥
+span.hisn-title	سورة الجاثية
+span.mushaf-number	٤٦
+span.hisn-title	سورة الأحقاف
+span.mushaf-number	٤٧
+span.hisn-title	سورة محمد
+span.mushaf-number	٤٨
+span.hisn-title	سورة الفتح
+span.mushaf-number	٤٩
+span.hisn-title	سورة الحجرات
+span.mushaf-number	٥٠
+span.hisn-title	سورة ق
+span.mushaf-number	٥١
+span.hisn-title	سورة الذاريات
+span.mushaf-number	٥٢
+span.hisn-title	سورة الطور
+span.mushaf-number	٥٣
+span.hisn-title	سورة النجم
+span.mushaf-number	٥٤
+span.hisn-title	سورة القمر
+span.mushaf-number	٥٥
+span.hisn-title	سورة الرحمن
+span.mushaf-number	٥٦
+span.hisn-title	سورة الواقعة
+span.mushaf-number	٥٧
+span.hisn-title	سورة الحديد
+span.mushaf-number	٥٨
+span.hisn-title	سورة المجادلة
+span.mushaf-number	٥٩
+span.hisn-title	سورة الحشر
+span.mushaf-number	٦٠
+span.hisn-title	سورة الممتحنة
+span.mushaf-number	٦١
+span.hisn-title	سورة الصف
+span.mushaf-number	٦٢
+span.hisn-title	سورة الجمعة
+span.mushaf-number	٦٣
+span.hisn-title	سورة المنافقون
+span.mushaf-number	٦٤
+span.hisn-title	سورة التغابن
+span.mushaf-number	٦٥
+span.hisn-title	سورة الطلاق
+span.mushaf-number	٦٦
+span.hisn-title	سورة التحريم
+span.mushaf-number	٦٧
+span.hisn-title	سورة الملك
+span.mushaf-number	٦٨
+span.hisn-title	سورة القلم
+span.mushaf-number	٦٩
+span.hisn-title	سورة الحاقة
+span.mushaf-number	٧٠
+span.hisn-title	سورة المعارج
+span.mushaf-number	٧١
+span.hisn-title	سورة نوح
+span.mushaf-number	٧٢
+span.hisn-title	سورة الجن
+span.mushaf-number	٧٣
+span.hisn-title	سورة المزمل
+span.mushaf-number	٧٤
+span.hisn-title	سورة المدثر
+span.mushaf-number	٧٥
+span.hisn-title	سورة القيامة
+span.mushaf-number	٧٦
+span.hisn-title	سورة الإنسان
+span.mushaf-number	٧٧
+span.hisn-title	سورة المرسلات
+span.mushaf-number	٧٨
+span.hisn-title	سورة النبأ
+span.mushaf-number	٧٩
+span.hisn-title	سورة النازعات
+span.mushaf-number	٨٠
+span.hisn-title	سورة عبس
+span.mushaf-number	٨١
+span.hisn-title	سورة التكوير
+span.mushaf-number	٨٢
+span.hisn-title	سورة الانفطار
+span.mushaf-number	٨٣
+span.hisn-title	سورة المطففين
+span.mushaf-number	٨٤
+span.hisn-title	سورة الانشقاق
+span.mushaf-number	٨٥
+span.hisn-title	سورة البروج
+span.mushaf-number	٨٦
+span.hisn-title	سورة الطارق
+span.mushaf-number	٨٧
+span.hisn-title	سورة الأعلى
+span.mushaf-number	٨٨
+span.hisn-title	سورة الغاشية
+span.mushaf-number	٨٩
+span.hisn-title	سورة الفجر
+span.mushaf-number	٩٠
+span.hisn-title	سورة البلد
+span.mushaf-number	٩١
+span.hisn-title	سورة الشمس
+span.mushaf-number	٩٢
+span.hisn-title	سورة الليل
+span.mushaf-number	٩٣
+span.hisn-title	سورة الضحى
+span.mushaf-number	٩٤
+span.hisn-title	سورة الشرح
+span.mushaf-number	٩٥
+span.hisn-title	سورة التين
+span.mushaf-number	٩٦
+span.hisn-title	سورة العلق
+span.mushaf-number	٩٧
+span.hisn-title	سورة القدر
+span.mushaf-number	٩٨
+span.hisn-title	سورة البينة
+span.mushaf-number	٩٩
+span.hisn-title	سورة الزلزلة
+span.mushaf-number	١٠٠
+span.hisn-title	سورة العاديات
+span.mushaf-number	١٠١
+span.hisn-title	سورة القارعة
+span.mushaf-number	١٠٢
+span.hisn-title	سورة التكاثر
+span.mushaf-number	١٠٣
+span.hisn-title	سورة العصر
+span.mushaf-number	١٠٤
+span.hisn-title	سورة الهمزة
+span.mushaf-number	١٠٥
+span.hisn-title	سورة الفيل
+span.mushaf-number	١٠٦
+span.hisn-title	سورة قريش
+span.mushaf-number	١٠٧
+span.hisn-title	سورة الماعون
+span.mushaf-number	١٠٨
+span.hisn-title	سورة الكوثر
+span.mushaf-number	١٠٩
+span.hisn-title	سورة الكافرون
+span.mushaf-number	١١٠
+span.hisn-title	سورة النصر
+span.mushaf-number	١١١
+span.hisn-title	سورة المسد
+span.mushaf-number	١١٢
+span.hisn-title	سورة الإخلاص
+span.mushaf-number	١١٣
+span.hisn-title	سورة الفلق
+span.mushaf-number	١١٤
+span.hisn-title	سورة الناس
+p.full	لمزيد من الأذكار:
+a	الأذكار
+p.full	·
+a	فضائل السور
+a	نصوص مختارة
+p.full	.
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### prayer/index.html (74)
+span	مكة المكرمة
+span.ph-date	السبت، ١٠ رجب ١٤٤٨ هـ
+p.ph-label	الصلاة القادمة
+p.ph-name	الفجر
+p.ph-time	٥:٣٢ ص
+p.np-count	٠٦:٠٤:٤٣
+h2	مواقيت اليوم
+span	الفجر
+span.time-value	٥:٣١ ص
+span	الشروق
+span.time-value	٦:٥٣ ص
+span	الظهر
+span.time-value	١٢:١٨ م
+span	العصر
+span.time-value	٣:٢٢ م
+span	المغرب
+span.time-value	٥:٤٣ م
+span	العشاء
+span.time-value	٧:١٣ م
+label	المدينة
+option	مكة المكرمة
+option	المدينة المنورة
+option	الرياض
+option	جدة
+option	الدمام
+option	أبها
+option	القاهرة
+option	الإسكندرية
+option	الخرطوم
+option	دبي
+option	أبوظبي
+option	الدوحة
+option	الكويت
+option	المنامة
+option	مسقط
+option	صنعاء
+option	عمّان
+option	القدس
+option	غزة
+option	بيروت
+option	دمشق
+option	بغداد
+option	تونس
+option	الجزائر
+option	الرباط
+option	طرابلس
+option	إستانبول
+option	لندن
+option	باريس
+option	برلين
+option	نيويورك
+option	تورونتو
+option	كوالالمبور
+option	جاكرتا
+option	إسلام آباد
+option	دلهي
+button.btn	اعرض
+h2	اتجاه القبلة
+span.dial-n	ش
+span.dial-s	ج
+span.dial-e	ق
+span.dial-w	غ
+p.qibla-deg	٠° من الشمال
+button.btn	تشغيل البوصلة
+p.muted	إن تعذّرت البوصلة فوجّه أعلى الهاتف نحو الشمال، ثم استعن بالزاوية أعلاه.
+span	لِله نمضي
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### qisas-lilatfal/index.html (11)
+span	لِله نمضي
+h1	قصص للأطفال
+a.card-link	قصص دينية
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### qisas-lilatfal/qisas-diniyah/* (50)
+span	قصص دينية
+h1	الأبرص والأقرع والأعمى
+span	لِله نمضي
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+h1	قصة آل ياسر
+h1	أصحاب الفيل
+h1	قصة أصحاب الرس
+h1	أصحاب السبت
+h1	أصحاب الأخدود
+h1	آسيا زوجة فرعون
+h1	ذي الكفل عليه السلام
+h1	ذو القرنين
+h1	نبي الله إبراهيم عليه السلام
+h1	نبي الله إدريس عليه السلام
+span	قصص للأطفال
+h1	قصص دينية
+a.card-link	قصة سيدنا يونس
+a.card-link	ذو القرنين
+a.card-link	قصة أصحاب الجنة
+a.card-link	أصحاب الفيل
+a.card-link	قصه التاجر الامين والتاجر الخائن
+a.card-link	ثابت بن النعمان مع التفاحة
+a.card-link	ذي الكفل عليه السلام
+a.card-link	نبي الله إبراهيم عليه السلام
+a.card-link	نبي الله إدريس عليه السلام
+a.card-link	قصة نوح عليه السلام
+a.card-link	قصة قارون
+a.card-link	أصحاب السبت
+a.card-link	أصحاب الأخدود
+a.card-link	آسيا زوجة فرعون
+a.card-link	قصة آل ياسر
+a.card-link	قصة أصحاب الرس
+a.card-link	قصة ماشطة ابنة فرعون
+a.card-link	قصة موسى والخضر
+a.card-link	الأبرص والأقرع والأعمى
+h1	قصة ماشطة ابنة فرعون
+h1	قصة موسى والخضر
+h1	قصة نوح عليه السلام
+h1	قصة قارون
+h1	قصه التاجر الامين والتاجر الخائن
+h1	قصة أصحاب الجنة
+h1	قصة سيدنا يونس
+h1	ثابت بن النعمان مع التفاحة
+
+### salah-adhkar/index.html (23)
+span	لِله نمضي
+h1	أذكار الصلاة
+p.dhikr-text	أَسْـتَغْفِرُ الله، أَسْـتَغْفِرُ الله، أَسْـتَغْفِرُ الله.
+button.count-btn	٠ / ١
+p.dhikr-text	سبحان الله
+button.count-btn	٠ / ٣٣
+p.dhikr-text	الحمد لله
+p.dhikr-text	الله أكبر
+p.dhikr-text	لا إله إلا الله وحـده لا شريك له، له الملك وله الحمد، وهو على كل شيء قـدير
+button.count-btn	٠ / ٣
+button.count-btn	٠ / ١٠
+p.dhikr-text	اللهم إني أسألك علماً نافعاً ، ورزقاً طيباً ، وعملاً متقبلاً
+p.dhikr-text	اللهم أجرني من النار
+button.count-btn	٠ / ٧
+p.dhikr-text	اللهم أعني علي ذكرك وشكرك وحسن عبادتك
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### seerah/index.html (17)
+span	لِله نمضي
+h1	حياة الرسول ﷺ
+span	السيرة النبوية
+span	نبذة عن حياة الرسول ﷺ
+span	غزوات النبي محمد ﷺ
+span	حياة الرسول ﷺ
+span	سيرة زوجات وبنات النبي ﷺ
+span	من هو محمد رسول الله ﷺ
+span	خلق الرسول ﷺ
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### sunah-mahjurah/index.html (51)
+span	لِله نمضي
+h1	سنن مهجورة
+span.sunah-row-title	كثرة الاستغفار في المجلس
+span.sunah-row-title	العدول عن الأمر المحلوف عليه
+span.sunah-row-title	سجود الشكر
+span.sunah-row-title	تهنئة من تجددت له نعمة
+span.sunah-row-title	صلاة ركعتين عند التوبة
+span.sunah-row-title	التصدق عند التوبة
+span.sunah-row-title	التكبير والتسبيح عند التعجب
+span.sunah-row-title	المضمضة بعد شرب اللبن
+span.sunah-row-title	كتابة الوصية
+span.sunah-row-title	رد المقترض بأكثر مما اقترضه
+span.sunah-row-title	عدم نزع اليد عند المصافحة
+span.sunah-row-title	كف الصبيان عند الليل وتغطية الإناء
+span.sunah-row-title	تعريض الجسم للمطر
+span.sunah-row-title	لعق الأصابع
+span.sunah-row-title	إماطة الأذى عن اللقمة
+span.sunah-row-title	لعق القصعة
+span.sunah-row-title	السحور بالتمر
+span.sunah-row-title	التنفس عند الشرب ثلاثاً
+span.sunah-row-title	مزج اللبن بالماء
+span.sunah-row-title	الدعاء عقب شرب اللبن
+span	سنن مهجورة
+h1	كثرة الاستغفار في المجلس
+h1	العدول عن الأمر المحلوف عليه
+h1	سجود الشكر
+h1	تهنئة من تجددت له نعمة
+h1	صلاة ركعتين عند التوبة
+h1	التصدق عند التوبة
+h1	التكبير والتسبيح عند التعجب
+h1	المضمضة بعد شرب اللبن
+h1	كتابة الوصية
+h1	رد المقترض بأكثر مما اقترضه
+h1	عدم نزع اليد عند المصافحة
+h1	كف الصبيان عند الليل وتغطية الإناء
+h1	تعريض الجسم للمطر
+h1	لعق الأصابع
+h1	إماطة الأذى عن اللقمة
+h1	لعق القصعة
+h1	السحور بالتمر
+h1	التنفس عند الشرب ثلاثاً
+h1	مزج اللبن بالماء
+h1	الدعاء عقب شرب اللبن
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### tajweed/index.html (10)
+span	لِله نمضي
+h1	التجويد
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### tasbih/index.html (25)
+span	المزيد
+h1	السبحة
+button.tasbih-add	+ إضافة ذكر
+label	نص الذكر
+label	هدف العدد (اختياري)
+button.tasbih-preset	٣٣
+button.tasbih-preset	١٠٠
+button.tasbih-preset	مفتوح
+button.btn	إضافة
+button.btn	إلغاء
+h2	السبحة
+span.tasbih-count	٠
+span.tasbih-hint	اضغط للتسبيح
+button	٣٣
+button	١٠٠
+button	مفتوح
+button.linkbtn	تصفير العداد
+span	لِله نمضي
+span	الصلاة
+span	السبحة
+span	الورد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
+
+### wird/index.html (16)
+span	لِله نمضي
+h1	الورد
+h2	وردنا اليومي في قناة لله نمضي
+a.btn	افتح قناة لله نمضي
+span	ورد الصباح
+b	٥:٣٠ ص
+span	ورد المساء
+b	٥:٣٠ م
+span	الصلاة
+span	السبحة
+span	الورد
+span	المزيد
+h2.notif-title#notif-gate-title	فعّل الإشعارات
+button.btn	تفعيل الإشعارات
+button.btn	لاحقاً
+a	الإبلاغ عن هذه الصفحة
