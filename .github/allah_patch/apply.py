@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Adds buttons + empty pages for five Bukhari books:
 #   كتاب الإيمان (1-51), كتاب الوضوء (1-114), كتاب الغسل (1-46),
-#   كتاب الحيض (1-40), كتاب التيمم (1-15)
+#   كتاب الحيض (1-40), كتاب التيمم (1-15), كتاب الصلاة (1-170)
 # and bumps the /sw.js cache version to 65.
 import re, html, sys, pathlib
 
@@ -61,6 +61,7 @@ books = [
     (5, 'ghusl', 'كتاب الغسل', 46),
     (6, 'hayd', 'كتاب الحيض', 40),
     (7, 'tayammum', 'كتاب التيمم', 15),
+    (8, 'salah', 'كتاب الصلاة', 170),
 ]
 for page, ns, label, count in books:
     s = add_book(s, page, ns, label, count)
@@ -73,7 +74,7 @@ def once(old, new, label):
     s = s.replace(old, new, 1)
     changed = True
 
-names = ['iman', 'wudu', 'ghusl', 'hayd', 'tayammum']
+names = ['iman', 'wudu', 'ghusl', 'hayd', 'tayammum', 'salah']
 
 if 'var imanChapters' not in s:
     block = ''.join('  var %sChapters = root.querySelectorAll("[data-%s-page]");\n' % (ns, ns) for ns in names)
@@ -100,7 +101,7 @@ if '} else if (imanMatch) {' not in s:
     once('    } else if (/^library-[0-9]+$/.test(hash)) {\n',
          block + '    } else if (/^library-[0-9]+$/.test(hash)) {\n', 'branches')
 
-extra = ' || imanChapter || wuduChapter || ghuslChapter || haydChapter || tayammumChapter'
+extra = ' || imanChapter || wuduChapter || ghuslChapter || haydChapter || tayammumChapter || salahChapter'
 
 if 'imanChapter)' not in s.split('if (list) list.hidden')[1].split('\n')[0]:
     line_old = next(l for l in s.split('\n') if 'if (list) list.hidden' in l)
