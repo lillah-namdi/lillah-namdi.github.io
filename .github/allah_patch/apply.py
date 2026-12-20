@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Adds buttons + empty pages for Bukhari books (idempotent, appends only missing):
 #   الإيمان 1-51, الوضوء 1-114, الغسل 1-46, الحيض 1-40, التيمم 1-15,
-#   الصلاة 1-170, مواقيت الصلاة 1-85, الأذان 1-279, الجمعة 1-66, صلاة الخوف 1-6, العيدين 1-42, الوتر 1-15, الاستسقاء 1-35, الكسوف 1-27, سجود القرآن 1-13, تقصير الصلاة 1-40
+#   الصلاة 1-170, مواقيت الصلاة 1-85, الأذان 1-279, الجمعة 1-66, صلاة الخوف 1-6, العيدين 1-42, الوتر 1-15, الاستسقاء 1-35, الكسوف 1-27, سجود القرآن 1-13, تقصير الصلاة 1-40, التهجد 1-69
 # and bumps the /sw.js cache version to 65.
 import re, html, sys, pathlib
 
@@ -72,6 +72,7 @@ books = [
     (16, 'kusuf', 'كتاب الكسوف', 27),
     (17, 'sujud', 'كتاب سجود القرآن', 13),
     (18, 'qasr', 'كتاب تقصير الصلاة', 40),
+    (19, 'tahajjud', 'كتاب التهجد', 69),
 ]
 for page, ns, label, count in books:
     s = add_book(s, page, ns, label, count)
@@ -84,7 +85,7 @@ def once(old, new, label):
     s = s.replace(old, new, 1)
     changed = True
 
-names = ['iman', 'wudu', 'ghusl', 'hayd', 'tayammum', 'salah', 'mawaqit', 'adhan', 'jumuah', 'khawf', 'eidayn', 'witr', 'istisqa', 'kusuf', 'sujud', 'qasr']
+names = ['iman', 'wudu', 'ghusl', 'hayd', 'tayammum', 'salah', 'mawaqit', 'adhan', 'jumuah', 'khawf', 'eidayn', 'witr', 'istisqa', 'kusuf', 'sujud', 'qasr', 'tahajjud']
 
 for ns in names:
     if ('var %sChapters' % ns) not in s:
