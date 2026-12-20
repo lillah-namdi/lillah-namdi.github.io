@@ -1,0 +1,49 @@
+name: zakat-probe
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/zakat-probe.yml'
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Probe shamela
+        run: |
+          python3 - <<'PY'
+          import urllib.request, re, json
+          from collections import Counter
+          req = urllib.request.Request("https://shamela.ws/book/9486/322", headers={"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36","Accept":"text/html,application/xhtml+xml","Accept-Language":"ar,en;q=0.8"})
+          try:
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  status = r.status
+                  html = r.read().decode('utf-8', 'replace')
+          except Exception as e:
+              open('.github/zakat-probe.txt','w',encoding='utf-8').write('FETCH ERROR: %r' % e)
+              raise SystemExit(0)
+          out = []
+          out.append('status=%s len=%d' % (status, len(html)))
+          body = re.sub(r'<script.*?</script>', '', html, flags=re.S)
+          body = re.sub(r'<style.*?</style>', '', body, flags=re.S)
+          out.append('p-id-count=%d' % len(re.findall(r'id="p\d+"', body)))
+          tags = re.findall(r'<([a-zA-Z0-9]+)[^>]*class="([^"]+)"', body)
+          c = Counter((t,cl) for t,cl in tags)
+          out.append('classes: ' + json.dumps([f'{t}.{cl}:{n}' for (t,cl),n in c.most_common(90)], ensure_ascii=False))
+          i = body.find('id="p1"')
+          out.append('p1-index=%d' % i)
+          out.append(body[max(0,i-1200):i+2600])
+          open('.github/zakat-probe.txt','w',encoding='utf-8').write('\n'.join(out))
+          print('probe written')
+          PY
+      - name: Commit
+        run: |
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git add .github/zakat-probe.txt
+          git commit -m "zakat probe report" || true
+          for i in 1 2 3 4 5; do git pull --rebase origin main >/dev/null 2>&1 || true; git push origin HEAD:main && break; sleep 5; done
