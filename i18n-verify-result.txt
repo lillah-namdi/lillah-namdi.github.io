@@ -1,0 +1,37 @@
+PASS | live i18n.js served and has API :: 52520 bytes
+PASS | live more page has Languages button
+PASS | live more page has language modal with 5 options
+PASS | live progress page loads i18n.js
+PASS | live home page loads i18n.js
+PASS | more: Languages button present under title :: اللغاتالعربية
+PASS | more: tapping button opens dialog
+PASS | dialog: five native language names :: العربية,English,اردو,Русский,中文
+PASS | dialog: flags present :: 🇸🇦 🇬🇧 🇵🇰 🇷🇺 🇨🇳
+PASS | en: heading translated :: More
+PASS | en: title translated :: More — Lillah Namdi
+PASS | en: static sections translated
+PASS | en: tab bar translated :: Lillah Namdi | Prayer | Tasbih | 📈 | Progress | More
+PASS | en: app direction LTR :: ltr/en
+PASS | en: localStorage saved :: en
+PASS | more(ar→en): no JS errors from i18n
+PASS | reload: English persists :: More
+PASS | reload: dir stays LTR
+PASS | ru: heading translated :: Ещё
+PASS | ru: title translated :: Ещё — Лиллях Намди
+PASS | ur: heading translated :: مزید
+PASS | ur: direction RTL
+PASS | zh: heading translated :: 更多
+PASS | zh: direction LTR
+PASS | ar: heading restored :: المزيد
+PASS | ar: direction RTL and storage
+PASS | home: tiles translated
+PASS | home: seeds translated
+PASS | home: Quran verse stays Arabic :: وَاصْبِرْ فَإِنَّ اللَّهَ لَا يُضِيعُ أَ
+PASS | home: tab bar translated :: Lillah Namdi | Prayer | Tasbih | 📈 | Progress | More
+PASS | home: no JS errors from i18n
+PASS | progress: heading translated :: Progress
+PASS | progress: labels translated
+
+===== SUMMARY =====
+checks: 33 failed: 0
+exit=0
