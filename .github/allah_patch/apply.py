@@ -49,6 +49,9 @@ for kind, secdef in all_sections:
         print('added list', ns)
     else:
         print('list', ns, 'exists')
+    if ('data-%s-page="1"' % ns) in s:
+        print('sub pages', ns, 'exist')
+        continue
     subs = []
     for j, t in enumerate(items, 1):
         subs.append(
@@ -60,8 +63,7 @@ for kind, secdef in all_sections:
 '</section>' % (ns, j, 'islamic' if kind == 'islamic' else 'bukhari', page_no, label, html.escape(t, quote=False)))
     subs_parts.append('\n'.join(subs))
 
-all_ns = [x['ns'] for k, x in all_sections]
-if 'data-%s-page=' % all_ns[0] not in s:
+if subs_parts:
     start7 = s.index('<section class="full" data-allah-page="7" hidden>')
     end7 = s.index('</section>', start7) + len('</section>')
     sec7 = s[start7:end7]
@@ -69,47 +71,74 @@ if 'data-%s-page=' % all_ns[0] not in s:
     s = s.replace(sec7, sec7 + '\n' + '\n'.join(subs_parts), 1)
     changed = True
     print('added sub pages')
-else:
-    print('sub pages exist')
 
-# 3) JS support
-def once(old, new):
+# 3) JS support (incremental per namespace)
+all_ns = [x['ns'] for k, x in all_sections]
+
+def once(old, new, label=''):
     global s, changed
     if new in s and old not in s:
         return
     c = s.count(old)
     if c != 1:
-        print('COUNT', c, 'for', repr(old[:80])); sys.exit(1)
+        print('COUNT', c, 'for', label or repr(old[:80])); sys.exit(1)
     s = s.replace(old, new, 1)
     changed = True
 
-if (all_ns[0] + 'Chapters') not in s:
-    once('  var allahChapters = root.querySelectorAll("[data-allah-page]");\n',
-         '  var allahChapters = root.querySelectorAll("[data-allah-page]");\n' +
-         ''.join('  var %sChapters = root.querySelectorAll("[data-%s-page]");\n' % (ns, ns) for ns in all_ns))
-    once('    var aChapter = null;\n',
-         '    var aChapter = null;\n' + ''.join('    var %sChapter = null;\n' % ns for ns in all_ns))
-    once('    var allahMatch = /^allah-([0-9]+)$/.exec(hash);\n',
-         '    var allahMatch = /^allah-([0-9]+)$/.exec(hash);\n' + ''.join('    var %sMatch = /^%s-([0-9]+)$/.exec(hash);\n' % (ns, ns) for ns in all_ns))
-    i = s.index('    } else if (allahMatch) {\n')
-    j = s.index('    } else if (/^library-[0-9]+$/.test(hash)) {', i)
-    block = s[i:j]
-    new_block = block + ''.join(
-        ('    } else if (%sMatch) {\n'
-         '      var %sKey = %sMatch[1];\n'
-         '      Array.prototype.forEach.call(%sChapters, function (page) {\n'
-         '        if (!%sChapter && page.getAttribute("data-%s-page") === %sKey) %sChapter = page;\n'
-         '      });\n') % (ns, ns, ns, ns, ns, ns, ns, ns) for ns in all_ns)
-    once(block, new_block)
-    cond_old = '    if (list) list.hidden = !!(chosen || chapter || tChapter || zChapter || bChapter || mChapter || iChapter || aChapter || sChapter);\n'
-    once(cond_old, cond_old.replace('aChapter || sChapter', 'aChapter || sChapter' + ''.join(' || %sChapter' % ns for ns in all_ns)))
-    hide_old = '    Array.prototype.forEach.call(allahChapters, function (page) { page.hidden = page !== aChapter; });\n'
-    once(hide_old, hide_old + ''.join('    Array.prototype.forEach.call(%sChapters, function (page) { page.hidden = page !== %sChapter; });\n' % (ns, ns) for ns in all_ns))
-    scroll_old = '    if ((chosen || chapter || tChapter || zChapter || bChapter || mChapter || iChapter || aChapter || sChapter) && window.scrollTo) window.scrollTo(0, 0);\n'
-    once(scroll_old, scroll_old.replace('aChapter || sChapter', 'aChapter || sChapter' + ''.join(' || %sChapter' % ns for ns in all_ns)))
-    print('patched JS')
-else:
-    print('JS already patched')
+for ns in all_ns:
+    if ('var %sChapters' % ns) not in s:
+        once('  var allahChapters = root.querySelectorAll("[data-allah-page]");\n',
+             '  var allahChapters = root.querySelectorAll("[data-allah-page]");\n'
+             '  var %sChapters = root.querySelectorAll("[data-%s-page]");\n' % (ns, ns), ns + ' chapters')
+        print('js chapters', ns)
+    if ('var %sChapter = null' % ns) not in s:
+        once('    var aChapter = null;\n',
+             '    var aChapter = null;\n    var %sChapter = null;\n' % ns, ns + ' Chapter')
+    if ('var %sMatch' % ns) not in s:
+        once('    var allahMatch = /^allah-([0-9]+)$/.exec(hash);\n',
+             '    var allahMatch = /^allah-([0-9]+)$/.exec(hash);\n'
+             '    var %sMatch = /^%s-([0-9]+)$/.exec(hash);\n' % (ns, ns), ns + ' Match')
+    if ('} else if (%sMatch) {' % ns) not in s:
+        anchor = '    } else if (/^library-[0-9]+$/.test(hash)) {\n'
+        branch = ('    } else if (%sMatch) {\n'
+                  '      var %sKey = %sMatch[1];\n'
+                  '      Array.prototype.forEach.call(%sChapters, function (page) {\n'
+                  '        if (!%sChapter && page.getAttribute("data-%s-page") === %sKey) %sChapter = page;\n'
+                  '      });\n') % (ns, ns, ns, ns, ns, ns, ns, ns)
+        once(anchor, branch + anchor, ns + ' branch')
+        print('js branch', ns)
+    # list hidden condition
+    lines = s.split('\n')
+    hit = None
+    for idx, line in enumerate(lines):
+        if 'if (list) list.hidden = !!' in line:
+            hit = idx; break
+    if hit is None:
+        print('no list hidden line'); sys.exit(1)
+    if ('|| %sChapter' % ns) not in lines[hit]:
+        line = lines[hit]
+        newline = line[:-2] + ' || %sChapter);' % ns
+        s = s.replace(line, newline, 1)
+        changed = True
+    # hide loop
+    loop_anchor = '    Array.prototype.forEach.call(allahChapters, function (page) { page.hidden = page !== aChapter; });\n'
+    loop_new = '    Array.prototype.forEach.call(%sChapters, function (page) { page.hidden = page !== %sChapter; });\n' % (ns, ns)
+    if loop_new not in s:
+        once(loop_anchor, loop_anchor + loop_new, ns + ' loop')
+    # scroll line
+    lines = s.split('\n')
+    hit = None
+    for idx, line in enumerate(lines):
+        if '(chosen ||' in line and 'window.scrollTo' in line:
+            hit = idx; break
+    if hit is None:
+        print('no scroll line'); sys.exit(1)
+    if ('|| %sChapter' % ns) not in lines[hit]:
+        line = lines[hit]
+        newline = line.replace(') && window.scrollTo', ' || %sChapter) && window.scrollTo' % ns, 1)
+        s = s.replace(line, newline, 1)
+        changed = True
+    print('js ok', ns)
 
 # 4) cache bump
 if '"/sw.js?v=63"' in s:
