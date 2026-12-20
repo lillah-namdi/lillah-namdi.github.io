@@ -1,0 +1,124 @@
+name: library-muslim
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add Muslim chapters and Islamic library items
+        run: |
+          python3 - <<'PY'
+          import re
+          p = 'library-lillah/index.html'
+          s = open(p, encoding='utf-8').read()
+          if 'data-muslim-list' in s or 'data-islamic-list' in s:
+              print('already applied')
+              raise SystemExit(0)
+          MUSLIM = ("مقدمة|كتاب الإيمان|كتاب الطهارة|كتاب الحيض|كتاب الصلاة|كتاب المساجد ومواضع الصلاة|كتاب صلاة المسافرين وقصرها|كتاب الجمعة|كتاب صلاة العيدين|كتاب صلاة الاستسقاء|كتاب الكسوف|كتاب الجنائز|كتاب الزكاة|كتاب الصيام|كتاب الاعتكاف|كتاب الحج|كتاب النكاح|كتاب الرضاع|كتاب الطلاق|كتاب العتق|كتاب البيوع|كتاب الحدود|كتاب الأقضية|كتاب اللقطة|كتاب الجهاد والسير|كتاب الإمارة|كتاب الصيد والذبائح وما يؤكل من الحيوان|كتاب الأضاحي|كتاب الأشربة|كتاب اللباس والزينة|كتاب الآداب|كتاب السلام|كتاب الألفاظ من الأدب وغيرها|كتاب الشعر|كتاب الرؤيا|كتاب الفضائل|كتاب فضائل الصحابة|كتاب البر والصلة والآداب|كتاب القدر|كتاب العلم|كتاب الذكر والدعاء والتوبة والاستغفار|كتاب الرقاق|كتاب التوبة|كتاب صفة القيامة والجنة والنار|كتاب الجنة وصفة نعيمها وأهلها|كتاب الفتن وأشراط الساعة|كتاب الزهد والرقائق|كتاب التفسير").split('|')
+          ISLAMIC = ("الله - عز وجل|إعجاز القرآن|الملائكة|شمائل الرسول|علامات الساعة الكبرى|باب المعرفة|55 وصية من وصايا الرسول صلى الله عليه وسلم|الأحاديث القدسية|القرآن الكريم|الناسخ والمنسوخ|الطب النبوي|الطب البديل").split('|')
+          assert len(MUSLIM) == 48 and len(set(MUSLIM)) == 48, (len(MUSLIM), len(set(MUSLIM)))
+          assert len(ISLAMIC) == 12 and len(set(ISLAMIC)) == 12, (len(ISLAMIC), len(set(ISLAMIC)))
+          SVG = '<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg>'
+          CHEV = '<span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span>'
+
+
+          def rows(prefix, titles):
+              out = []
+              for i, t in enumerate(titles, 1):
+                  out.append('    <a class="fiqh-row" href="#%s-%d">%s<span class="fiqh-title">%s</span>%s</a>' % (prefix, i, SVG, t, CHEV))
+              return '\n'.join(out)
+
+
+          def pages(attr, prefix, titles, back, label):
+              out = []
+              for i, t in enumerate(titles, 1):
+                  out.append('<section class="full" %s="%d" hidden>\n  <div class="page-head">\n    <a class="back" href="%s"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>%s</span></a>\n    <h1>%s</h1>\n  </div>\n</section>' % (attr, i, back, label, t))
+              return '\n'.join(out)
+
+
+          def add_list(item_num, attr_list, prefix, titles, heading):
+              global s
+              m = re.search(r'<section class="full" data-library-item="%d" hidden>[\s\S]*?</section>' % item_num, s)
+              assert m, 'item %d not found' % item_num
+              blk = m.group(0)
+              assert '<h1>' + heading + '</h1>' in blk, 'heading mismatch %d' % item_num
+              assert blk.count('</section>') == 1
+              new = blk[:-len('</section>')] + '  <div class="fiqh-list" %s>\n' % attr_list + rows(prefix, titles) + '\n  </div>\n</section>'
+              s = s[:m.start()] + new + s[m.end():]
+
+
+          add_list(4, 'data-muslim-list', 'muslim', MUSLIM, 'صحيح مسلم')
+          add_list(5, 'data-islamic-list', 'islamic', ISLAMIC, 'المكتبة الإسلامية')
+
+          m = re.search(r'<section class="full" data-bukhari-page="98" hidden>[\s\S]*?</section>', s)
+          assert m
+          ins = pages('data-muslim-page', 'muslim', MUSLIM, '#library-4', 'صحيح مسلم') + '\n' + pages('data-islamic-page', 'islamic', ISLAMIC, '#library-5', 'المكتبة الإسلامية')
+          s = s[:m.end()] + '\n' + ins + s[m.end():]
+
+          a = '  var bukhariChapters = root.querySelectorAll("[data-bukhari-page]");'
+          assert s.count(a) == 1
+          s = s.replace(a, a + '\n  var muslimChapters = root.querySelectorAll("[data-muslim-page]");\n  var islamicChapters = root.querySelectorAll("[data-islamic-page]");')
+
+          a = '    var bChapter = null;'
+          assert s.count(a) == 1
+          s = s.replace(a, a + '\n    var mChapter = null;\n    var iChapter = null;')
+
+          a = '    var bukhariMatch = /^bukhari-([0-9]+)$/.exec(hash);'
+          assert s.count(a) == 1
+          s = s.replace(a, a + '\n    var muslimMatch = /^muslim-([0-9]+)$/.exec(hash);\n    var islamicMatch = /^islamic-([0-9]+)$/.exec(hash);')
+
+          a = '    } else if (/^library-[0-9]+$/.test(hash)) {'
+          assert s.count(a) == 1
+          b = '''    } else if (muslimMatch) {
+                var muslimKey = muslimMatch[1];
+                Array.prototype.forEach.call(muslimChapters, function (page) {
+                  if (!mChapter && page.getAttribute("data-muslim-page") === muslimKey) mChapter = page;
+                });
+              } else if (islamicMatch) {
+                var islamicKey = islamicMatch[1];
+                Array.prototype.forEach.call(islamicChapters, function (page) {
+                  if (!iChapter && page.getAttribute("data-islamic-page") === islamicKey) iChapter = page;
+                });
+          '''
+          s = s.replace(a, b + a)
+
+          a = '    if (list) list.hidden = !!(chosen || chapter || bChapter);'
+          assert s.count(a) == 1
+          s = s.replace(a, '    if (list) list.hidden = !!(chosen || chapter || bChapter || mChapter || iChapter);')
+
+          a = '    Array.prototype.forEach.call(bukhariChapters, function (page) { page.hidden = page !== bChapter; });'
+          assert s.count(a) == 1
+          s = s.replace(a, a + '\n    Array.prototype.forEach.call(muslimChapters, function (page) { page.hidden = page !== mChapter; });\n    Array.prototype.forEach.call(islamicChapters, function (page) { page.hidden = page !== iChapter; });')
+
+          a = '    if ((chosen || chapter || bChapter) && window.scrollTo) window.scrollTo(0, 0);'
+          assert s.count(a) == 1
+          s = s.replace(a, '    if ((chosen || chapter || bChapter || mChapter || iChapter) && window.scrollTo) window.scrollTo(0, 0);')
+
+          if '/sw.js?v=59' in s:
+              s = s.replace('/sw.js?v=59', '/sw.js?v=60')
+
+          assert len(re.findall(r'href="#muslim-[0-9]+"', s)) == 48
+          assert len(re.findall(r'data-muslim-page="[0-9]+"', s)) == 48
+          assert len(re.findall(r'href="#islamic-[0-9]+"', s)) == 12
+          assert len(re.findall(r'data-islamic-page="[0-9]+"', s)) == 12
+          open(p, 'w', encoding='utf-8').write(s)
+          print('done', len(s), 'chars', len(s.encode('utf-8')), 'bytes')
+          PY
+      - name: Commit
+        run: |
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git add library-lillah/index.html
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "Library: add Sahih Muslim chapters (48) and Islamic library items (12)"
+            git pull --rebase origin main
+            git push
+          fi
