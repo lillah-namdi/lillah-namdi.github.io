@@ -1,0 +1,20 @@
+name: i18n-extra
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply extra strings
+        run: python3 .github/scripts/i18n-extra.py .
+      - name: Check and commit
+        run: |
+          node --check i18n.js
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git add -A
+          git commit -m "[skip ci] i18n: progress page strings and months" || echo "no change"
+          git push
