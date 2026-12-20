@@ -15,23 +15,35 @@ jobs:
           p='library-lillah/index.html'
           s=open(p,encoding='utf-8').read()
           print('LEN',len(s))
-          for kw in ['صحيح البخاري','البخاري','bukhari','sw.js?v=','كتاب ','data-book','book-title','books']:
-              print('COUNT',repr(kw),s.count(kw))
-          for line in s.splitlines():
-              if 'sw.js?v=' in line or 'CACHE' in line:
-                  print('LINE>>>',line[:500])
-          idxs=[m.start() for m in re.finditer('صحيح البخاري',s)]
-          print('IDX count',len(idxs),idxs[:10])
-          shown=0
-          for i in idxs:
-              seg=s[max(0,i-300):i+500]
-              print('CTX',shown,'>>>',seg.replace('\n','\\n'))
-              shown+=1
-              if shown>=6: break
-          for kw in ['الوحي','بدء الوحي','كتاب الإيمان','كتاب الوضوء','المرضى','الطب']:
-              j=s.find(kw)
-              print('FIND',kw,j)
-              if j>=0:
-                  print('  CTX>>>',s[max(0,j-500):j+700].replace('\n','\\n'))
+          nums=sorted(int(x) for x in re.findall(r'data-bukhari-page="(\d+)"',s))
+          print('BUKHARI PAGES',len(nums),nums[:5],nums[-5:])
+          rows=re.findall(r'href="#bukhari-(\d+)"',s)
+          print('BUKHARI LIST ROWS',len(rows),rows[:3],rows[-3:])
+          m=re.search(r'<div class="fiqh-list" data-bukhari-list>(.*?)</div>',s,re.S)
+          inner=m.group(1)
+          rs=re.findall(r'<a class="fiqh-row" href="#bukhari-(\d+)">.*?<span class="fiqh-title">(.*?)</span>',inner,re.S)
+          print('PARSED ROWS',len(rs))
+          for r in rs[-30:]: print('ROW',r)
+          print('DATA-PAGE ATTRS',sorted(set(re.findall(r'data-([a-z0-9-]+)-page=',s))))
+          print('DATA-LIST ATTRS',sorted(set(re.findall(r'data-([a-z0-9-]+)-list',s))))
+          for n in [1,2,74,75,76,98]:
+              mm=re.search(r'<section class="full" data-bukhari-page="%d" hidden>.*?</section>'%n,s,re.S)
+              print('PAGE',n,'found',bool(mm),'len',len(mm.group(0)) if mm else 0)
+              if mm: print('  HEAD',mm.group(0)[:900].replace('\n','\\n'))
+          for kw in ['كتاب المرضى (1)','كتاب المرضى (40)','كتاب التوحيد (200)','كتاب الأشربة (1)','كتاب الأشربة (2)']:
+              print('KW',kw,s.count(kw))
+          # find any numbered book title pattern counts
+          pats=re.findall(r'كتاب ([^<]*?) \((\d+)\)',s)
+          print('NUMBERED TITLES',len(pats),pats[:5],pats[-5:])
+          for kw in ['data-wahy-list','wahy-1','data-ashriba-list','data-marda-list','data-tibb-list']:
+              print('KW2',kw,s.count(kw))
+          # locate list for book 74
+          mm=re.search(r'data-bukhari-page="74"',s)
+          if mm:
+              seg=s[mm.start():mm.start()+4000]
+              print('P74 SEG',seg.replace('\n','\\n')[:3500])
+          # check end of book pages region
+          last=s.rfind('data-bukhari-page="')
+          print('LAST PAGE CTX',s[last:last+1200].replace('\n','\\n'))
           print('DONE')
           PY
