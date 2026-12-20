@@ -711,10 +711,10 @@ APP:STYLES
   <p class="hero-sub">19 ديسمبر 2026</p>
 </section>
 <a class="card next-prayer full" href="/prayer">
-    <div class="np-top"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mosque"></use></svg><span data-prayer-label>الصلاة القادمة</span></div>
-    <p class="np-name" data-prayer-name>الفجر</p>
-    <p class="np-time" data-prayer-time>٥:٣٢ ص</p>
-    <p class="np-count" data-prayer-countdown>٠٦:٠٤:٤٣</p>
+    <div class="np-top"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mosque"></use></svg><span data-reminder-label>الأذكار/الورد القادم</span></div>
+    <p class="np-name" data-reminder-name>التذكيرات</p>
+    <p class="np-time" data-reminder-time>—</p>
+    <p class="np-count" data-reminder-countdown hidden>—</p>
     <p class="np-city"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-location"></use></svg><span>مكة المكرمة</span></p>
   </a>
 <script type="application/json" data-prayer-json>{"city":"makkah","cityName":"مكة المكرمة","tz":"Asia/Riyadh","entries":[{"key":"Fajr","name":"الفجر","clock":"٥:٣١ ص","at":1797647460000,"day":"2026-12-19"},{"key":"Sunrise","name":"الشروق","clock":"٦:٥٣ ص","at":1797652380000,"day":"2026-12-19"},{"key":"Dhuhr","name":"الظهر","clock":"١٢:١٨ م","at":1797671880000,"day":"2026-12-19"},{"key":"Asr","name":"العصر","clock":"٣:٢٢ م","at":1797682920000,"day":"2026-12-19"},{"key":"Maghrib","name":"المغرب","clock":"٥:٤٣ م","at":1797691380000,"day":"2026-12-19"},{"key":"Isha","name":"العشاء","clock":"٧:١٣ م","at":1797696780000,"day":"2026-12-19"},{"key":"Fajr","name":"الفجر","clock":"٥:٣٢ ص","at":1797733920000,"day":"2026-12-20"},{"key":"Sunrise","name":"الشروق","clock":"٦:٥٣ ص","at":1797738780000,"day":"2026-12-20"},{"key":"Dhuhr","name":"الظهر","clock":"١٢:١٨ م","at":1797758280000,"day":"2026-12-20"},{"key":"Asr","name":"العصر","clock":"٣:٢٢ م","at":1797769320000,"day":"2026-12-20"},{"key":"Maghrib","name":"المغرب","clock":"٥:٤٣ م","at":1797777780000,"day":"2026-12-20"},{"key":"Isha","name":"العشاء","clock":"٧:١٣ م","at":1797783180000,"day":"2026-12-20"}],"next":{"key":"Fajr","name":"الفجر","clock":"٥:٣٢ ص","at":1797733920000,"day":"2026-12-20"},"fetchedAt":1797712036517}</script>
@@ -1046,12 +1046,12 @@ APP:STYLES
       }
       return null;
     };
-    var elCountdowns = all("[data-prayer-countdown]");
-    var elPrayerNames = all("[data-prayer-name]");
-    var elPrayerTimes = all("[data-prayer-time]");
-    var elPrayerLabels = all("[data-prayer-label]");
+    var elReminderCountdowns = all("[data-reminder-countdown]");
+    var elReminderNames = all("[data-reminder-name]");
+    var elReminderTimes = all("[data-reminder-time]");
+    var elReminderLabels = all("[data-reminder-label]");
     var elPrayerCities = all(".np-city span");
-    var paintedPrayer = "";
+    var paintedReminder = "";
     var refreshTimer = 0;
     var refreshDue = 0;
     var refreshTicket = 0;
@@ -1060,13 +1060,150 @@ APP:STYLES
       var total = Math.max(0, Math.floor(milliseconds / 1000));
       return ar(two(Math.floor(total / 3600))) + ":" + ar(two(Math.floor((total % 3600) / 60))) + ":" + ar(two(total % 60));
     };
-    var paintPrayerName = function (next) {
-      var name = next ? next.name : "المواقيت";
-      var clock = next ? next.clock : "جارٍ التحديث";
-      var label = next ? "الصلاة القادمة" : "مواقيت الصلاة";
-      elPrayerNames.forEach(function (el) { if (el.textContent !== name) el.textContent = name; });
-      elPrayerTimes.forEach(function (el) { if (el.textContent !== clock) el.textContent = clock; });
-      elPrayerLabels.forEach(function (el) { if (el.textContent !== label) el.textContent = label; });
+    var REMINDER_DEFAULTS = {
+      wake: { enabled: true, mode: "prayer", prayer: "Fajr", offset: -15, time: "" },
+      morning: { enabled: true, mode: "prayer", prayer: "Fajr", offset: 20, time: "" },
+      wirdMorning: { enabled: true, mode: "fixed", time: "05:30" },
+      evening: { enabled: true, mode: "prayer", prayer: "Asr", offset: 15, time: "" },
+      wirdEvening: { enabled: true, mode: "fixed", time: "17:30" },
+      sleep: { enabled: true, mode: "fixed", time: "21:30" },
+      schedule: { enabled: true, mode: "fixed", time: "22:00" },
+      qiyam: { enabled: true, mode: "lastThird", time: "" }
+    };
+    var REMINDER_NAMES = {
+      wake: "أذكار الاستيقاظ",
+      morning: "أذكار الصباح",
+      wirdMorning: "ورد الصباح",
+      evening: "أذكار المساء",
+      wirdEvening: "ورد المساء",
+      sleep: "أذكار النوم",
+      schedule: "تذكير الجدول",
+      qiyam: "قيام الليل"
+    };
+    var REMINDER_ORDER = ["wake", "morning", "wirdMorning", "evening", "wirdEvening", "sleep", "schedule", "qiyam"];
+    var reminderSettings = function () {
+      var raw = null;
+      try { if (window.LillahReminders && typeof window.LillahReminders.get === "function") raw = window.LillahReminders.get(); } catch (error) { raw = null; }
+      if (!raw || typeof raw !== "object") raw = load("reminders", {}) || {};
+      return raw || {};
+    };
+    var reminderCleanTime = function (value) {
+      var bits = String(value || "").trim().split(":");
+      if (bits.length !== 2) return "";
+      if (bits[0] === "" || bits[1] === "") return "";
+      var h = Number(bits[0]);
+      var m = Number(bits[1]);
+      if (!isFinite(h) || !isFinite(m)) return "";
+      if (h < 0 || h > 23 || m < 0 || m > 59) return "";
+      return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+    };
+    var reminderSetting = function (raw, id) {
+      var d = REMINDER_DEFAULTS[id];
+      var r = raw ? raw[id] : null;
+      if (typeof r === "boolean") return { enabled: r, mode: d.mode, prayer: d.prayer, offset: d.offset, time: d.time };
+      if (!r || typeof r !== "object") return { enabled: d.enabled, mode: d.mode, prayer: d.prayer, offset: d.offset, time: d.time };
+      var offsetOk = r.offset !== undefined && r.offset !== null && !isNaN(Number(r.offset));
+      return {
+        enabled: typeof r.enabled === "boolean" ? r.enabled : d.enabled,
+        mode: typeof r.mode === "string" ? r.mode : d.mode,
+        prayer: typeof r.prayer === "string" ? r.prayer : d.prayer,
+        offset: offsetOk ? Math.round(Number(r.offset)) : d.offset,
+        time: reminderCleanTime(r.time) || d.time
+      };
+    };
+    var formatReminderClock = function (stamp) {
+      var d = new Date(stamp);
+      var h = d.getHours();
+      var m = d.getMinutes();
+      var h12 = h % 12 === 0 ? 12 : h % 12;
+      return ar(h12) + ":" + ar(two(m)) + (h < 12 ? " ص" : " م");
+    };
+    var reminderFixedAt = function (timeText, now) {
+      var clean = reminderCleanTime(timeText);
+      if (!clean) return null;
+      var bits = clean.split(":");
+      var h = Number(bits[0]);
+      var m = Number(bits[1]);
+      var at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0).getTime();
+      if (at <= now.getTime()) at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, h, m, 0, 0).getTime();
+      return at;
+    };
+    var reminderPrayerAt = function (prayerKey, offset, now) {
+      var list = prayerList();
+      var best = null;
+      for (var index = 0; index < list.length; index += 1) {
+        if (list[index].key !== prayerKey) continue;
+        var at = list[index].at + (Number(offset) || 0) * 60000;
+        if (at > now.getTime() && (best === null || at < best)) best = at;
+      }
+      return best;
+    };
+    var reminderLastThirdAt = function (now) {
+      var list = prayerList();
+      var fajrs = [];
+      var maghribs = [];
+      for (var index = 0; index < list.length; index += 1) {
+        if (list[index].key === "Fajr") fajrs.push(list[index].at);
+        if (list[index].key === "Maghrib") maghribs.push(list[index].at);
+      }
+      if (!fajrs.length || !maghribs.length) return null;
+      fajrs.sort(function (a, b) { return a - b; });
+      maghribs.sort(function (a, b) { return a - b; });
+      var night = null;
+      for (var f = 0; f < fajrs.length && night === null; f += 1) {
+        for (var m = 0; m < maghribs.length; m += 1) {
+          if (maghribs[m] < fajrs[f] && fajrs[f] - maghribs[m] < 24 * 3600000) { night = fajrs[f] - maghribs[m]; break; }
+        }
+      }
+      if (!night) return null;
+      var best = null;
+      var consider = function (start, end) {
+        if (!(end > start)) return;
+        var at = start + ((end - start) * 2) / 3;
+        if (at > now.getTime() && (best === null || at < best)) best = at;
+      };
+      for (var fi = 0; fi < fajrs.length; fi += 1) {
+        var startBefore = null;
+        for (var mi = 0; mi < maghribs.length; mi += 1) if (maghribs[mi] < fajrs[fi]) startBefore = maghribs[mi];
+        if (startBefore === null) startBefore = fajrs[fi] - night;
+        consider(startBefore, fajrs[fi]);
+      }
+      for (var mj = 0; mj < maghribs.length; mj += 1) {
+        var endAfter = null;
+        for (var fj = 0; fj < fajrs.length; fj += 1) if (fajrs[fj] > maghribs[mj]) { endAfter = fajrs[fj]; break; }
+        if (endAfter === null) endAfter = maghribs[mj] + night;
+        consider(maghribs[mj], endAfter);
+      }
+      return best;
+    };
+    var reminderNext = function (now) {
+      var raw = reminderSettings();
+      var best = null;
+      var anyEnabled = false;
+      REMINDER_ORDER.forEach(function (id) {
+        var s = reminderSetting(raw, id);
+        if (!s.enabled) return;
+        anyEnabled = true;
+        var at = null;
+        if (id === "qiyam" && s.mode !== "fixed") {
+          at = reminderLastThirdAt(now);
+        } else if (s.mode === "fixed" && s.time) {
+          at = reminderFixedAt(s.time, now);
+        } else if (s.mode === "prayer") {
+          at = reminderPrayerAt(s.prayer || REMINDER_DEFAULTS[id].prayer, s.offset, now);
+        }
+        if (at === null) return;
+        if (best === null || at < best.at) best = { id: id, name: REMINDER_NAMES[id], at: at };
+      });
+      return { next: best, anyEnabled: anyEnabled };
+    };
+    var paintReminder = function (next, anyEnabled) {
+      var label = "الأذكار/الورد القادم";
+      var name = next ? next.name : "التذكيرات";
+      var clock = next ? formatReminderClock(next.at) : (anyEnabled ? "جارٍ التحديث" : "موقوفة");
+      elReminderNames.forEach(function (el) { if (el.textContent !== name) el.textContent = name; });
+      elReminderTimes.forEach(function (el) { if (el.textContent !== clock) el.textContent = clock; });
+      elReminderLabels.forEach(function (el) { if (el.textContent !== label) el.textContent = label; });
     };
     var paintPrayerCity = function () {
       var city = findPrayerCity(prayerCity) || PRAYER_CITIES[0];
@@ -1138,7 +1275,7 @@ APP:STYLES
           var built = buildPrayerState(city, dayOne, result.today, dayTwo, result.tomorrow, new Date());
           prayerState = built;
           save("prayer:" + city.id, built);
-          paintedPrayer = "";
+          paintedReminder = "";
           paintPrayerCity();
           drawPrayer();
         })
@@ -1150,23 +1287,25 @@ APP:STYLES
     var drawPrayer = function () {
       syncPrayerCity();
       var list = prayerList();
-      var next = prayerNext();
+      var now = new Date();
+      var found = reminderNext(now);
+      var next = found.next;
+      paintPrayerCity();
       if (!next) {
-        paintedPrayer = "none";
-        paintPrayerName(null);
-        paintPrayerCity();
-        elCountdowns.forEach(function (el) { el.hidden = true; });
+        paintedReminder = "none";
+        paintReminder(null, found.anyEnabled);
+        elReminderCountdowns.forEach(function (el) { el.hidden = true; });
         dueRefresh(15000);
         return;
       }
-      var key = next.at + "|" + next.name + "|" + next.clock + "|" + prayerCity;
-      if (key !== paintedPrayer) { paintedPrayer = key; paintPrayerName(next); paintPrayerCity(); }
-      var text = clockOut(next.at - Date.now());
-      elCountdowns.forEach(function (el) {
+      var key = next.at + "|" + next.id + "|" + prayerCity;
+      if (key !== paintedReminder) { paintedReminder = key; paintReminder(next, true); }
+      var text = clockOut(next.at - now.getTime());
+      elReminderCountdowns.forEach(function (el) {
         el.hidden = false;
         if (el.textContent !== text) el.textContent = text;
       });
-      if (list.indexOf(next) >= list.length - 2) dueRefresh(30000);
+      if (!list.length || next.at >= list[list.length - 1].at - 60000) dueRefresh(30000);
     };
     var setPrayerCity = function (id) {
       var city = findPrayerCity(String(id || ""));
@@ -1178,7 +1317,7 @@ APP:STYLES
       refreshDue = 0;
       if (refreshTimer) { clearTimeout(refreshTimer); refreshTimer = 0; }
       prayerState = seedPrayer(city);
-      paintedPrayer = "";
+      paintedReminder = "";
       paintPrayerCity();
       drawPrayer();
       if (!prayerState.fetchedAt || Date.now() - Number(prayerState.fetchedAt) > 300000 || !prayerNext()) dueRefresh(300);
@@ -1194,14 +1333,17 @@ APP:STYLES
     if (!prayerState.fetchedAt || Date.now() - Number(prayerState.fetchedAt) > 300000 || !prayerNext()) dueRefresh(1200);
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) return;
+      paintedReminder = "";
       syncPrayerCity();
       drawPrayer();
       if (!prayerNext()) refreshPrayer();
     });
-    window.addEventListener("pageshow", function () { syncPrayerCity(); drawPrayer(); });
-    window.addEventListener("focus", function () { syncPrayerCity(); drawPrayer(); });
+    window.addEventListener("pageshow", function () { paintedReminder = ""; syncPrayerCity(); drawPrayer(); });
+    window.addEventListener("focus", function () { paintedReminder = ""; syncPrayerCity(); drawPrayer(); });
+    window.addEventListener("lillah:reminders-saved", function () { paintedReminder = ""; drawPrayer(); });
+    window.addEventListener("lillah:reminders-updated", function () { paintedReminder = ""; drawPrayer(); });
     window.addEventListener("storage", function (event) {
-      if (!event || event.key === "lillah:city") { syncPrayerCity(); drawPrayer(); }
+      if (!event || event.key === "lillah:city" || event.key === "lillah:reminders") { paintedReminder = ""; syncPrayerCity(); drawPrayer(); }
     });
     window.addEventListener("online", function () { refreshPrayer(); });
   }
