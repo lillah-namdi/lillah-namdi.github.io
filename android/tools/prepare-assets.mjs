@@ -48,7 +48,7 @@ for (const entry of fs.readdirSync(repo, { withFileTypes: true })) {
   }
 }
 
-const SHIM = `<script>(function(){try{var NativeNotification={get permission(){try{var p=(window.LillahNative&&window.LillahNative.notificationPermission)?window.LillahNative.notificationPermission():"granted";return p==="denied"?"denied":"granted";}catch(e){return "granted";}},requestPermission:function(){try{if(window.LillahNative&&window.LillahNative.requestNotificationPermission)window.LillahNative.requestNotificationPermission();}catch(e){}return Promise.resolve(NativeNotification.permission);}};window.Notification=NativeNotification;}catch(e){}})();</script>`;
+const SHIM = "<script>(function(){try{var NativeNotification={get permission(){try{var p=(window.LillahNative&&window.LillahNative.notificationPermission)?window.LillahNative.notificationPermission():\"granted\";return p===\"denied\"?\"denied\":\"granted\";}catch(e){return \"granted\";}},requestPermission:function(){try{if(window.LillahNative&&window.LillahNative.requestNotificationPermission)window.LillahNative.requestNotificationPermission();}catch(e){}return Promise.resolve(NativeNotification.permission);}};window.Notification=NativeNotification;}catch(e){}})();</script>";
 
 function transformHtml(relPath) {
   const abs = path.join(dest, relPath);
@@ -79,7 +79,7 @@ function transformHtml(relPath) {
   }
 
   function rewrite(regex) {
-    text = text.replace(regex, (match, head, quote, slash, rest) => {
+    text = text.replace(regex, (match, head, quote, rest) => {
       const mapped = mapUrl(rest);
       if (mapped === null) return match;
       rewrites += 1;
@@ -116,13 +116,11 @@ for (const abs of htmlFiles) {
   totalRewrites += transformHtml(rel);
 }
 
-// The native app handles FCM itself; the web push client is a no-op here.
 const fcmStub = path.join(dest, "fcm-client.js");
 if (fs.existsSync(fcmStub)) {
   fs.writeFileSync(fcmStub, "/* Native app: notifications are handled by the Android service. */\n", "utf8");
 }
 
-// Diagnostics
 const leftovers = new Set();
 const missing = new Set();
 for (const abs of htmlFiles) {
