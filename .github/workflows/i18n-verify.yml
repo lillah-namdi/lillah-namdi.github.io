@@ -1,0 +1,19 @@
+name: i18n-verify
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install jsdom
+        run: npm install jsdom@24 --no-audit --no-fund --silent
+      - name: Prepare script
+        run: base64 -d .github/scripts/i18n-verify.mjs.gz.b64 | gunzip > tmp-i18n-verify.mjs
+      - name: Run verification
+        run: node tmp-i18n-verify.mjs
