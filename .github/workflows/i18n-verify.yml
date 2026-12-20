@@ -14,6 +14,6 @@ jobs:
       - name: Install jsdom
         run: npm install jsdom@24 --no-audit --no-fund --silent
       - name: Prepare script
-        run: base64 -d .github/scripts/i18n-verify.mjs.gz.b64 | gunzip > tmp-i18n-verify.mjs
+        run: gunzip -c .github/scripts/i18n-verify.mjs.gz.b64 > tmp-i18n-verify.mjs
       - name: Run verification
         run: node tmp-i18n-verify.mjs
