@@ -1,19 +1,14 @@
 # -*- coding: utf-8 -*-
-import re, sys, json
+import re, sys, json, os
 
 PATH = sys.argv[1] if len(sys.argv) > 1 else 'library-lillah/index.html'
 HTML = open(PATH, encoding='utf-8').read()
 
-BOOKS = [
-    (20, 'fadl',   10,  'كتاب فضل الصلاة'),
-    (21, 'amal',   27,  'كتاب العمل في الصلاة'),
-    (22, 'sahw',   14,  'كتاب السهو'),
-    (23, 'janaiz', 165, 'كتاب الجنائز'),
-    (24, 'bzakat', 125, 'كتاب الزكاة'),
-    (25, 'hajj',   262, 'كتاب الحج'),
-    (26, 'umrah',  35,  'كتاب العمرة'),
-    (27, 'muhsar', 17,  'كتاب المحصر'),
-]
+_BJ = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'books.json')
+if os.path.exists(_BJ):
+    BOOKS = [tuple(x) for x in json.load(open(_BJ, encoding='utf-8'))]
+else:
+    BOOKS = []
 
 SVG_BOOK = '<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg>'
 SVG_CHEV = '<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg>'
@@ -32,6 +27,7 @@ def subpage(slug, i, title, main_page):
 
 added = []
 for page_no, slug, count, title in BOOKS:
+    page_no = int(page_no); count = int(count)
     has_list = ('data-%s-list' % slug) in HTML
     has_pages = ('data-%s-page=' % slug) in HTML
     if has_list and has_pages:
@@ -115,6 +111,7 @@ open(PATH, 'w', encoding='utf-8').write(HTML)
 HTML = open(PATH, encoding='utf-8').read()
 report = {}
 for page_no, slug, count, title in BOOKS:
+    page_no = int(page_no); count = int(count)
     rows = re.findall(r'href="#%s-(\d+)"' % slug, HTML)
     pages = re.findall(r'data-%s-page="(\d+)"' % slug, HTML)
     m = re.search(r'<section[^>]*data-bukhari-page="%d"[^>]*>(.*?)</section>' % page_no, HTML, re.S)
