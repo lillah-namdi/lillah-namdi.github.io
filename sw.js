@@ -1,4 +1,4 @@
-const CACHE = 'lillah-namdi-v1';
+const CACHE = 'lillah-namdi-v2';
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', (e) => { if (e.request.method !== 'GET') return; });
