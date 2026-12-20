@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-# Adds buttons + empty pages for five Bukhari books:
-#   كتاب الإيمان (1-51), كتاب الوضوء (1-114), كتاب الغسل (1-46),
-#   كتاب الحيض (1-40), كتاب التيمم (1-15), كتاب الصلاة (1-170)
+# Adds buttons + empty pages for Bukhari books (idempotent, appends only missing):
+#   الإيمان 1-51, الوضوء 1-114, الغسل 1-46, الحيض 1-40, التيمم 1-15,
+#   الصلاة 1-170, مواقيت الصلاة 1-85
 # and bumps the /sw.js cache version to 65.
 import re, html, sys, pathlib
 
@@ -62,6 +62,7 @@ books = [
     (6, 'hayd', 'كتاب الحيض', 40),
     (7, 'tayammum', 'كتاب التيمم', 15),
     (8, 'salah', 'كتاب الصلاة', 170),
+    (9, 'mawaqit', 'كتاب مواقيت الصلاة', 85),
 ]
 for page, ns, label, count in books:
     s = add_book(s, page, ns, label, count)
@@ -74,49 +75,50 @@ def once(old, new, label):
     s = s.replace(old, new, 1)
     changed = True
 
-names = ['iman', 'wudu', 'ghusl', 'hayd', 'tayammum', 'salah']
+names = ['iman', 'wudu', 'ghusl', 'hayd', 'tayammum', 'salah', 'mawaqit']
 
-if 'var imanChapters' not in s:
-    block = ''.join('  var %sChapters = root.querySelectorAll("[data-%s-page]");\n' % (ns, ns) for ns in names)
-    once('  var ilmChapters = root.querySelectorAll("[data-ilm-page]");\n',
-         '  var ilmChapters = root.querySelectorAll("[data-ilm-page]");\n' + block, 'chapters vars')
-
-if 'var imanChapter = null' not in s:
-    block = ''.join('    var %sChapter = null;\n' % ns for ns in names)
-    once('    var ilmChapter = null;\n', '    var ilmChapter = null;\n' + block, 'chapter vars')
-
-if 'var imanMatch' not in s:
-    block = ''.join('    var %sMatch = /^%s-([0-9]+)$/.exec(hash);\n' % (ns, ns) for ns in names)
-    once('    var ilmMatch = /^ilm-([0-9]+)$/.exec(hash);\n',
-         '    var ilmMatch = /^ilm-([0-9]+)$/.exec(hash);\n' + block, 'match vars')
-
-if '} else if (imanMatch) {' not in s:
-    block = ''
-    for ns in names:
-        block += ('    } else if (%sMatch) {\n'
+for ns in names:
+    if ('var %sChapters' % ns) not in s:
+        once('  var ilmChapters = root.querySelectorAll("[data-ilm-page]");\n',
+             '  var ilmChapters = root.querySelectorAll("[data-ilm-page]");\n'
+             '  var %sChapters = root.querySelectorAll("[data-%s-page]");\n' % (ns, ns),
+             ns + ' chapters var')
+    if ('var %sChapter = null' % ns) not in s:
+        once('    var ilmChapter = null;\n',
+             '    var ilmChapter = null;\n    var %sChapter = null;\n' % ns,
+             ns + ' chapter var')
+    if ('var %sMatch' % ns) not in s:
+        once('    var ilmMatch = /^ilm-([0-9]+)$/.exec(hash);\n',
+             '    var ilmMatch = /^ilm-([0-9]+)$/.exec(hash);\n'
+             '    var %sMatch = /^%s-([0-9]+)$/.exec(hash);\n' % (ns, ns),
+             ns + ' match var')
+    if ('} else if (%sMatch) {' % ns) not in s:
+        branch = ('    } else if (%sMatch) {\n'
                   '      var %sKey = %sMatch[1];\n'
                   '      Array.prototype.forEach.call(%sChapters, function (page) {\n'
                   '        if (!%sChapter && page.getAttribute("data-%s-page") === %sKey) %sChapter = page;\n'
                   '      });\n') % (ns, ns, ns, ns, ns, ns, ns, ns)
-    once('    } else if (/^library-[0-9]+$/.test(hash)) {\n',
-         block + '    } else if (/^library-[0-9]+$/.test(hash)) {\n', 'branches')
+        once('    } else if (/^library-[0-9]+$/.test(hash)) {\n',
+             branch + '    } else if (/^library-[0-9]+$/.test(hash)) {\n', ns + ' branch')
+    if ('page !== %sChapter' % ns) not in s:
+        once('    Array.prototype.forEach.call(ilmChapters, function (page) { page.hidden = page !== ilmChapter; });\n',
+             '    Array.prototype.forEach.call(ilmChapters, function (page) { page.hidden = page !== ilmChapter; });\n'
+             '    Array.prototype.forEach.call(%sChapters, function (page) { page.hidden = page !== %sChapter; });\n' % (ns, ns),
+             ns + ' hide loop')
 
-extra = ' || imanChapter || wuduChapter || ghuslChapter || haydChapter || tayammumChapter || salahChapter'
-
-if 'imanChapter)' not in s.split('if (list) list.hidden')[1].split('\n')[0]:
-    line_old = next(l for l in s.split('\n') if 'if (list) list.hidden' in l)
-    line_new = line_old.replace('ilmChapter)', 'ilmChapter' + extra + ')')
+line_old = next(l for l in s.split('\n') if 'if (list) list.hidden' in l)
+if ('%sChapter' % 'mawaqit') not in line_old:
+    add = ''.join(' || %sChapter' % ns for ns in names if ('|| %sChapter' % ns) not in line_old)
+    line_new = line_old[:-2] + add + line_old[-2:]
     once(line_old, line_new, 'list.hidden')
+    changed = True
 
-if 'page !== imanChapter' not in s:
-    block = ''.join('    Array.prototype.forEach.call(%sChapters, function (page) { page.hidden = page !== %sChapter; });\n' % (ns, ns) for ns in names)
-    once('    Array.prototype.forEach.call(ilmChapters, function (page) { page.hidden = page !== ilmChapter; });\n',
-         '    Array.prototype.forEach.call(ilmChapters, function (page) { page.hidden = page !== ilmChapter; });\n' + block, 'hide loops')
-
-if 'imanChapter ||' not in s.split('window.scrollTo')[0].split('\n')[-1]:
-    line_old = next(l for l in s.split('\n') if 'window.scrollTo' in l and 'chosen ||' in l)
-    line_new = line_old.replace('ilmChapter)', 'ilmChapter' + extra + ')')
+line_old = next(l for l in s.split('\n') if 'window.scrollTo' in l and 'chosen ||' in l)
+add = ''.join(' || %sChapter' % ns for ns in names if ('|| %sChapter' % ns) not in line_old)
+if add:
+    line_new = line_old.replace(') && window.scrollTo', add + ') && window.scrollTo', 1)
     once(line_old, line_new, 'scrollTo')
+    changed = True
 
 if '"/sw.js?v=64"' in s:
     once('"/sw.js?v=64"', '"/sw.js?v=65"', 'cache bump')
@@ -125,7 +127,6 @@ elif '"/sw.js?v=65"' in s:
 else:
     print('WARN: unknown sw version'); sys.exit(1)
 
-# final verification before writing
 for page, ns, label, count in books:
     m = re.search(r'<section class="full" data-bukhari-page="%d" hidden>.*?</section>' % page, s, re.S)
     titles = re.findall(r'fiqh-title">([^<]+)<', m.group(0))
