@@ -1,0 +1,47 @@
+name: fix-icons
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build real icons from the embedded source
+        run: |
+          python3 - <<'PY'
+          import re, base64, hashlib
+          s = open('.github/workflows/add-png-icons.yml', encoding='utf-8').read()
+          m = re.search(r"B64'\n(.*?)\n\s*B64", s, re.S)
+          b64 = ''.join(m.group(1).split())
+          assert b64.count('V09XpT9Wl1K') == 1
+          assert b64.count('T0RRadWlat') == 1
+          b64 = b64.replace('V09XpT9Wl1K', 'V09XptvT9Wl1K', 1)
+          b64 = b64.replace('T0RRadWlat', 'T0dRadWlat', 1)
+          assert len(b64) % 4 == 0
+          data = base64.b64decode(b64)
+          assert hashlib.sha256(data).hexdigest() == '7e16857571f94255befe07babd8e0b26702cdb4125bcf0ba62e4729c6387b130'
+          open('/tmp/icon.jpg','wb').write(data)
+          print('decoded', len(data))
+          PY
+          if command -v convert >/dev/null; then
+            convert /tmp/icon.jpg -resize 512x512! icon-512.png
+            convert /tmp/icon.jpg -resize 192x192! icon-192.png
+          else
+            magick /tmp/icon.jpg -resize 512x512! icon-512.png
+            magick /tmp/icon.jpg -resize 192x192! icon-192.png
+          fi
+          ls -l icon-512.png icon-192.png
+          file icon-512.png icon-192.png
+      - name: Commit icons
+        run: |
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git add icon-192.png icon-512.png
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "Set real app icons from the user's image"
+            git push
+          fi
