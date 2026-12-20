@@ -632,6 +632,11 @@ html[data-lillah-theme="dark"] .jannah-tally { color: var(--app-gold); }
 .ayah-mark { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 3.2em; height: 3.2em; margin-inline: 0.2em; font-size: 0.42em; font-weight: 700; line-height: 1; vertical-align: middle; border-radius: 50%; border: 0.14em solid color-mix(in srgb, var(--app-gold) 68%, transparent); background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--app-gold) 22%, transparent) 0 44%, transparent 66%), color-mix(in srgb, var(--app-card) 90%, var(--app-gold)); color: color-mix(in srgb, var(--app-gold) 76%, var(--app-ink)); font-family: var(--font-body); font-variant-numeric: tabular-nums; }
 .ayah-mark::before { content: ""; position: absolute; inset: 0.2em; border-radius: 50%; border: 0.1em solid color-mix(in srgb, var(--app-gold) 42%, transparent); }
 .surah-state { display: grid; gap: 0.55rem; justify-items: start; padding-block: 0.35rem; }
+.resume-read { display: flex; flex-direction: column; align-items: flex-start; gap: 0.12rem; width: 100%; padding: 0.7rem 0.95rem; border: 1px solid var(--app-line); border-radius: 1.15rem; background: var(--app-card); color: var(--app-ink); font: inherit; text-align: start; cursor: pointer; box-shadow: var(--app-shadow); }
+.resume-read .resume-title { font-family: var(--font-display); font-size: 1rem; font-weight: 600; color: var(--app-green); }
+html[data-lillah-theme="dark"] .resume-read .resume-title { color: var(--app-gold); }
+.resume-read .resume-meta { font-size: 0.8rem; color: var(--app-muted); }
+.resume-read:active { filter: brightness(0.97); }
 .devstats { justify-self: start; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.9rem; margin-block-start: 0.9rem; padding: 0.55rem 0.95rem; border-radius: 999px; border: 1px dashed var(--app-line); background: var(--app-card-2); color: var(--app-muted); font: inherit; font-size: 0.8rem; font-variant-numeric: tabular-nums; cursor: pointer; }
 .devstats span { display: inline-flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
 .devstats b { font-weight: 800; color: var(--app-green); }
@@ -698,6 +703,10 @@ APP:STYLES
   <h1>المصحف</h1>
   <p class="muted">١١٤ سورة بالرسم العثماني؛ افتح السورة فتُحمَّل آياتها بعلاماتها المدوّرة، وتُحفظ على جهازك فتُقرأ بلا إنترنت بعد أول فتح.</p>
 </div>
+<button type="button" class="resume-read full" data-resume-read hidden>
+  <span class="resume-title">متابعة القراءة</span>
+  <span class="resume-meta" data-resume-meta></span>
+</button>
 <label class="rd-search full" data-surah-search><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg><input type="search" placeholder="ابحث باسم السورة أو رقمها" aria-label="ابحث باسم السورة أو رقمها" data-surah-filter></label>
 <p class="rd-empty full" data-surah-empty hidden>لا توجد سورة مطابقة لهذا البحث.</p>
 <div class="hisn full" data-mushaf-list><details class="hisn-door mushaf-door" data-surah-door="1" data-surah-item data-name="الفاتحة" data-number="1">
@@ -3221,12 +3230,178 @@ APP:STYLES
 
   var surahDoors = all("[data-surah-door]");
   if (surahDoors.length) {
+    var LAST_READ_KEY = "mushafLast";
+    var lastReadStored = load(LAST_READ_KEY, null);
+    var restoreChapter = 0;
+    var restoreAyah = 0;
+    if (lastReadStored && typeof lastReadStored === "object") {
+      var savedChapter = Number(lastReadStored.s);
+      var savedAyah = Number(lastReadStored.a);
+      if (savedChapter >= 1 && savedChapter <= 114) {
+        restoreChapter = savedChapter;
+        restoreAyah = savedAyah >= 1 ? savedAyah : 1;
+      }
+    }
+    var trackedChapter = restoreChapter;
+    var trackedAyah = restoreAyah;
+    var trackHoldUntil = 0;
+    var resumeBtn = one("[data-resume-read]");
+    var resumeMeta = one("[data-resume-meta]");
+    var readLine = function () {
+      var view = window.innerHeight || document.documentElement.clientHeight || 800;
+      return Math.max(72, Math.min(view * 0.3, view - 96));
+    };
+    var surahLabel = function (chapter) {
+      var item = one('[data-surah-door="' + chapter + '"]');
+      var name = item ? item.getAttribute("data-name") : "";
+      return name ? "سورة " + name : "السورة " + ar(chapter);
+    };
+    var paintResume = function (chapter, ayah) {
+      if (!resumeBtn) return;
+      chapter = Number(chapter);
+      ayah = Number(ayah);
+      if (!(chapter >= 1 && chapter <= 114) || !(ayah >= 1)) {
+        resumeBtn.hidden = true;
+        if (resumeMeta) resumeMeta.textContent = "";
+        return;
+      }
+      if (resumeMeta) resumeMeta.textContent = surahLabel(chapter) + " · الآية " + ar(ayah);
+      resumeBtn.hidden = false;
+    };
+    var rememberPosition = function (chapter, ayah, force) {
+      chapter = Number(chapter);
+      ayah = Number(ayah);
+      if (!(chapter >= 1 && chapter <= 114) || !(ayah >= 1)) return;
+      if (!force && trackedChapter === chapter && trackedAyah === ayah) return;
+      trackedChapter = chapter;
+      trackedAyah = ayah;
+      save(LAST_READ_KEY, { s: chapter, a: ayah });
+      paintResume(chapter, ayah);
+    };
+    var doorSpans = function (door) {
+      var body = door ? one("[data-surah-body]", door) : null;
+      if (!body || body.hidden) return null;
+      var spans = body.querySelectorAll("[data-ayah]");
+      return spans.length ? spans : null;
+    };
+    var ayahAtLine = function (spans, line) {
+      var picked = spans[spans.length - 1];
+      for (var i = 0; i < spans.length; i++) {
+        if (spans[i].getBoundingClientRect().bottom >= line) { picked = spans[i]; break; }
+      }
+      var number = Number(picked.getAttribute("data-ayah"));
+      return number >= 1 ? number : 0;
+    };
+    var currentReading = function () {
+      var view = window.innerHeight || document.documentElement.clientHeight || 800;
+      var line = readLine();
+      var best = null;
+      var bestGap = Infinity;
+      all("[data-surah-door]").forEach(function (door) {
+        if (!door.open) return;
+        var spans = doorSpans(door);
+        if (!spans) return;
+        var first = spans[0].getBoundingClientRect();
+        var last = spans[spans.length - 1].getBoundingClientRect();
+        if (last.bottom < 0 || first.top > view || (first.top > view - 40) || (last.bottom < 40)) return;
+        var gap = line < first.top ? first.top - line : (line > last.bottom ? line - last.bottom : 0);
+        if (gap < bestGap) {
+          bestGap = gap;
+          best = { chapter: Number(door.getAttribute("data-surah-door")), spans: spans };
+        }
+      });
+      if (!best) return null;
+      var top = window.pageYOffset || document.documentElement.scrollTop || 0;
+      var atBottom = top + view >= document.documentElement.scrollHeight - 4;
+      var number;
+      if (atBottom) {
+        var spans = best.spans;
+        number = Number(spans[spans.length - 1].getAttribute("data-ayah"));
+        if (!(number >= 1)) number = ayahAtLine(spans, line);
+      } else {
+        number = ayahAtLine(best.spans, line);
+      }
+      if (!(number >= 1)) return null;
+      return { s: best.chapter, a: number };
+    };
+    var trackScroll = function () {
+      if (Date.now() < trackHoldUntil) return;
+      var pos = currentReading();
+      if (pos) rememberPosition(pos.s, pos.a);
+    };
+    var scrollTimer = 0;
+    var onReadingScroll = function () {
+      if (scrollTimer) return;
+      scrollTimer = setTimeout(function () {
+        scrollTimer = 0;
+        trackScroll();
+      }, 120);
+    };
+    window.addEventListener("scroll", onReadingScroll, { passive: true });
+    window.addEventListener("resize", onReadingScroll, { passive: true });
+    window.addEventListener("pagehide", function () {
+      var pos = currentReading();
+      if (pos) rememberPosition(pos.s, pos.a);
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) return;
+      var pos = currentReading();
+      if (pos) rememberPosition(pos.s, pos.a);
+    });
+    var scrollToAyah = function (chapter, ayah) {
+      var door = one('[data-surah-door="' + chapter + '"]');
+      var spans = doorSpans(door);
+      if (!spans) return false;
+      var wanted = Number(ayah);
+      var target = spans[spans.length - 1];
+      for (var i = 0; i < spans.length; i++) {
+        if (Number(spans[i].getAttribute("data-ayah")) >= wanted) { target = spans[i]; break; }
+      }
+      if (!target) return false;
+      var top = target.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - Math.max(56, readLine() - 24);
+      if (top < 0) top = 0;
+      trackHoldUntil = Date.now() + 700;
+      try { window.scrollTo({ top: top, behavior: "auto" }); }
+      catch (error) { window.scrollTo(0, top); }
+      return true;
+    };
+    var jumpToRead = function (chapter, ayah) {
+      chapter = Number(chapter);
+      ayah = Number(ayah);
+      if (!(chapter >= 1 && chapter <= 114) || !(ayah >= 1)) return;
+      var target = one('[data-surah-door="' + chapter + '"]');
+      if (!target) return;
+      var filter = one("[data-surah-filter]");
+      if (filter && filter.value) {
+        filter.value = "";
+        try { filter.dispatchEvent(new Event("input", { bubbles: true })); }
+        catch (error) { all("[data-surah-item]").forEach(function (item) { item.hidden = false; }); }
+      }
+      if (target.open && doorSpans(target)) {
+        scrollToAyah(chapter, ayah);
+        return;
+      }
+      restoreChapter = chapter;
+      restoreAyah = ayah;
+      if (!target.open) {
+        target.open = true;
+      } else {
+        var again = one("[data-surah-retry]", target);
+        if (again && !again.hidden) again.click();
+      }
+    };
+    if (resumeBtn) {
+      resumeBtn.addEventListener("click", function () {
+        if (trackedChapter >= 1 && trackedAyah >= 1) jumpToRead(trackedChapter, trackedAyah);
+      });
+    }
     var surahPaint = function (body, verses) {
       body.textContent = "";
       var paragraph = document.createElement("p");
       paragraph.className = "dhikr-text mushaf";
       verses.forEach(function (verse) {
         var text = document.createElement("span");
+        text.setAttribute("data-ayah", String(verse.n));
         text.textContent = verse.text + " ";
         paragraph.appendChild(text);
         var mark = document.createElement("span");
@@ -3255,6 +3430,14 @@ APP:STYLES
         surahPaint(body, verses);
         if (state) state.hidden = true;
         done = true;
+        if (restoreChapter === Number(chapter) && restoreAyah >= 1) {
+          var aim = restoreAyah;
+          restoreChapter = 0;
+          restoreAyah = 0;
+          setTimeout(function () { scrollToAyah(Number(chapter), aim); }, 80);
+        } else {
+          setTimeout(trackScroll, 220);
+        }
       };
       var loadSurah = function () {
         if (busy || done) return;
@@ -3290,6 +3473,9 @@ APP:STYLES
       if (retry) retry.addEventListener("click", function () { loadSurah(); });
       door.addEventListener("toggle", function () {
         if (!door.open) return;
+        if (!(restoreChapter === Number(chapter) && restoreAyah >= 1)) {
+          rememberPosition(chapter, 1, true);
+        }
         var stored = surahStored(chapter);
         if (stored) { reveal(stored); return; }
         loadSurah();
@@ -3299,6 +3485,12 @@ APP:STYLES
         if (ready) reveal(ready);
       }
     });
+    var startChapter = restoreChapter;
+    var startAyah = restoreAyah;
+    if (startChapter >= 1 && startAyah >= 1) {
+      paintResume(startChapter, startAyah);
+      setTimeout(function () { jumpToRead(startChapter, startAyah); }, 30);
+    }
   }
 
   var jannahPanel = one("[data-jannah]");
