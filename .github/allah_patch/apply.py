@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-import json, pathlib, sys
+import gzip, json, pathlib, sys
 
-payload = json.loads(pathlib.Path('.github/allah_patch/payload.json').read_text(encoding='utf-8'))
+payload = json.loads(gzip.decompress(pathlib.Path('.github/allah_patch/payload.json.gz').read_bytes()).decode('utf-8'))
 path = pathlib.Path('library-lillah/index.html')
 s = path.read_text(encoding='utf-8')
 for i, pair in enumerate(payload['replacements']):
