@@ -67,14 +67,22 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Generate signing keystore
+      - name: Load signing keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.LILLAH_KEYSTORE_B64 }}
         run: |
-          keytool -genkeypair -v \
-            -keystore "$RUNNER_TEMP/lillah-release.keystore" \
-            -alias "$KEY_ALIAS" \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" \
-            -dname "CN=Lillah Namdi, OU=Lillah, O=Lillah, L=Aden, C=YE"
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/lillah-release.keystore"
+            echo "using stored release keystore"
+          else
+            echo "stored keystore missing, generating a temporary one"
+            keytool -genkeypair -v \
+              -keystore "$RUNNER_TEMP/lillah-release.keystore" \
+              -alias "$KEY_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" \
+              -dname "CN=Lillah Namdi, OU=Lillah, O=Lillah, L=Aden, C=YE"
+          fi
           echo "KEYSTORE_PATH=$RUNNER_TEMP/lillah-release.keystore" >> "$GITHUB_ENV"
 
       - name: Build release APK
