@@ -1,0 +1,125 @@
+name: tmp-home-reorder
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply home tile order changes
+        run: |
+          python3 - <<'PY'
+          import re, pathlib
+
+          idx = pathlib.Path('index.html')
+          s = idx.read_text(encoding='utf-8')
+
+          def section_inner(text, title, pattern):
+              m = re.search(pattern, text, re.S)
+              if not m:
+                  raise SystemExit('SECTION NOT FOUND: ' + title)
+              return m
+
+          def tags_in(inner):
+              return re.findall(r'<a\b[^>]*>.*?</a>', inner, re.S)
+
+          def href_of(t):
+              m = re.search(r'href="([^"]+)"', t)
+              return m.group(1) if m else ''
+
+          def rebuild(inner, ordered):
+              first = inner.find('<a')
+              last = inner.rfind('</a>') + 4
+              if first == -1 or last == 3:
+                  raise SystemExit('no anchors in inner')
+              return inner[:first] + ''.join(ordered) + inner[last:]
+
+          # 1) زاد الإيمان: أول ثلاثة حياة الرسول، سنن مهجورة، منوعات إسلامية ثم البقية، وحذف تعلّم الصلاة
+          m = section_inner(s, 'زاد الإيمان', r'(<h2[^>]*>زاد الإيمان</h2>\s*<div class="tiles">)(.*?)(</div>)')
+          inner = m.group(2)
+          ts = tags_in(inner)
+          by_href = {}
+          order = []
+          for t in ts:
+              h = href_of(t)
+              by_href[h] = t
+              order.append(h)
+          print('ZAD BEFORE:', order)
+          if len(ts) != len(set(order)):
+              raise SystemExit('duplicate hrefs in zad')
+          first3 = ['/seerah', '/sunah-mahjurah', '/islamiyat']
+          for h in first3:
+              if h not in by_href:
+                  raise SystemExit('missing in zad: ' + h)
+          if '/learn-salah' not in by_href:
+              raise SystemExit('learn-salah tile not found on homepage')
+          learn_tile = by_href['/learn-salah']
+          rest = [h for h in order if h not in first3 and h != '/learn-salah']
+          new_order = first3 + rest
+          s = s[:m.start(2)] + rebuild(inner, [by_href[h] for h in new_order]) + s[m.end(2):]
+          print('ZAD AFTER:', new_order)
+          if len(new_order) != len(order) - 1:
+              raise SystemExit('unexpected zad count')
+
+          # 2) أذكار: الترتيب المطلوب بالضبط
+          want_adhkar = ['/adhkar?cat=sleep', '/adhkar?cat=wake', '/salah-adhkar', '/hisn', '/jannah', '/mushaf', '/checkin']
+          m2 = section_inner(s, 'أذكار', r'(<h2[^>]*>أذكار</h2>\s*<div class="tiles">)(.*?)(</div>)')
+          inner2 = m2.group(2)
+          ts2 = tags_in(inner2)
+          by_href2 = {}
+          order2 = []
+          for t in ts2:
+              h = href_of(t)
+              by_href2[h] = t
+              order2.append(h)
+          print('ADHKAR BEFORE:', order2)
+          if set(order2) != set(want_adhkar) or len(order2) != len(want_adhkar):
+              raise SystemExit('adhkar tiles mismatch: ' + str(order2))
+          s = s[:m2.start(2)] + rebuild(inner2, [by_href2[h] for h in want_adhkar]) + s[m2.end(2):]
+          print('ADHKAR AFTER:', want_adhkar)
+
+          if '/learn-salah' in s:
+              print('WARN learn-salah still referenced in index.html')
+
+          # كاش sw
+          s, n = re.subn(r'(/sw\.js\?v=)(\d+)', lambda mm: mm.group(1) + str(int(mm.group(2)) + 1), s)
+          print('sw bump index:', n)
+          if n < 1:
+              raise SystemExit('no sw.js?v= found in index.html')
+          idx.write_text(s, encoding='utf-8')
+
+          # 3) منوعات إسلامية: زر تعلّم الصلاة يفتح /learn-salah/
+          ip = pathlib.Path('islamiyat/index.html')
+          si = ip.read_text(encoding='utf-8')
+          mi = section_inner(si, 'islamiyat-list', r'(<section[^>]*data-islamiyat-list[^>]*>.*?<div class="tiles">)(.*?)(</div>)')
+          inner_i = mi.group(2)
+          print('ISLAMIYAT BEFORE:', [href_of(t) for t in tags_in(inner_i)])
+          if 'href="/learn-salah"' in inner_i:
+              print('learn-salah already in islamiyat')
+          else:
+              stripped = inner_i.rstrip()
+              tail = inner_i[len(stripped):]
+              new_inner_i = stripped + '\n    ' + learn_tile + tail
+              si = si[:mi.start(2)] + new_inner_i + si[mi.end(2):]
+          if si.count('href="/learn-salah"') != 1:
+              raise SystemExit('learn-salah count in islamiyat != 1')
+          print('ISLAMIYAT AFTER:', [href_of(t) for t in tags_in(section_inner(si, 'islamiyat-list', r'(<section[^>]*data-islamiyat-list[^>]*>.*?<div class="tiles">)(.*?)(</div>)').group(2))])
+          si, n2 = re.subn(r'(/sw\.js\?v=)(\d+)', lambda mm: mm.group(1) + str(int(mm.group(2)) + 1), si)
+          print('sw bump islamiyat:', n2)
+          if n2 < 1:
+              raise SystemExit('no sw.js?v= found in islamiyat')
+          ip.write_text(si, encoding='utf-8')
+          print('PATCH DONE')
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git add index.html islamiyat/index.html
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "ترتيب أزرار «زاد الإيمان» و«أذكار» في الرئيسية ونقل زر «تعلّم الصلاة» إلى «منوعات إسلامية» [skip ci]"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break || sleep 5; done
