@@ -44,9 +44,7 @@ jobs:
             yes | "$TOOLS/sdkmanager" "platforms;android-35" "build-tools;35.0.0" > /dev/null
           fi
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
-+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
--          echo "$GITHUB_ENV" > /dev/null || true
-
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
           echo "$SDK/build-tools/35.0.0" >> "$GITHUB_PATH"
           ls "$SDK/platforms"
 
@@ -85,7 +83,7 @@ jobs:
       - name: Verify signed APK
         run: |
           set -e
-          APK=android/app/build/outputs/apk/release/app-release.apj
+          APK=android/app/build/outputs/apk/release/app-release.apk
           BT="$ANDROID_HOME/build-tools/35.0.0"
           test -f "$APK"
           "$BT/apksigner" verify --verbose --print-certs "$APK"
