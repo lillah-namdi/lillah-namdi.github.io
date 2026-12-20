@@ -25,12 +25,17 @@ jobs:
           open('/tmp/icon.jpg','wb').write(data)
           print('decoded', len(data))
           PY
-          if command -v convert >/dev/null; then
-            convert /tmp/icon.jpg -resize 512x512! icon-512.png
-            convert /tmp/icon.jpg -resize 192x192! icon-192.png
+          if command -v ffmpeg >/dev/null; then
+            ffmpeg -y -loglevel error -i /tmp/icon.jpg -vf scale=512:512 icon-512.png
+            ffmpeg -y -loglevel error -i /tmp/icon.jpg -vf scale=192:192 icon-192.png
           else
-            magick /tmp/icon.jpg -resize 512x512! icon-512.png
-            magick /tmp/icon.jpg -resize 192x192! icon-192.png
+            python3 -m pip install --quiet --break-system-packages pillow
+            python3 - <<'PY'
+          from PIL import Image
+          im = Image.open('/tmp/icon.jpg').convert('RGB')
+          im.resize((512,512), Image.LANCZOS).save('icon-512.png')
+          im.resize((192,192), Image.LANCZOS).save('icon-192.png')
+          PY
           fi
           ls -l icon-512.png icon-192.png
           file icon-512.png icon-192.png
