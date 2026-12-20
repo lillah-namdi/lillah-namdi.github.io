@@ -1,0 +1,43 @@
+name: patch-home-prayer
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch home prayer card to follow saved city
+        run: |
+          python3 - <<'PY'
+          p = "index.html"
+          s = open(p, encoding="utf-8").read()
+          a = '  var prayerNode = one("[data-prayer-json]");'
+          b = '\n  var dial = one("[data-qibla]");'
+          assert s.count(a) == 1 and s.count(b) == 1, (s.count(a), s.count(b))
+          i = s.index(a)
+          j = s.index(b)
+          block = open(".github/home-prayer-block.txt", encoding="utf-8").read().rstrip("\n")
+          assert "var PRAYER_CITIES = [" in block and "syncPrayerCity" in block
+          if "var PRAYER_CITIES = [" in s[i:j]:
+              print("already patched")
+          else:
+              out = s[:i] + block + s[j:]
+              assert out.count(a) == 1 and out.count(b) == 1
+              open(p, "w", encoding="utf-8").write(out)
+              print("patched", len(out.encode()))
+          PY
+      - name: Commit patch and clean up helper files
+        run: |
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "Home: prayer card follows saved city [skip ci]"
+            git push
+          fi
+          git rm -f .github/home-prayer-block.txt .github/workflows/patch-home-prayer.yml || true
+          git commit -m "Remove home prayer patch helpers [skip ci]" || true
+          git push
