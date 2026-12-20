@@ -1,0 +1,37 @@
+name: rename-home-section
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/rename-home-section.yml'
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rename أقسام أخرى to زاد الإيمان
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('index.html')
+          s = p.read_text(encoding='utf-8')
+          old = '<h2 class="block-title">أقسام أخرى</h2>'
+          new = '<h2 class="block-title">زاد الإيمان</h2>'
+          assert s.count(old) == 1, s.count(old)
+          assert 'زاد الإيمان' not in s
+          out = s.replace(old, new)
+          assert out.count(new) == 1
+          p.write_text(out, encoding='utf-8')
+          print('ok', len(out))
+          PY
+      - name: Commit and remove this workflow
+        run: |
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git rm .github/workflows/rename-home-section.yml
+          git add index.html
+          git commit -m "Home: rename new section to زاد الإيمان [skip ci]"
+          git pull --rebase origin main || true
+          for i in 1 2 3; do git push origin HEAD:main && break; sleep 3; git pull --rebase origin main || true; done
