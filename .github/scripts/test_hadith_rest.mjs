@@ -67,7 +67,8 @@ for (let i = 0; i < 14; i++) {
   assert(info, 'manifest has ' + slug);
   const expectedCount = info.kind === 'official' ? info.books : info.books.length;
   setHash('library-' + itemId);
-  await waitFor('library-' + itemId, () => boxFor(itemId) && boxFor(itemId).children.length === expectedCount);
+  const wantLink = info.kind === 'official' ? '#kitab-' + slug + '-0' : '#kitab-' + slug + '-' + info.books[0].id;
+  await waitFor('library-' + itemId, () => boxFor(itemId) && boxFor(itemId).children.length === expectedCount && boxFor(itemId).children[0] && boxFor(itemId).children[0].getAttribute('href') === wantLink);
   assert(boxFor(itemId).children.length === expectedCount, slug + ' count ' + expectedCount);
   if (info.kind === 'official') {
     assert(rowTitle(boxFor(itemId).children[0]).startsWith('1. '), slug + ' chapter numbered');
@@ -88,19 +89,20 @@ for (let i = 0; i < 14; i++) {
   const firstCount = idx.chunks[0].chapters[0].count;
   assert(firstCount === firstChunk.s[0].h.length, slug + ' index count matches chunk');
   setHash('kitab-' + slug + '-0');
+  const wantHref0 = '#hadith-' + slug + '-0-0';
   await waitFor('kitab-' + slug + '-0', () => {
     const l = q('[data-hadith-book-view] [data-hadith-book-list]');
-    return !q('[data-hadith-book-view]').hidden && l && l.children.length === firstCount;
+    return !q('[data-hadith-book-view]').hidden && l && l.children.length === firstCount && l.children[0] && l.children[0].getAttribute('href') === wantHref0;
   });
   const rows = Array.from(q('[data-hadith-book-view] [data-hadith-book-list]').children);
-  assert(rows[0].getAttribute('href') === '#hadith-' + slug + '-0-0', slug + ' hadith href');
+  assert(rows[0].getAttribute('href') === wantHref0, slug + ' hadith href');
   assert(rowTitle(rows[0]).includes('الحديث ('), slug + ' row label');
   assert(q('[data-hadith-book-back]').getAttribute('href') === '#library-' + (10 + i), slug + ' back to collection');
   setHash('hadith-' + slug + '-0-0');
   await waitFor('hadith-' + slug + '-0-0', () => {
     const tv = q('[data-hadith-text-view]');
     const p = q('[data-hadith-text-p]');
-    return !tv.hidden && p && p.textContent.length > 20 && p.textContent !== 'جارٍ التحميل…';
+    return !tv.hidden && p && p.textContent.length > 20 && p.textContent !== 'جارٍ التحميل…' && q('[data-hadith-text-back]').getAttribute('href') === '#kitab-' + slug + '-0';
   });
   assert(q('[data-hadith-text-back]').getAttribute('href') === '#kitab-' + slug + '-0', slug + ' text back');
   assert(q('[data-hadith-meta]').textContent.includes('رقم الحديث'), slug + ' meta has number');
@@ -109,9 +111,10 @@ for (let i = 0; i < 14; i++) {
   setHash('kitab-' + slug + '-' + lastOrd);
   const lastChunk = idx.chunks[idx.chunks.length - 1];
   const lastCount = lastChunk.chapters[lastChunk.chapters.length - 1].count;
+  const wantLastHref = '#hadith-' + slug + '-' + lastOrd + '-0';
   await waitFor('kitab-' + slug + '-' + lastOrd, () => {
     const l = q('[data-hadith-book-view] [data-hadith-book-list]');
-    return !q('[data-hadith-book-view]').hidden && l && l.children.length === lastCount;
+    return !q('[data-hadith-book-view]').hidden && l && l.children.length === lastCount && l.children[0] && l.children[0].getAttribute('href') === wantLastHref;
   });
 }
 console.log('ok: all 9 official collections chapter/hadith flows + last chapters');
@@ -123,9 +126,10 @@ for (let i = 0; i < 14; i++) {
   if (info.kind === 'official') continue;
   const b = info.books[0];
   setHash('kitab-' + slug + '-' + b.id);
+  const wantBookHref = '#hadith-' + slug + '-' + b.id + '-0';
   await waitFor('kitab-' + slug + '-' + b.id, () => {
     const l = q('[data-hadith-book-view] [data-hadith-book-list]');
-    return !q('[data-hadith-book-view]').hidden && l && l.children.length === b.count;
+    return !q('[data-hadith-book-view]').hidden && l && l.children.length === b.count && l.children[0] && l.children[0].getAttribute('href') === wantBookHref;
   });
   const rows = Array.from(q('[data-hadith-book-view] [data-hadith-book-list]').children);
   assert(rows[0].getAttribute('href') === '#hadith-' + slug + '-' + b.id + '-0', slug + ' hadith href');
@@ -134,7 +138,7 @@ for (let i = 0; i < 14; i++) {
   await waitFor('hadith-' + slug + '-' + b.id + '-0', () => {
     const tv = q('[data-hadith-text-view]');
     const p = q('[data-hadith-text-p]');
-    return !tv.hidden && p && p.textContent.length > 20 && p.textContent !== 'جارٍ التحميل…';
+    return !tv.hidden && p && p.textContent.length > 20 && p.textContent !== 'جارٍ التحميل…' && q('[data-hadith-text-back]').getAttribute('href') === '#kitab-' + slug + '-' + b.id;
   });
   assert(q('[data-hadith-text-back]').getAttribute('href') === '#kitab-' + slug + '-' + b.id, slug + ' text back');
 }
@@ -146,7 +150,7 @@ await waitFor('library-4', () => boxFor(4) && boxFor(4).children.length === 57);
 setHash('kitab-muslim-1');
 await waitFor('kitab-muslim-1', () => {
   const l = q('[data-hadith-book-view] [data-hadith-book-list]');
-  return !q('[data-hadith-book-view]').hidden && l && l.children.length === 439;
+  return !q('[data-hadith-book-view]').hidden && l && l.children.length === 439 && l.children[0] && l.children[0].getAttribute('href') === '#hadith-muslim-1-0';
 });
 console.log('ok: existing muslim flow unchanged (57 books, 439 hadiths)');
 
