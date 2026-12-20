@@ -1,0 +1,181 @@
+name: add-zakat-buttons
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/add-zakat-buttons.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Add Zakat rows and empty pages
+        run: |
+          python3 - <<'PY'
+          # -*- coding: utf-8 -*-
+          import re, html
+
+          TITLES = [
+              "زكاة النقدين",
+              "ضم النقدين",
+              "زكاة الحلى",
+              "زكاة التجارة",
+              "زكاة الزروع والثمار",
+              "زكاة الحيوان",
+              "ما لا يؤخذ في الزكاة",
+              "زكاة الفصلان والعجول والحملان",
+              "ما جاء في الجمع والتفريق",
+              "زكاة الركاز والمعدن",
+              "المال المستفاد",
+              "وجوب الزكاة في الذمة لا في عين المال",
+              "هلاك المال بعد وجوب الزكاة وقبل الأداء",
+              "ضياع الزكاة بعد عزلها",
+              "تأخير الزكاة لا يسقطها",
+              "دفع القيمة بدل العين",
+              "الزكاة في المال المشترك",
+              "الفرار من الزكاة",
+              "مصارف الزكاة",
+              "هل يعطى القوي المكتسب من الزكاة؟",
+              "المالك الذي لا يجد ما يفي بكفايته",
+              "من الذي يقوم بتوزيع الزكاة",
+              "إعطاء الزكاة للحكومات المعاصرة",
+              "استحباب اعطاء الصدقة للصالحين",
+              "استحباب اعطاء الزكاة للزوج والاقارب",
+              "اعطاء طلبة العلم من الزكاة دون العباد",
+              "اظهار الصدقة",
+              "زكاة الفطر",
+              "صدقة التطوع",
+              "أولى الناس بالصدقة",
+              "التصدق بالحرام",
+              "جواز الصدقة على الذمي والحربي",
+              "الصدقة على الحيوان",
+              "الصدقة الجارية",
+              "شكر المعروف",
+          ]
+
+          assert len(TITLES) == 35
+          assert len(set(TITLES)) == 35
+
+          p = "library-lillah/index.html"
+          s = open(p, encoding="utf-8").read()
+          if 'data-zakat-page' in s or 'data-zakat-list' in s:
+              print("already patched; nothing to do")
+              raise SystemExit(0)
+
+          # Locate zakat section (fiqh page whose h1 is الزكاة)
+          m = re.search(r'<section class="full" data-fiqh-page="(\d+)" hidden>(.*?)</section>', s, re.S)
+          secs = list(re.finditer(r'<section class="full" data-fiqh-page="(\d+)" hidden>(.*?)</section>', s, re.S))
+          zsec = None
+          for mm in secs:
+              if '<h1>الزكاة</h1>' in mm.group(2):
+                  zsec = mm
+                  break
+          assert zsec is not None
+          znum = zsec.group(1)
+          print("zakat fiqh page =", znum)
+          assert '<div class="fiqh-list"' not in zsec.group(2)
+
+          rows = []
+          for i, t in enumerate(TITLES, 1):
+              rows.append(
+                  '    <a class="fiqh-row" href="#zakat-%d"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">%s</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>'
+                  % (i, html.escape(t, quote=False))
+              )
+          list_html = '\n  <div class="fiqh-list" data-zakat-list>\n' + '\n'.join(rows) + '\n  </div>\n'
+
+          # Insert list before closing </section> of zakat section
+          zend = zsec.end()
+          close_idx = s.rfind('</section>', zsec.start(), zend)
+          assert close_idx > 0
+          new_s = s[:close_idx] + list_html + s[close_idx:]
+
+          # Append empty zakat pages right after the zakat fiqh section (which shifted)
+          zend2 = zsec.end() + len(list_html)
+          pages = []
+          for i, t in enumerate(TITLES, 1):
+              pages.append(
+                  '<section class="full" data-zakat-page="%d" hidden>\n'
+                  '  <div class="page-head">\n'
+                  '    <a class="back" href="#fiqh-%s"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>الزكاة</span></a>\n'
+                  '    <h1>%s</h1>\n'
+                  '  </div>\n'
+                  '</section>\n' % (i, znum, html.escape(t, quote=False))
+              )
+          new_s = new_s[:zend2] + '\n' + ''.join(pages) + new_s[zend2:]
+
+          # --- JS routing ---
+          def repl_once(text, old, new):
+              assert text.count(old) == 1, (text.count(old), old[:80])
+              return text.replace(old, new, 1)
+
+          # safety: tahara list untouched
+          assert s.count('href="#tahara-') == 27, s.count('href="#tahara-')
+          new_s = repl_once(new_s,
+              '  var taharaChapters = root.querySelectorAll("[data-tahara-page]");\n',
+              '  var taharaChapters = root.querySelectorAll("[data-tahara-page]");\n  var zakatChapters = root.querySelectorAll("[data-zakat-page]");\n')
+          new_s = repl_once(new_s,
+              '    var tChapter = null;\n',
+              '    var tChapter = null;\n    var zChapter = null;\n')
+          new_s = repl_once(new_s,
+              '    var taharaMatch = /^tahara-([0-9]+)$/.exec(hash);\n',
+              '    var taharaMatch = /^tahara-([0-9]+)$/.exec(hash);\n    var zakatMatch = /^zakat-([0-9]+)$/.exec(hash);\n')
+          new_s = repl_once(new_s,
+              '    } else if (bukhariMatch) {\n',
+              '    } else if (zakatMatch) {\n'
+              '      var zakatKey = zakatMatch[1];\n'
+              '      Array.prototype.forEach.call(zakatChapters, function (page) {\n'
+              '        if (!zChapter && page.getAttribute("data-zakat-page") === zakatKey) zChapter = page;\n'
+              '      });\n'
+              '    } else if (bukhariMatch) {\n')
+          new_s = repl_once(new_s,
+              'if (list) list.hidden = !!(chosen || chapter || tChapter || bChapter || mChapter || iChapter);',
+              'if (list) list.hidden = !!(chosen || chapter || tChapter || zChapter || bChapter || mChapter || iChapter);')
+          new_s = repl_once(new_s,
+              '    Array.prototype.forEach.call(taharaChapters, function (page) { page.hidden = page !== tChapter; });\n',
+              '    Array.prototype.forEach.call(taharaChapters, function (page) { page.hidden = page !== tChapter; });\n'
+              '    Array.prototype.forEach.call(zakatChapters, function (page) { page.hidden = page !== zChapter; });\n')
+          new_s = repl_once(new_s,
+              'if ((chosen || chapter || tChapter || bChapter || mChapter || iChapter) && window.scrollTo) window.scrollTo(0, 0);',
+              'if ((chosen || chapter || tChapter || zChapter || bChapter || mChapter || iChapter) && window.scrollTo) window.scrollTo(0, 0);')
+
+          open(p, "w", encoding="utf-8").write(new_s)
+
+          assert new_s.count('href="#tahara-') == 27
+          assert new_s.count('data-tahara-page="') == 27
+          # verify
+          chk = open(p, encoding="utf-8").read()
+          zsec2 = None
+          for mm in re.finditer(r'<section class="full" data-fiqh-page="(\d+)" hidden>(.*?)</section>', chk, re.S):
+              if '<h1>الزكاة</h1>' in mm.group(2):
+                  zsec2 = mm.group(2)
+          assert zsec2 is not None
+          assert 'data-zakat-list' in zsec2
+          rows_found = re.findall(r'href="#zakat-(\d+)"', zsec2)
+          assert rows_found == [str(i) for i in range(1, 36)], rows_found
+          assert 'data-tahara-list' not in zsec2
+          pages_found = re.findall(r'data-zakat-page="(\d+)" hidden', chk)
+          assert pages_found == [str(i) for i in range(1, 36)]
+          assert chk.count('data-zakat-page') == 37
+          assert len(re.findall(r'<span class="fiqh-title">', zsec2)) == 35
+          print("OK rows=35 pages=35 size", len(chk))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git add library-lillah/index.html
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "Add Zakat section buttons and empty pages [skip ci]"
+            for i in 1 2 3 4 5; do
+              git pull --rebase origin main >/dev/null 2>&1 || true
+              git push origin HEAD:main && break
+              sleep 5
+            done
+          fi
