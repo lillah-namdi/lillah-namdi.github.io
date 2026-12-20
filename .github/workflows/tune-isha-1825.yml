@@ -1,0 +1,49 @@
+name: tune-isha-1825
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Patch Sanaa Isha tune to 18:25
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request
+
+          OLD = '"0,0,0,0,0,8,0,35,0"'
+          NEW = '"0,0,0,0,0,8,0,-25,0"'
+          files = [".github/scripts/send-fcm.mjs", "index.html", "prayer/index.html"]
+          for rel in files:
+              s = open(rel, encoding="utf-8").read()
+              n = s.count(OLD)
+              assert n == 1, f"{rel}: expected 1 occurrence of old tune, found {n}"
+              s = s.replace(OLD, NEW)
+              if rel == ".github/scripts/send-fcm.mjs":
+                  old_c = "tune لصنعاء: المغرب +8 (17:45) والعشاء +35 (19:25)"
+                  new_c = "tune لصنعاء: المغرب +8 (17:45) والعشاء -25 (18:25)"
+                  assert s.count(old_c) == 1, "comment not found"
+                  s = s.replace(old_c, new_c)
+              open(rel, "w", encoding="utf-8").write(s)
+              print("patched", rel)
+
+          url = "https://api.aladhan.com/v1/timings/20-12-2026?latitude=15.3694&longitude=44.191&method=3&tune=0,0,0,0,0,8,0,-25,0"
+          data = json.load(urllib.request.urlopen(url, timeout=30))
+          t = data["data"]["timings"]
+          print("Aladhan 20-12-2026 Sanaa:", {k: t[k] for k in ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]})
+          assert t["Maghrib"].startswith("17:45"), t["Maghrib"]
+          assert t["Isha"].startswith("18:25"), t["Isha"]
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/scripts/send-fcm.mjs index.html prayer/index.html
+          git diff --cached --quiet && { echo "nothing changed"; exit 0; }
+          git commit -m "Sanaa tune: Isha 18:25 (-25) and Maghrib 17:45"
+          git pull --rebase origin main
+          git push origin HEAD:main
