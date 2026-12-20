@@ -1,0 +1,66 @@
+name: add-salah-adhkar
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Salah adhkar page
+        run: |
+          python3 - <<'PY'
+          import os, re, sys, base64, json
+          SRC = "sunah-mahjurah/index.html"
+          OUT = "salah-adhkar/index.html"
+          ITEMS = [tuple(x) for x in json.loads(base64.b64decode("W1si2KPZjtiz2ZLZgNiq2Y7YutmS2YHZkNix2Y8g2KfZhNmE2YfYjCDYo9mO2LPZktmA2KrZjti62ZLZgdmQ2LHZjyDYp9mE2YTZh9iMINij2Y7Ys9mS2YDYqtmO2LrZktmB2ZDYsdmPINin2YTZhNmHLiIsIDFdLCBbItin2YTZhNmR2YfZj9mA2YXZkdmOINij2Y7ZhtmS2YDYqtmOINin2YTYs9mR2Y7ZhNin2YXZjyDYjCDZiNmO2YXZkNmA2YbZktmD2Y4g2KfZhNiz2ZHZjtmE2KfZhSDYjCDYqtmO2KjYp9ix2Y7Zg9mS2KrZjiDZitinINiw2Kcg2KfZhNis2Y7ZgNmE2KfZhNmQINmI2Y7Yp9mE2KXZkNmD2ZLZgNix2KfZhSAuIiwgMV0sIFsi2YTZjtinINil2ZDZhNmO2YfZjiDYpdmQ2YTZkdmO2Kcg2KfZhNmE2ZHZjtmH2Y8g2YjZjtit2ZLYr9mO2YfZjyDZhNmO2Kcg2LTZjtix2ZDZitmD2Y4g2YTZjtmH2Y8g2YTZjtmH2Y8g2KfZhNmS2YXZj9mE2ZLZg9mPINmI2Y7ZhNmO2YfZjyDYp9mE2ZLYrdmO2YXZitiv2Y8g2YjZjtmH2Y/ZiNmOINi52Y7ZhNmO2Ykg2YPZj9mE2ZHZkCDYtNmO2YrZktih2Y0g2YLZjtiv2ZDZitix2Ywg2KfZhNmE2ZHZjtmH2Y/ZhdmR2Y4g2YTZjtinINmF2Y7Yp9mG2ZDYudmOINmE2ZDZhdmO2Kcg2KPZjti52ZLYt9mO2YrZktiq2Y4g2YjZjtmE2Y7YpyDZhdmP2LnZkti32ZDZitmOINmE2ZDZhdmO2Kcg2YXZjtmG2Y7YudmS2KrZjiDZiNmO2YTZjtinINmK2Y7ZhtmS2YHZjti52Y8g2LDZjtinINin2YTZktis2Y7Yr9mR2ZAg2YXZkNmG2ZLZg9mOINin2YTZktis2Y7Yr9mR2Y8iLCAxXSwgWyLZhNinINil2YTZhyDYpdmE2Kcg2KfZhNmE2Ycg2YjYrdiv2Ycg2YTYpyDYtNix2YrZgyDZhNmH2IzZhNmHINin2YTZhdmE2YMg2YjZhNmHINin2YTYrdmF2K8g2YjZh9mIINi52YTZiSDZg9mEINi02KYg2YLYr9mK2LHYjNmE2Kcg2K3ZiNmEINmI2YTYpyDZgtmI2Kkg2KXZhNinINio2KfZhNmE2YfYjNmE2Kcg2KXZhNmHINil2YTYpyDYp9mE2YTZh9iM2YjZhNinINmG2LnYqNivINil2YTYpyDYpdmK2KfZhyDYjCDZhNmHINin2YTZhti52YXYqSDZiNmE2Ycg2KfZhNmB2LbZhCDYjNmI2YTZhyDYp9mE2KvZhtin2KEg2KfZhNit2LPZhtiM2YTYpyDYpdmE2Ycg2KXZhNinINin2YTZhNmHINmF2K7ZhNi12YrZhiDZhNmHINin2YTYr9mK2YYg2YjZhNmIINmD2LHZhyDYp9mE2YPYp9mB2LHZiNmGIiwgMV0sIFsi2LPYqNit2KfZhiDYp9mE2YTZhyIsIDMzXSwgWyLYp9mE2K3ZhdivINmE2YTZhyIsIDMzXSwgWyLYp9mE2YTZhyDYo9mD2KjYsSIsIDMzXSwgWyLZhNinINil2YTZhyDYpdmE2Kcg2KfZhNmE2Ycg2YjYrdmA2K/ZhyDZhNinINi02LHZitmDINmE2YfYjCDZhNmHINin2YTZhdmE2YMg2YjZhNmHINin2YTYrdmF2K/YjCDZiNmH2Ygg2LnZhNmJINmD2YQg2LTZitihINmC2YDYr9mK2LEiLCAxXSwgWyJ7INin2YTZhNmR2YfZjyDZhNin2Y4g2KXZkNmE2Y7ZgNmH2Y4g2KXZkNmE2KfZkdmOINmH2Y/ZiNmOINin2YTZktit2Y7ZitmR2Y8g2KfZhNmS2YLZjtmK2ZHZj9mI2YXZjyDZhNin2Y4g2KrZjtij2ZLYrtmP2LDZj9mH2Y8g2LPZkNmG2Y7YqdmMINmI2Y7ZhNin2Y4g2YbZjtmI2ZLZhdmMINmE2ZHZjtmH2Y8g2YXZjtinINmB2ZDZiiDYp9mE2LPZkdmO2YXZjtin2YjZjtin2KrZkCDZiNmO2YXZjtinINmB2ZDZiiDYp9mE2KPZjtix2ZLYttmQINmF2Y7ZhiDYsNmO2Kcg2KfZhNmR2Y7YsNmQ2Yog2YrZjti02ZLZgdmO2LnZjyDYudmQ2YbZktiv2Y7Zh9mPINil2ZDZhNin2ZHZjiDYqNmQ2KXZkNiw2ZLZhtmQ2YfZkCDZitmO2LnZktmE2Y7ZhdmPINmF2Y7YpyDYqNmO2YrZktmG2Y4g2KPZjtmK2ZLYr9mQ2YrZh9mQ2YXZkiDZiNmO2YXZjtinINiu2Y7ZhNmS2YHZjtmH2Y/ZhdmSINmI2Y7ZhNin2Y4g2YrZj9it2ZDZiti32Y/ZiNmG2Y4g2KjZkNi02Y7ZitmS2KHZjSDZhdmR2ZDZhtmSINi52ZDZhNmS2YXZkNmH2ZAg2KXZkNmE2KfZkdmOINio2ZDZhdmO2Kcg2LTZjtin2KEg2YjZjtiz2ZDYudmOINmD2Y/YsdmS2LPZkNmK2ZHZj9mH2Y8g2KfZhNiz2ZHZjtmF2Y7Yp9mI2Y7Yp9iq2ZAg2YjZjtin2YTYo9mO2LHZkti22Y4g2YjZjtmE2KfZjiDZitmO2KTZj9mI2K/Zj9mH2Y8g2K3ZkNmB2ZLYuNmP2YfZj9mF2Y7YpyDZiNmO2YfZj9mI2Y4g2KfZhNmS2LnZjtmE2ZDZitmR2Y8g2KfZhNmS2LnZjti42ZDZitmF2Y8gfSDYudmC2Kgg2YPZhCDYtdmE2KfYqSIsIDFdLCBbItio2LPZhSDYp9mE2YTZhyDYp9mE2LHYrdmF2YYg2KfZhNix2K3ZitmFeyDZgtmP2YTZkiDZh9mP2YjZjiDYp9mE2YTZkdmO2YfZjyDYo9mO2K3Zjtiv2Ywq2KfZhNmE2ZHZjtmH2Y8g2KfZhNi12ZHZjtmF2Y7Yr9mPKtmE2Y7ZhdmSINmK2Y7ZhNmQ2K/ZkiDZiNmO2YTZjtmF2ZIg2YrZj9mI2YTZjtiv2ZIgKiDZiNmO2YTZjtmF2ZIg2YrZjtmD2Y/ZhiDZhNmR2Y7Zh9mPINmD2Y/ZgdmP2YjYp9mLINij2Y7YrdmO2K/ZjH0iLCAzXSwgWyLYqNiz2YUg2KfZhNmE2Ycg2KfZhNix2K3ZhdmGINin2YTYsdit2YrZhSB72YLZj9mE2ZIg2KPZjti52Y/ZiNiw2Y8g2KjZkNix2Y7YqNmR2ZAg2KfZhNmS2YHZjtmE2Y7ZgtmQICog2YXZkNmGINi02Y7YsdmR2ZAg2YXZjtinINiu2Y7ZhNmO2YLZjiAq2YjZjtmF2ZDZhiDYtNmO2LHZkdmQINi62Y7Yp9iz2ZDZgtmNINil2ZDYsNmO2Kcg2YjZjtmC2Y7YqNmOICog2YjZjtmF2ZDZhiDYtNmO2LHZkdmQINin2YTZhtmR2Y7ZgdmR2Y7Yp9ir2Y7Yp9iq2ZAg2YHZkNmKINin2YTZkti52Y/ZgtmO2K/ZkCAqINmI2Y7ZhdmQ2YYg2LTZjtix2ZHZkCDYrdmO2KfYs9mQ2K/ZjSDYpdmQ2LDZjtinINit2Y7Ys9mO2K/ZjiB9IiwgM10sIFsi2KjYs9mFINin2YTZhNmHINin2YTYsdit2YXZhiDYp9mE2LHYrdmK2YV7INmC2Y/ZhNmSINij2Y7YudmP2YjYsNmPINio2ZDYsdmO2KjZkdmQINin2YTZhtmR2Y7Yp9iz2ZAgKiDZhdmO2YTZkNmD2ZAg2KfZhNmG2ZHZjtin2LPZkCAqINil2ZDZhNmO2YfZkCDYp9mE2YbZkdmO2KfYs9mQICrZhdmQ2YYg2LTZjtix2ZHZkCDYp9mE2ZLZiNmO2LPZktmI2Y7Yp9iz2ZAg2KfZhNmS2K7ZjtmG2ZHZjtin2LPZkCAqINin2YTZkdmO2LDZkNmKINmK2Y/ZiNmO2LPZktmI2ZDYs9mPINmB2ZDZiiDYtdmP2K/Zj9mI2LHZkCDYp9mE2YbZkdmO2KfYs9mQICog2YXZkNmG2Y4g2KfZhNmS2KzZkNmG2ZHZjtip2ZAg2YjZjtin2YTZhtmR2Y7Yp9iz2ZAgfSIsIDNdLCBbItmE2Kcg2KXZhNmHINil2YTYpyDYp9mE2YTZhyDZiNit2K/ZhyDZhNinINi02LHZitmDINmE2Ycg2Iwg2YTZhyDYp9mE2YXZhNmDINmI2YTZhyDYp9mE2K3ZhdivINiMINmK2K3ZitmKINmI2YrZhdmK2Kog2YjZh9mIINi52YTZiSDZg9mEINi02KYg2YLYr9mK2LEiLCAxMF0sIFsi2KfZhNmE2YfZhSDYpdmG2Yog2KPYs9ij2YTZgyDYudmE2YXYp9mLINmG2KfZgdi52KfZiyDYjCDZiNix2LLZgtin2Ysg2LfZitio2KfZiyDYjCDZiNi52YXZhNin2Ysg2YXYqtmC2KjZhNin2YsiLCAxXSwgWyLYp9mE2YTZh9mFINij2KzYsdmG2Yog2YXZhiDYp9mE2YbYp9ixIiwgN10sIFsi2KfZhNmE2YfZhSDYo9i52YbZiiDYudmE2Yog2LDZg9ix2YMg2YjYtNmD2LHZgyDZiNit2LPZhiDYudio2KfYr9iq2YMiLCAxXV0=").decode("utf-8"))]
+          AR = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"
+          def ar(n):
+              return "".join(AR[int(c)] for c in str(n))
+          cards = []
+          for i, (text, target) in enumerate(ITEMS, 1):
+              cards.append(
+                  '<article class="dhikr" data-dhikr="sp%d" data-target="%d">\n'
+                  '  <p class="dhikr-text">%s</p>\n'
+                  '  <div class="dhikr-foot">\n'
+                  '    <button type="button" class="count-btn" data-count data-done="0">%s / %s</button>\n'
+                  '    <div class="tools"><button type="button" class="tool" data-copy aria-label="\u0646\u0633\u062e \u0627\u0644\u0646\u0635"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-copy"></use></svg></button></div>\n'
+                  '  </div>\n'
+                  '</article>' % (i, target, text, ar(0), ar(target))
+              )
+          body = (
+              '<div class="full">\n'
+              '  <div class="page-head">\n'
+              '    <a class="back" href="/"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>\u0644\u0650\u0644\u0647 \u0646\u0645\u0636\u064a</span></a>\n'
+              '    <h1>\u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0635\u0644\u0627\u0629</h1>\n'
+              '  </div>\n'
+              '  <div class="dhikr-list">\n'
+              + "\n".join(cards) +
+              '\n  </div>\n'
+              '</div>'
+          )
+          html = open(SRC, encoding="utf-8").read()
+          html = html.replace("\u0633\u0646\u0646 \u0645\u0647\u062c\u0648\u0631\u0629 \u2014 \u0644\u0650\u0644\u0647 \u0646\u0645\u0636\u064a", "\u0623\u0630\u0643\u0627\u0631 \u0627\u0644\u0635\u0644\u0627\u0629 \u2014 \u0644\u0650\u0644\u0647 \u0646\u0645\u0636\u064a")
+          html = html.replace('<div class="screen" data-sunah-page>', '<div class="screen">')
+          marker_start = '<div class="screen">'
+          i = html.find(marker_start)
+          assert i != -1
+          content_start = i + len(marker_start)
+          marker_end = '</div><nav class="tabbar"'
+          j = html.find(marker_end)
+          assert j != -1, "end marker not found"
+          html = html[:content_start] + "\n" + body + "\n" + html[j:]
+          os.makedirs(os.path.dirname(OUT), exist_ok=True)
+          open(OUT, "w", encoding="utf-8").write(html)
+          print("wrote", OUT, len(html), "chars;", html.count('class="dhikr"'), "dhikr cards")
+          PY
+      - name: Commit
+        run: |
+          git config user.name pally
+          git config user.email pally@users.noreply.github.com
+          git add salah-adhkar/index.html
+          git commit -m "Add Salah adhkar page [skip ci]" || true
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push && break || sleep 5
+          done
