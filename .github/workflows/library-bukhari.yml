@@ -18,105 +18,106 @@ jobs:
         run: |
           python3 - <<'PY'
 
-import base64, json
-from pathlib import Path
+          import base64, json
+          from pathlib import Path
 
-BUKHARI = "\u0635\u062d\u064a\u062d \u0627\u0644\u0628\u062e\u0627\u0631\u064a"
+          BUKHARI = "\u0635\u062d\u064a\u062d \u0627\u0644\u0628\u062e\u0627\u0631\u064a"
 
-p = Path("library-lillah/index.html")
-s = p.read_text(encoding="utf-8")
+          p = Path("library-lillah/index.html")
+          s = p.read_text(encoding="utf-8")
 
-if "data-bukhari-list" in s:
-    print("already patched")
-    raise SystemExit(0)
+          if "data-bukhari-list" in s:
+              print("already patched")
+              raise SystemExit(0)
 
-chapters = json.loads(base64.b64decode("WyLZg9iq2KfYqCDYqNiv2KEg2KfZhNmI2K3ZiiIsICLZg9iq2KfYqCDYp9mE2KXZitmF2KfZhiIsICLZg9iq2KfYqCDYp9mE2LnZhNmFIiwgItmD2KrYp9ioINin2YTZiNi22YjYoSIsICLZg9iq2KfYqCDYp9mE2LrYs9mEIiwgItmD2KrYp9ioINin2YTYrdmK2LYiLCAi2YPYqtin2Kgg2KfZhNiq2YrZhdmFIiwgItmD2KrYp9ioINin2YTYtdmE2KfYqSIsICLZg9iq2KfYqCDZhdmI2KfZgtmK2Kog2KfZhNi12YTYp9ipIiwgItmD2KrYp9ioINin2YTYo9iw2KfZhiIsICLZg9iq2KfYqCDYp9mE2KzZhdi52KkiLCAi2YPYqtin2Kgg2LXZhNin2Kkg2KfZhNiu2YjZgSIsICLZg9iq2KfYqCDYp9mE2LnZitiv2YrZhiIsICLZg9iq2KfYqCDYp9mE2YjYqtixIiwgItmD2KrYp9ioINin2YTYp9iz2KrYs9mC2KfYoSIsICLZg9iq2KfYqCDYp9mE2YPYs9mI2YEiLCAi2YPYqtin2Kgg2LPYrNmI2K8g2KfZhNmC2LHYotmGIiwgItmD2KrYp9ioINiq2YLYtdmK2LEg2KfZhNi12YTYp9ipIiwgItmD2KrYp9ioINin2YTYqtmH2KzYryIsICLZg9iq2KfYqCDZgdi22YQg2KfZhNi12YTYp9ipIiwgItmD2KrYp9ioINin2YTYudmF2YQg2YHZiiDYp9mE2LXZhNin2KkiLCAi2YPYqtin2Kgg2KfZhNiz2YfZiCIsICLZg9iq2KfYqCDYp9mE2KzZhtin2KbYsiIsICLZg9iq2KfYqCDYp9mE2LLZg9in2KkiLCAi2YPYqtin2Kgg2KfZhNit2KwiLCAi2YPYqtin2Kgg2KfZhNi52YXYsdipIiwgItmD2KrYp9ioINin2YTZhdit2LXYsSIsICLZg9iq2KfYqCDYrNiy2KfYoSDYp9mE2LXZitivIiwgItmD2KrYp9ioINmB2LbYp9im2YQg2KfZhNmF2K/ZitmG2KkiLCAi2YPYqtin2Kgg2KfZhNi12YjZhSIsICLZg9iq2KfYqCDYtdmE2KfYqSDYp9mE2KrYsdin2YjZititIiwgItmD2KrYp9ioINmB2LbZhCDZhNmK2YTYqSDYp9mE2YLYr9ixIiwgItmD2KrYp9ioINin2YTYp9i52KrZg9in2YEiLCAi2YPYqtin2Kgg2KfZhNio2YrZiNi5IiwgItmD2KrYp9ioINin2YTYs9mE2YUiLCAi2YPYqtin2Kgg2KfZhNi02YHYudipIiwgItmD2KrYp9ioINin2YTYpdis2KfYsdipIiwgItmD2KrYp9ioINin2YTYrdmI2KfZhNin2KoiLCAi2YPYqtin2Kgg2KfZhNmD2YHYp9mE2KkiLCAi2YPYqtin2Kgg2KfZhNmI2YPYp9mE2KkiLCAi2YPYqtin2Kgg2KfZhNmF2LLYp9ix2LnYqSIsICLZg9iq2KfYqCDYp9mE2YXYs9in2YLYp9ipIiwgItmD2KrYp9ioINin2YTYp9iz2KrZgtix2KfYtiIsICLZg9iq2KfYqCDYp9mE2K7YtdmI2YXYp9iqIiwgItmD2KrYp9ioINin2YTZhNmC2LfYqSIsICLZg9iq2KfYqCDYp9mE2YXYuNin2YTZhSIsICLZg9iq2KfYqCDYp9mE2LTYsdmD2KkiLCAi2YPYqtin2Kgg2KfZhNix2YfZhiIsICLZg9iq2KfYqCDYp9mE2LnYqtmCIiwgItmD2KrYp9ioINin2YTZhdmD2KfYqtioIiwgItmD2KrYp9ioINin2YTZh9io2KkiLCAi2YPYqtin2Kgg2KfZhNi02YfYp9iv2KfYqiIsICLZg9iq2KfYqCDYp9mE2LXZhNitIiwgItmD2KrYp9ioINin2YTYtNix2YjYtyIsICLZg9iq2KfYqCDYp9mE2YjYtdin2YrYpyIsICLZg9iq2KfYqCDYp9mE2KzZh9in2K8iLCAi2YPYqtin2Kgg2YHYsdi2INin2YTYrtmF2LMiLCAi2YPYqtin2Kgg2KfZhNis2LLZitipIiwgItmD2KrYp9ioINio2K/YoSDYp9mE2K7ZhNmCIiwgItmD2KrYp9ioINij2K3Yp9iv2YrYqyDYp9mE2KPZhtio2YrYp9ihIiwgItmD2KrYp9ioINin2YTZhdmG2KfZgtioIiwgItmD2KrYp9ioINmB2LbYp9im2YQg2KfZhNi12K3Yp9io2KkiLCAi2YPYqtin2Kgg2YXZhtin2YLYqCDYp9mE2KPZhti12KfYsSIsICLZg9iq2KfYqCDYp9mE2YXYutin2LLZiiIsICLZg9iq2KfYqCDYp9mE2KrZgdiz2YrYsSIsICLZg9iq2KfYqCDZgdi22KfYptmEINin2YTZgtix2KLZhiIsICLZg9iq2KfYqCDYp9mE2YbZg9in2K0iLCAi2YPYqtin2Kgg2KfZhNi32YTYp9mCIiwgItmD2KrYp9ioINin2YTZhtmB2YLYp9iqIiwgItmD2KrYp9ioINin2YTYo9i32LnZhdipIiwgItmD2KrYp9ioINin2YTYudmC2YrZgtipIiwgItmD2KrYp9ioINin2YTYsNio2KfYptitIiwgItmD2KrYp9ioINin2YTYo9i22KfYrdmKIiwgItmD2KrYp9ioINin2YTYo9i02LHYqNipIiwgItmD2KrYp9ioINin2YTZhdix2LbZiSIsICLZg9iq2KfYqCDYp9mE2LfYqCIsICLZg9iq2KfYqCDYp9mE2YTYqNin2LMiLCAi2YPYqtin2Kgg2KfZhNij2K/YqCIsICLZg9iq2KfYqCDYp9mE2KfYs9iq2KbYsNin2YYiLCAi2YPYqtin2Kgg2KfZhNiv2LnZiNin2KoiLCAi2YPYqtin2Kgg2KfZhNix2YLYp9mCIiwgItmD2KrYp9ioINin2YTZgtiv2LEiLCAi2YPYqtin2Kgg2KfZhNij2YrZhdin2YYg2YjYp9mE2YbYsNmI2LEiLCAi2YPYqtin2Kgg2YPZgdin2LHYp9iqINin2YTYo9mK2YXYp9mGIiwgItmD2KrYp9ioINin2YTZgdix2KfYpti2IiwgItmD2KrYp9ioINin2YTYrdiv2YjYryIsICLZg9iq2KfYqCDYp9mE2YXYrdin2LHYqNmK2YYiLCAi2YPYqtin2Kgg2KfZhNiv2YrYp9iqIiwgItmD2KrYp9ioINin2LPYqtiq2KfYqNipINin2YTZhdix2KrYr9mK2YYiLCAi2YPYqtin2Kgg2KfZhNil2YPYsdin2YciLCAi2YPYqtin2Kgg2KfZhNit2YrZhCIsICLZg9iq2KfYqCDYp9mE2KrYudio2YrYsSIsICLZg9iq2KfYqCDYp9mE2YHYqtmGIiwgItmD2KrYp9ioINin2YTYo9it2YPYp9mFIiwgItmD2KrYp9ioINin2YTYqtmF2YbZiSIsICLZg9iq2KfYqCDYo9iu2KjYp9ixINin2YTYotit2KfYryIsICLZg9iq2KfYqCDYp9mE2KfYudiq2LXYp9mFINio2KfZhNmD2KrYp9ioIiwgItmD2KrYp9ioINin2YTYqtmI2K3ZitivIl0=").decode("utf-8"))
-assert len(chapters) == len(set(chapters)) == 98, (len(chapters), len(set(chapters)))
+          chapters = json.loads(base64.b64decode("WyLZg9iq2KfYqCDYqNiv2KEg2KfZhNmI2K3ZiiIsICLZg9iq2KfYqCDYp9mE2KXZitmF2KfZhiIsICLZg9iq2KfYqCDYp9mE2LnZhNmFIiwgItmD2KrYp9ioINin2YTZiNi22YjYoSIsICLZg9iq2KfYqCDYp9mE2LrYs9mEIiwgItmD2KrYp9ioINin2YTYrdmK2LYiLCAi2YPYqtin2Kgg2KfZhNiq2YrZhdmFIiwgItmD2KrYp9ioINin2YTYtdmE2KfYqSIsICLZg9iq2KfYqCDZhdmI2KfZgtmK2Kog2KfZhNi12YTYp9ipIiwgItmD2KrYp9ioINin2YTYo9iw2KfZhiIsICLZg9iq2KfYqCDYp9mE2KzZhdi52KkiLCAi2YPYqtin2Kgg2LXZhNin2Kkg2KfZhNiu2YjZgSIsICLZg9iq2KfYqCDYp9mE2LnZitiv2YrZhiIsICLZg9iq2KfYqCDYp9mE2YjYqtixIiwgItmD2KrYp9ioINin2YTYp9iz2KrYs9mC2KfYoSIsICLZg9iq2KfYqCDYp9mE2YPYs9mI2YEiLCAi2YPYqtin2Kgg2LPYrNmI2K8g2KfZhNmC2LHYotmGIiwgItmD2KrYp9ioINiq2YLYtdmK2LEg2KfZhNi12YTYp9ipIiwgItmD2KrYp9ioINin2YTYqtmH2KzYryIsICLZg9iq2KfYqCDZgdi22YQg2KfZhNi12YTYp9ipIiwgItmD2KrYp9ioINin2YTYudmF2YQg2YHZiiDYp9mE2LXZhNin2KkiLCAi2YPYqtin2Kgg2KfZhNiz2YfZiCIsICLZg9iq2KfYqCDYp9mE2KzZhtin2KbYsiIsICLZg9iq2KfYqCDYp9mE2LLZg9in2KkiLCAi2YPYqtin2Kgg2KfZhNit2KwiLCAi2YPYqtin2Kgg2KfZhNi52YXYsdipIiwgItmD2KrYp9ioINin2YTZhdit2LXYsSIsICLZg9iq2KfYqCDYrNiy2KfYoSDYp9mE2LXZitivIiwgItmD2KrYp9ioINmB2LbYp9im2YQg2KfZhNmF2K/ZitmG2KkiLCAi2YPYqtin2Kgg2KfZhNi12YjZhSIsICLZg9iq2KfYqCDYtdmE2KfYqSDYp9mE2KrYsdin2YjZititIiwgItmD2KrYp9ioINmB2LbZhCDZhNmK2YTYqSDYp9mE2YLYr9ixIiwgItmD2KrYp9ioINin2YTYp9i52KrZg9in2YEiLCAi2YPYqtin2Kgg2KfZhNio2YrZiNi5IiwgItmD2KrYp9ioINin2YTYs9mE2YUiLCAi2YPYqtin2Kgg2KfZhNi02YHYudipIiwgItmD2KrYp9ioINin2YTYpdis2KfYsdipIiwgItmD2KrYp9ioINin2YTYrdmI2KfZhNin2KoiLCAi2YPYqtin2Kgg2KfZhNmD2YHYp9mE2KkiLCAi2YPYqtin2Kgg2KfZhNmI2YPYp9mE2KkiLCAi2YPYqtin2Kgg2KfZhNmF2LLYp9ix2LnYqSIsICLZg9iq2KfYqCDYp9mE2YXYs9in2YLYp9ipIiwgItmD2KrYp9ioINin2YTYp9iz2KrZgtix2KfYtiIsICLZg9iq2KfYqCDYp9mE2K7YtdmI2YXYp9iqIiwgItmD2KrYp9ioINin2YTZhNmC2LfYqSIsICLZg9iq2KfYqCDYp9mE2YXYuNin2YTZhSIsICLZg9iq2KfYqCDYp9mE2LTYsdmD2KkiLCAi2YPYqtin2Kgg2KfZhNix2YfZhiIsICLZg9iq2KfYqCDYp9mE2LnYqtmCIiwgItmD2KrYp9ioINin2YTZhdmD2KfYqtioIiwgItmD2KrYp9ioINin2YTZh9io2KkiLCAi2YPYqtin2Kgg2KfZhNi02YfYp9iv2KfYqiIsICLZg9iq2KfYqCDYp9mE2LXZhNitIiwgItmD2KrYp9ioINin2YTYtNix2YjYtyIsICLZg9iq2KfYqCDYp9mE2YjYtdin2YrYpyIsICLZg9iq2KfYqCDYp9mE2KzZh9in2K8iLCAi2YPYqtin2Kgg2YHYsdi2INin2YTYrtmF2LMiLCAi2YPYqtin2Kgg2KfZhNis2LLZitipIiwgItmD2KrYp9ioINio2K/YoSDYp9mE2K7ZhNmCIiwgItmD2KrYp9ioINij2K3Yp9iv2YrYqyDYp9mE2KPZhtio2YrYp9ihIiwgItmD2KrYp9ioINin2YTZhdmG2KfZgtioIiwgItmD2KrYp9ioINmB2LbYp9im2YQg2KfZhNi12K3Yp9io2KkiLCAi2YPYqtin2Kgg2YXZhtin2YLYqCDYp9mE2KPZhti12KfYsSIsICLZg9iq2KfYqCDYp9mE2YXYutin2LLZiiIsICLZg9iq2KfYqCDYp9mE2KrZgdiz2YrYsSIsICLZg9iq2KfYqCDZgdi22KfYptmEINin2YTZgtix2KLZhiIsICLZg9iq2KfYqCDYp9mE2YbZg9in2K0iLCAi2YPYqtin2Kgg2KfZhNi32YTYp9mCIiwgItmD2KrYp9ioINin2YTZhtmB2YLYp9iqIiwgItmD2KrYp9ioINin2YTYo9i32LnZhdipIiwgItmD2KrYp9ioINin2YTYudmC2YrZgtipIiwgItmD2KrYp9ioINin2YTYsNio2KfYptitIiwgItmD2KrYp9ioINin2YTYo9i22KfYrdmKIiwgItmD2KrYp9ioINin2YTYo9i02LHYqNipIiwgItmD2KrYp9ioINin2YTZhdix2LbZiSIsICLZg9iq2KfYqCDYp9mE2LfYqCIsICLZg9iq2KfYqCDYp9mE2YTYqNin2LMiLCAi2YPYqtin2Kgg2KfZhNij2K/YqCIsICLZg9iq2KfYqCDYp9mE2KfYs9iq2KbYsNin2YYiLCAi2YPYqtin2Kgg2KfZhNiv2LnZiNin2KoiLCAi2YPYqtin2Kgg2KfZhNix2YLYp9mCIiwgItmD2KrYp9ioINin2YTZgtiv2LEiLCAi2YPYqtin2Kgg2KfZhNij2YrZhdin2YYg2YjYp9mE2YbYsNmI2LEiLCAi2YPYqtin2Kgg2YPZgdin2LHYp9iqINin2YTYo9mK2YXYp9mGIiwgItmD2KrYp9ioINin2YTZgdix2KfYpti2IiwgItmD2KrYp9ioINin2YTYrdiv2YjYryIsICLZg9iq2KfYqCDYp9mE2YXYrdin2LHYqNmK2YYiLCAi2YPYqtin2Kgg2KfZhNiv2YrYp9iqIiwgItmD2KrYp9ioINin2LPYqtiq2KfYqNipINin2YTZhdix2KrYr9mK2YYiLCAi2YPYqtin2Kgg2KfZhNil2YPYsdin2YciLCAi2YPYqtin2Kgg2KfZhNit2YrZhCIsICLZg9iq2KfYqCDYp9mE2KrYudio2YrYsSIsICLZg9iq2KfYqCDYp9mE2YHYqtmGIiwgItmD2KrYp9ioINin2YTYo9it2YPYp9mFIiwgItmD2KrYp9ioINin2YTYqtmF2YbZiSIsICLZg9iq2KfYqCDYo9iu2KjYp9ixINin2YTYotit2KfYryIsICLZg9iq2KfYqCDYp9mE2KfYudiq2LXYp9mFINio2KfZhNmD2KrYp9ioIiwgItmD2KrYp9ioINin2YTYqtmI2K3ZitivIl0=").decode("utf-8"))
+          assert len(chapters) == len(set(chapters)) == 98, (len(chapters), len(set(chapters)))
 
-item1_start = s.index('<section class="full" data-library-item="1" hidden>')
-item1_end = s.index('</section>', item1_start) + len('</section>')
-item1 = s[item1_start:item1_end]
-assert ('<h1>' + BUKHARI + '</h1>') in item1
-assert 'data-bukhari-list' not in item1
-rows = []
-for i, title in enumerate(chapters, 1):
-    rows.append(
-        '    <a class="fiqh-row" href="#bukhari-%d"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">%s</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>' % (i, title)
-    )
-new_item1 = item1[:-len('</section>')] + '  <div class="fiqh-list" data-bukhari-list>\n' + "\n".join(rows) + '\n  </div>\n</section>'
-s = s[:item1_start] + new_item1 + s[item1_end:]
+          item1_start = s.index('<section class="full" data-library-item="1" hidden>')
+          item1_end = s.index('</section>', item1_start) + len('</section>')
+          item1 = s[item1_start:item1_end]
+          assert ('<h1>' + BUKHARI + '</h1>') in item1
+          assert 'data-bukhari-list' not in item1
+          rows = []
+          for i, title in enumerate(chapters, 1):
+              rows.append(
+                  '    <a class="fiqh-row" href="#bukhari-%d"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="fiqh-title">%s</span><span class="fiqh-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>' % (i, title)
+              )
+          new_item1 = item1[:-len('</section>')] + '  <div class="fiqh-list" data-bukhari-list>\n' + "\n".join(rows) + '\n  </div>\n</section>'
+          s = s[:item1_start] + new_item1 + s[item1_end:]
 
-anchor = '</div><nav class="tabbar"'
-assert s.count(anchor) == 1
-pages = []
-for i, title in enumerate(chapters, 1):
-    pages.append(
-        '<section class="full" data-bukhari-page="%d" hidden>\n  <div class="page-head">\n    <a class="back" href="#library-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>%s</span></a>\n    <h1>%s</h1>\n  </div>\n</section>' % (i, BUKHARI, title)
-    )
-s = s.replace(anchor, "\n".join(pages) + "\n" + anchor)
+          anchor = '</div><nav class="tabbar"'
+          assert s.count(anchor) == 1
+          pages = []
+          for i, title in enumerate(chapters, 1):
+              pages.append(
+                  '<section class="full" data-bukhari-page="%d" hidden>\n  <div class="page-head">\n    <a class="back" href="#library-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>%s</span></a>\n    <h1>%s</h1>\n  </div>\n</section>' % (i, BUKHARI, title)
+              )
+          s = s.replace(anchor, "\n".join(pages) + "\n" + anchor)
 
-old_js = '''  var chapters = root.querySelectorAll("[data-fiqh-page]");
-  function show() {
-    var hash = "";
-    try { hash = String(window.location.hash || "").replace(/^#/, ""); } catch (error) { hash = ""; }
-    var chosen = null;
-    var chapter = null;
-    var fiqhMatch = /^fiqh-[0-9]+$/.exec(hash);
-    if (fiqhMatch) {
-      var fiqhKey = hash.slice(5);
-      Array.prototype.forEach.call(chapters, function (page) {
-        if (!chapter && page.getAttribute("data-fiqh-page") === fiqhKey) chapter = page;
-      });
-    } else if (/^library-[0-9]+$/.test(hash)) {
-      var key = hash.slice(8);
-      Array.prototype.forEach.call(items, function (item) {
-        if (!chosen && item.getAttribute("data-library-item") === key) chosen = item;
-      });
-    }
-    if (list) list.hidden = !!(chosen || chapter);
-    Array.prototype.forEach.call(items, function (item) { item.hidden = item !== chosen; });
-    Array.prototype.forEach.call(chapters, function (page) { page.hidden = page !== chapter; });
-    if ((chosen || chapter) && window.scrollTo) window.scrollTo(0, 0);
-  }'''
-new_js = '''  var chapters = root.querySelectorAll("[data-fiqh-page]");
-  var bukhariChapters = root.querySelectorAll("[data-bukhari-page]");
-  function show() {
-    var hash = "";
-    try { hash = String(window.location.hash || "").replace(/^#/, ""); } catch (error) { hash = ""; }
-    var chosen = null;
-    var chapter = null;
-    var bChapter = null;
-    var fiqhMatch = /^fiqh-[0-9]+$/.exec(hash);
-    var bukhariMatch = /^bukhari-([0-9]+)$/.exec(hash);
-    if (fiqhMatch) {
-      var fiqhKey = hash.slice(5);
-      Array.prototype.forEach.call(chapters, function (page) {
-        if (!chapter && page.getAttribute("data-fiqh-page") === fiqhKey) chapter = page;
-      });
-    } else if (bukhariMatch) {
-      var bukhariKey = bukhariMatch[1];
-      Array.prototype.forEach.call(bukhariChapters, function (page) {
-        if (!bChapter && page.getAttribute("data-bukhari-page") === bukhariKey) bChapter = page;
-      });
-    } else if (/^library-[0-9]+$/.test(hash)) {
-      var key = hash.slice(8);
-      Array.prototype.forEach.call(items, function (item) {
-        if (!chosen && item.getAttribute("data-library-item") === key) chosen = item;
-      });
-    }
-    if (list) list.hidden = !!(chosen || chapter || bChapter);
-    Array.prototype.forEach.call(items, function (item) { item.hidden = item !== chosen; });
-    Array.prototype.forEach.call(chapters, function (page) { page.hidden = page !== chapter; });
-    Array.prototype.forEach.call(bukhariChapters, function (page) { page.hidden = page !== bChapter; });
-    if ((chosen || chapter || bChapter) && window.scrollTo) window.scrollTo(0, 0);
-  }'''
-assert s.count(old_js) == 1
-s = s.replace(old_js, new_js)
+          old_js = '''  var chapters = root.querySelectorAll("[data-fiqh-page]");
+            function show() {
+              var hash = "";
+              try { hash = String(window.location.hash || "").replace(/^#/, ""); } catch (error) { hash = ""; }
+              var chosen = null;
+              var chapter = null;
+              var fiqhMatch = /^fiqh-[0-9]+$/.exec(hash);
+              if (fiqhMatch) {
+                var fiqhKey = hash.slice(5);
+                Array.prototype.forEach.call(chapters, function (page) {
+                  if (!chapter && page.getAttribute("data-fiqh-page") === fiqhKey) chapter = page;
+                });
+              } else if (/^library-[0-9]+$/.test(hash)) {
+                var key = hash.slice(8);
+                Array.prototype.forEach.call(items, function (item) {
+                  if (!chosen && item.getAttribute("data-library-item") === key) chosen = item;
+                });
+              }
+              if (list) list.hidden = !!(chosen || chapter);
+              Array.prototype.forEach.call(items, function (item) { item.hidden = item !== chosen; });
+              Array.prototype.forEach.call(chapters, function (page) { page.hidden = page !== chapter; });
+              if ((chosen || chapter) && window.scrollTo) window.scrollTo(0, 0);
+            }'''
+          new_js = '''  var chapters = root.querySelectorAll("[data-fiqh-page]");
+            var bukhariChapters = root.querySelectorAll("[data-bukhari-page]");
+            function show() {
+              var hash = "";
+              try { hash = String(window.location.hash || "").replace(/^#/, ""); } catch (error) { hash = ""; }
+              var chosen = null;
+              var chapter = null;
+              var bChapter = null;
+              var fiqhMatch = /^fiqh-[0-9]+$/.exec(hash);
+              var bukhariMatch = /^bukhari-([0-9]+)$/.exec(hash);
+              if (fiqhMatch) {
+                var fiqhKey = hash.slice(5);
+                Array.prototype.forEach.call(chapters, function (page) {
+                  if (!chapter && page.getAttribute("data-fiqh-page") === fiqhKey) chapter = page;
+                });
+              } else if (bukhariMatch) {
+                var bukhariKey = bukhariMatch[1];
+                Array.prototype.forEach.call(bukhariChapters, function (page) {
+                  if (!bChapter && page.getAttribute("data-bukhari-page") === bukhariKey) bChapter = page;
+                });
+              } else if (/^library-[0-9]+$/.test(hash)) {
+                var key = hash.slice(8);
+                Array.prototype.forEach.call(items, function (item) {
+                  if (!chosen && item.getAttribute("data-library-item") === key) chosen = item;
+                });
+              }
+              if (list) list.hidden = !!(chosen || chapter || bChapter);
+              Array.prototype.forEach.call(items, function (item) { item.hidden = item !== chosen; });
+              Array.prototype.forEach.call(chapters, function (page) { page.hidden = page !== chapter; });
+              Array.prototype.forEach.call(bukhariChapters, function (page) { page.hidden = page !== bChapter; });
+              if ((chosen || chapter || bChapter) && window.scrollTo) window.scrollTo(0, 0);
+            }'''
+          assert s.count(old_js) == 1
+          s = s.replace(old_js, new_js)
 
-p.write_text(s, encoding="utf-8")
-print("patched: rows=", s.count('class="fiqh-row"'), "bukhari pages=", s.count("data-bukhari-page="))
+          p.write_text(s, encoding="utf-8")
+          print("patched: rows=", s.count('class="fiqh-row"'), "bukhari pages=", s.count("data-bukhari-page="))
 
           PY
+
       - name: Remove temporary workflow and commit
         run: |
           set -e
