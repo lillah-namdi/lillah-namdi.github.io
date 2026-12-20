@@ -1,0 +1,60 @@
+name: mushaf-save-verse
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/mushaf-save-verse.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Allow tapping a verse to save or unsave it in the mushaf
+        run: |
+          base64 -d <<'B64EOF' | gunzip | python3 -
+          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
+          B64EOF
+      - name: Commit
+        run: |
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git add mushaf/index.html
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "اضغط الآية في المصحف لحفظها وإلغاء حفظها مع الرجوع لآخر موضع [skip ci]"
+            for i in 1 2 3; do
+              if git push; then break; fi
+              git pull --rebase origin main || true
+            done
+          fi
