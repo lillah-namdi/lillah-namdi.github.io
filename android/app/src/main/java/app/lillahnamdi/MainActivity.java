@@ -7,133 +7,222 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
-Z[\Ü[™›ÚY›ÜË[™NÂš[\Ü[™›ÚYšY]Ë•Ú[™ÝíÂš[\Ü[™›ÚYÙXšÚ]‘Ù[ÛØØ][Û”\›Z\ÜÚ[ÛœÎÂš[\Ü[™›ÚYÙXšÚ]’˜]˜\ØÜš\[\™˜XÙNÂš[\Ü[™›ÚYÙXšÚ]•ÙXÚ›ÛYPÛY[Âš[\Ü[™›ÚYÙXšÚ]•ÙX”™\ÛÝ\˜ÙQ\œ›ÜŽÂš[\Ü[™›ÚYÙXšÚ]•ÙX”™\ÛÝ\˜ÙT™\]Y\ÝÂš[\Ü[™›ÚYÙXšÚ]•ÙX”Ù][™ÜÎÂš[\Ü[™›ÚYÙXšÚ]•ÙX•šY]ÎÂš[\Ü[™›ÚYÙXšÚ]•ÙX•šY]ÐÛY[Âš[\Ü[™›ÚYÚYÙ]•Ø\ÝÂ‚š[\Ü[™›ÚY˜ÛÜ™K˜\XÝ]š]PÛÛ\]Âš[\Ü[™›ÚY˜ÛÜ™K˜ÛÛ[ÛÛ^ÛÛ\]Â‚š[\ÜÛÛK™ÛÛÙÛK™š\™X˜\ÙK›Y\ÜØYÚ[™Ë‘š\™X˜\ÙSY\ÜØYÚ[™ÎÂ‚œX›XÈÛ\ÜÈXZ[XÝ]š]H^[™ÈXÝ]š]HÂˆš]˜]HÝ]XÈš[˜[Ýš[™ÈTÑHH™š[N‹ËËØ[™›ÚYØ\ÜÙ]ÝÝÝËÈŽÂˆš]˜]HÝ]XÈš[˜[Ýš[™ÈÕT•ÕT“HTÑH
-Èš[™^š[ŽÂˆš]˜]HÝ]XÈš[˜[[‘TWÓ“ÕQ’PÐUSÓ”ÈHLNÂˆš]˜]HÝ]XÈš[˜[[‘TWÓÐÐUSÓˆHLŽÂ‚ˆš]˜]HÙX•šY]ÈÙX•šY]ÎÂˆš]˜]HÙ[ÛØØ][Û”\›Z\ÜÚ[ÛœËØ[˜XÚÈ[™[™ÑÙ[ÐØ[˜XÚÎÂˆš]˜]HÝš[™È[™[™ÑÙ[ÓÜšYÚ[ŽÂˆš]˜]H›ÛÛX[ˆ™XÛÝ™\š[™ÈH˜[ÙNÂˆš]˜]H›ÛÛX[ˆ›ÝYšXØ][Û‘[šYYH˜[ÙNÂ‚ˆÝ\™\ÜÓ[
-”Ù]˜]˜TØÜš\[˜X›YŠBˆÝ™\œšYBˆ›ÝXÝY›ÚYÛÜ™X]J[™HØ]™Y[œÝ[˜ÙTÝ]JHÂˆÝ\\‹›ÛÜ™X]JØ]™Y[œÝ[˜ÙTÝ]JNÂ‚ˆÚ[™ÝÈÚ[™ÝÈHÙ]Ú[™ÝÊ
-NÂˆÚ[™ÝËœÙ]Ý]\Ð˜\ÛÛÜŠ‘ŒLÍÊNÂˆÚ[™ÝËœÙ]˜]šYØ][Û˜\ÛÛÜŠ‘ŒQLÌŒÊNÂ‚ˆÙX•šY]ÈH™]ÈÙX•šY]Ê\ÊNÂˆÙX•šY]ËœÙ]˜XÚÙÜ›Ý[™ÛÛÜŠ‘ŒLÍÊNÂˆÙ]ÛÛ[šY]ÊÙX•šY]ÊNÂ‚ˆÙX”Ù][™ÜÈÙ][™ÜÈHÙX•šY]Ë™Ù]Ù][™ÜÊ
-NÂˆÙ][™ÜËœÙ]˜]˜TØÜš\[˜X›Y
-YJNÂˆÙ][™ÜËœÙ]ÛTÝÜ˜YÙQ[˜X›Y
-YJNÂˆÙ][™ÜËœÙ]]X˜\ÙQ[˜X›Y
-YJNÂˆÙ][™ÜËœÙ][ÝÑš[PXØÙ\ÜÊYJNÂˆÙ][™ÜËœÙ][ÝÐÛÛ[XØÙ\ÜÊYJNÂˆÙ][™ÜËœÙ]Ù[ÛØØ][Û‘[˜X›Y
-YJNÂˆÙ][™ÜËœÙ]˜]˜TØÜš\Ø[“Ü[•Ú[™ÝÜÐ]]ÛX]XØ[J˜[ÙJNÂˆÙ][™ÜËœÙ]YYXT^X˜XÚÔ™\]Z\™\Õ\Ù\‘Ù\Ý\™J˜[ÙJNÂˆÙ][™ÜËœÙ]Z^YÛÛ[[ÙJÙX”Ù][™ÜË“RVQÐÓÓ•S•Ó‘U‘T—ÐSÕÊNÂˆÙ][™ÜËœÙ]ØXÚS[ÙJÙX”Ù][™ÜË“ÐQ?ÑQUS
-NÂˆÙ][™ÜËœÙ]ØYÚ]Ý™\šY]Ó[ÙJYJNÂˆÙ][™ÜËœÙ]\ÙUÚYUšY]ÔÜ
-YJNÂ‚ˆÙX•šY]Ë˜Y˜]˜\ØÜš\[\™˜XÙJ™]È˜]]™PœšYÙJ
-K“[Z˜]]™HŠNÂ‚ˆÙX•šY]ËœÙ]ÙX•šY]ÐÛY[
-™]ÈÙX•šY]ÐÛY[
+import android.os.Bundle;
+import android.view.Window;
+import android.webkit.GeolocationPermissions;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
 
-HÂˆÝ™\œšYBˆX›XÈ›ÛÛX[ˆÚÝ[Ý™\œšYU\›ØY[™ÊÙX•šY]ÈšY]ËÙX”™\ÛÝ\˜ÙT™\]Y\Ý™\]Y\Ý
-HÂˆ\šH\šHH™\]Y\Ý™Ù]\›
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
-NÂˆÝš[™ÈØÚ[YHH\šK™Ù]ØÚ[YJ
-HOH[Èˆˆˆ\šK™Ù]ØÚ[YJ
-NÂˆYˆ
-™š[H‹™\]X[ÊØÚ[YJJH™]\›ˆ˜[ÙNÂˆžHÂˆÝ\XÝ]š]J™]È[[
-[[PÕSÓ—Õ’QUË\šJJNÂˆHØ]Ú
-^Ù\[ÛˆYÛ›Ü™Y
-HÂˆBˆ™]\›ˆYNÂˆB‚ˆÝ™\œšYBˆX›XÈ›ÚYÛ”™XÙZ]™Y\œ›ÜŠÙX•šY]ÈšY]ËÙX”™\ÛÝ\˜ÙT™\]Y\Ý™\]Y\ÝÙX”™\ÛÝ\˜ÙQ\œ›Üˆ\œ›ÜŠHÂˆYˆ
-™\]Y\Ýš\Ñ›Ü“XZ[‘œ˜[YJ
-H	‰ˆ\™XÛÝ™\š[™ÊHÂˆÝš[™È˜Z[YH™\]Y\Ý™Ù]\›
+import com.google.firebase.messaging.FirebaseMessaging;
 
-HOH[Èˆˆˆ™\]Y\Ý™Ù]\›
+public class MainActivity extends Activity {
+    private static final String BASE = "file:///android_asset/www/";
+    private static final String START_URL = BASE + "index.html";
+    private static final int REQ_NOTIFICATIONS = 11;
+    private static final int REQ_LOCATION = 12;
 
-KÔÝš[™Ê
-NÂˆYˆ
-Y˜Z[Y™\]X[ÊÕT•ÕT“
-JHÂˆ™XÛÝ™\š[™ÈHYNÂˆšY]ËœÜÝ
-™]È[›˜X›J
-HÂˆÝ™\œšYBˆX›XÈ›ÚY[Š
-HÂˆšY]Ë›ØY\›
-ÕT•ÕT“
-NÂˆBˆJNÂˆBˆBˆB‚ˆÝ™\œšYBˆX›XÈ›ÚYÛ”YÙQš[š\ÚY
-ÙX•šY]ÈšY]ËÝš[™È\›
-HÂˆ™XÛÝ™\š[™ÈH˜[ÙNÂˆBˆJNÂ‚ˆÙX•šY]ËœÙ]ÙXÚ›ÛYPÛY[
-™]ÈÙXÚ›ÛYPÛY[
+    private WebView webView;
+    private GeolocationPermissions.Callback pendingGeoCallback;
+    private String pendingGeoOrigin;
+    private boolean recovering = false;
+    private boolean notificationDenied = false;
 
-HÂˆÝ™\œšYBˆX›XÈ›ÚYÛ‘Ù[ÛØØ][Û”\›Z\ÜÚ[ÛœÔÚÝÔ›Û\
-Ýš[™ÈÜšYÚ[‹Ù[ÛØØ][Û”\›Z\ÜÚ[ÛœËØ[˜XÚÈØ[˜XÚÊHÂˆYˆ
-\ÓØØ][Û”\›Z\ÜÚ[ÛŠ
-JHÂˆØ[˜XÚËš[›ÚÙJÜšYÚ[‹YK˜[ÙJNÂˆH[ÙHÂˆ[™[™ÑÙ[ÐØ[˜XÚÈHØ[˜XÚÎÂˆ[™[™ÑÙ[ÓÜšYÚ[ˆHÜšYÚ[ŽÂˆXÝ]š]PÛÛ\]œ™\]Y\Ý\›Z\ÜÚ[ÛœÊXZ[XÝ]š]K\Ëˆ™]ÈÝš[™Ö×^ÓX[šY™\Ýœ\›Z\ÜÚ[Û‹PÐÑTÔ×Ñ’S‘WÓÐÐUSÓ‹X[šY™\Ýœ\›Z\ÜÚ[Û‹PÐÑTÔ×ÐÓÐT”ÑWÓÐÐUSÓŸKˆ‘TWÓÐÐUSÓŠNÂˆBˆBˆJNÂ‚ˆÙX•šY]ËœÜÝ
-™]È[›˜X›J
-HÂˆÝ™\œšYBˆX›XÈ›ÚY[Š
-HÂˆ™\]Y\Ý›ÝYšXØ][Û”\›Z\ÜÚ[Û’Y“™YYY
+    @SuppressLint("SetJavaScriptEnabled")
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
 
-NÂˆBˆJNÂˆÞ[˜Ñ˜ÛUÚÙ[Š
-NÂ‚ˆÙX•šY]Ë›ØY\›
-\››Ü”›Ý]JÙ][[
+        Window window = getWindow();
+        window.setStatusBarColor(0xFF0F4A37);
+        window.setNavigationBarColor(0xFF0A3227);
 
-HOH[È[ˆÙ][[
+        webView = new WebView(this);
+        webView.setBackgroundColor(0xFF0F4A37);
+        setContentView(webView);
 
-K™Ù]Ýš[™Ñ^˜Jœ›Ý]HŠJJNÂˆB‚ˆÝ™\œšYBˆ›ÝXÝY›ÚYÛ“™]Ò[[
-[[[[
-HÂˆÝ\\‹›Û“™]Ò[[
-[[
-NÂˆÙ][[
-[[
-NÂˆYˆ
-ÙX•šY]ÈOH[	‰ˆ[[OH[
-HÂˆÝš[™È›Ý]HH[[™Ù]Ýš[™Ñ^˜Jœ›Ý]HŠNÂˆYˆ
-›Ý]HOH[	‰ˆ\›Ý]Kš\Ñ[\J
-JHÂˆÙX•šY]Ë›ØY\›
-\››Ü”›Ý]J›Ý]JJNÂˆBˆBˆB‚ˆš]˜]HÝš[™È\››Ü”›Ý]JÝš[™È›Ý]JHÂˆYˆ
-›Ý]HOH[›Ý]Kš\Ñ[\J
-H›Ý]K™\]X[Ê‹ÈŠJH™]\›ˆÕT•ÕT“ÂˆÝš[™ÈˆH›Ý]KœÝ\ÕÚ]
-‹ÈŠHÈ›Ý]KœÝXœÝš[™ÊJHˆ›Ý]NÂˆÝš[™ÈÝY™š^HˆŽÂˆ[Ý]HLNÂˆ[HH‹š[™^ÙŠ	ÏÉÊNÂˆ[H‹š[™^ÙŠ	ÈÉÊNÂˆYˆ
-HH
-HÝ]HNÂˆYˆ
-H	‰ˆ
-Ý]Ý]
-JHÝ]HÂˆYˆ
-Ý]H
-HÂˆÝY™š^H‹œÝXœÝš[™ÊÝ]
-NÂˆˆH‹œÝXœÝš[™ÊÝ]
-NÂˆBˆYˆ
-‹š\Ñ[\J
-JH™]\›ˆÕT•ÕT“
-ÈÝY™š^ÂˆÚ[H
-‹™[™ÕÚ]
-‹ÈŠJHˆH‹œÝXœÝš[™Ê‹›[™Ý
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
+        settings.setAllowFileAccess(true);
+        settings.setAllowContentAccess(true);
+        settings.setGeolocationEnabled(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(false);
+        settings.setMediaPlaybackRequiresUserGesture(false);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        settings.setLoadWithOverviewMode(true);
+        settings.setUseWideViewPort(true);
 
-HHJNÂˆYˆ
-\‹˜ÛÛZ[œÊ‹ˆŠJHˆHˆ
-È‹Ú[™^š[ŽÂˆ™]\›ˆTÑH
-Èˆ
-ÈÝY™š^ÂˆB‚ˆš]˜]H›ÛÛX[ˆ\ÓØØ][Û”\›Z\ÜÚ[ÛŠ
-HÂˆ™]\›ˆÛÛ^ÛÛ\]˜ÚXÚÔÙ[”\›Z\ÜÚ[ÛŠ\ËX[šY™\Ýœ\›Z\ÜÚ[Û‹PÐÑTÔ×Ñ’S‘WÓÐÐUSÓŠHOHXÚØYÙSX[˜YÙ\‹”T“RTÔÒSÓ—ÑÔS•QˆÛÛ^ÛÛ\]˜ÚXÚÔÙ[”\›Z\ÜÚ[ÛŠ\ËX[šY™\Ýœ\›Z\ÜÚ[Û‹PÐÑTÔ×ÐÓÐT”ÑWÓÐÐUSÓŠHOHXÚØYÙSX[˜YÙ\‹”T“RTÔÒSÓ—ÑÔS•QÂˆB‚ˆš]˜]H›ÚY™\]Y\Ý›ÝYšXØ][Û”\›Z\ÜÚ[Û’Y“™YYY
+        webView.addJavascriptInterface(new NativeBridge(), "LillahNative");
 
-HÂˆYˆ
-Z[•‘T”ÒSÓ‹”Ñ×ÒS•HÌÂˆ	‰ˆÛÛ^ÛÛ\]˜ÚXÚÔÙ[”\›Z\ÜÚ[ÛŠ\ËX[šY™\Ýœ\›Z\ÜÚ[Û‹”ÔÕÓ“ÕQ’PÐUSÓ”ÊHOHXÚØYÙSX[˜YÙ\‹”T“RTÔÒSÓ—ÑÔS•Q
-HÂˆXÝ]š]PÛÛ\]œ™\]Y\Ý\›Z\ÜÚ[ÛœÊ\Ë™]ÈÝš[™Ö×^ÓX[šY™\Ýœ\›Z\ÜÚ[Û‹”ÔÕÓ“ÕQ’PÐUSÓ”ßK‘TWÓ“ÕQ’PÐUSÓ”ÊNÂˆBˆB‚ˆÝ™\œšYBˆX›XÈ›ÚYÛ”™\]Y\Ý\›Z\ÜÚ[ÛœÔ™\Ý[
-[™\]Y\ÝÛÙKÝš[™Ö×H\›Z\ÜÚ[ÛœË[×HÜ˜[™\Ý[ÊHÂˆÝ\\‹›Û”™\]Y\Ý\›Z\ÜÚ[ÛœÔ™\Ý[
-™\]Y\ÝÛÙK\›Z\ÜÚ[ÛœËÜ˜[™\Ý[ÊNÂˆYˆ
-™\]Y\ÝÛÙHOH‘TWÓÐÐUSÓˆ	‰ˆ[™[™ÑÙ[ÐØ[˜XÚÈOH[
-HÂˆ›ÛÛX[ˆÜ˜[YHÜ˜[™\Ý[Ë›[™Ýˆ	‰ˆÜ˜[™\Ý[ÖÌHOHXÚØYÙSX[˜YÙ\‹”T“RTÔÒSÓ—ÑÔS•QÂˆ[™[™ÑÙ[ÐØ[˜XÚËš[›ÚÙJ[™[™ÑÙ[ÓÜšYÚ[‹Ü˜[Y˜[ÙJNÂˆ[™[™ÑÙ[ÐØ[˜XÚÈH[Âˆ[™[™ÑÙ[ÓÜšYÚ[ˆH[ÂˆH[ÙHYˆ
-™\]Y\ÝÛÙHOH‘TWÓ“ÕQ’PÐUSÓ”ÊHÂˆ›ÛÛX[ˆÜ˜[YHÜ˜[™\Ý[Ë›[™Ýˆ	‰ˆÜ˜[™\Ý[ÖÌHOHXÚØYÙSX[˜YÙ\‹”T“RTÔÒSÓ—ÑÔS•QÂˆ›ÝYšXØ][Û‘[šYYHYÜ˜[YÂˆBˆB‚ˆÝ™\œšYBˆX›XÈ›ÚYÛ˜XÚÔ™\ÜÙY
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                String scheme = uri.getScheme() == null ? "" : uri.getScheme();
+                if ("file".equals(scheme)) return false;
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                } catch (Exception ignored) {
+                }
+                return true;
+            }
 
-HÂˆYˆ
-ÙX•šY]ÈOH[	‰ˆÙX•šY]Ë˜Ø[‘ÛÐ˜XÚÊ
-JHÂˆÙX•šY]Ë™ÛÐ˜XÚÊ
-NÂˆH[ÙHÂˆÝ\\‹›Û˜XÚÔ™\ÜÙY
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request.isForMainFrame() && !recovering) {
+                    String failed = request.getUrl() == null ? "" : request.getUrl().toString();
+                    if (!failed.equals(START_URL)) {
+                        recovering = true;
+                        view.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                view.loadUrl(START_URL);
+                            }
+                        });
+                    }
+                }
+            }
 
-NÂˆBˆB‚ˆš]˜]H›ÚYÞ[˜Ñ˜ÛUÚÙ[Š
-HÂˆžHÂˆš\™X˜\ÙSY\ÜØYÚ[™Ë™Ù][œÝ[˜ÙJ
-K™Ù]ÚÙ[Š
-K˜YÛ”ÝXØÙ\ÜÓ\Ý[™\ŠÚÙ[ˆOˆÂˆYˆ
-ÚÙ[ˆOH[ÚÙ[‹š\Ñ[\J
-JH™]\›ŽÂˆ™XYH™]È™XY
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                recovering = false;
+            }
+        });
 
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
+                if (hasLocationPermission()) {
+                    callback.invoke(origin, true, false);
+                } else {
+                    pendingGeoCallback = callback;
+                    pendingGeoOrigin = origin;
+                    ActivityCompat.requestPermissions(MainActivity.this,
+                            new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION},
+                            REQ_LOCATION);
+                }
+            }
+        });
 
-HOˆ˜ÛUÚÙ[”ÝÜ™KœØ]™JÚÙ[ŠJNÂˆœÝ\
+        webView.post(new Runnable() {
+            @Override
+            public void run() {
+                requestNotificationPermissionIfNeeded();
+            }
+        });
+        syncFcmToken();
 
-NÂˆJNÂˆHØ]Ú
-^Ù\[ÛˆYÛ›Ü™Y
-HÂˆBˆB‚ˆX›XÈÛ\ÜÈ˜]]™PœšYÙHÂˆ˜]˜\ØÜš\[\™˜XÙBˆX›XÈÝš[™È›ÝYšXØ][Û”\›Z\ÜÚ[ÛŠ
-HÂˆYˆ
-Z[•‘T”ÒSÓ‹”Ñ×ÒS•HÌÊHÂˆYˆ
-ÛÛ^ÛÛ\]˜ÚXÚÔÙ[”\›Z\ÜÚ[ÛŠXZ[XÝ]š]K\ËX[šY™\Ýœ\›Z\ÜÚ[Û‹”ÔÕÓ“ÕQ’PÐUSÓ”ÊHOHXÚØYÙSX[˜YÙ\‹”T“RTÔÒSÓ—ÑÔS•Q
-HÂˆ™]\›ˆ™Ü˜[YŽÂˆBˆ™]\›ˆ›ÝYšXØ][Û‘[šYYÈ™[šYYˆˆ™Y˜][ŽÂˆBˆ™]\›ˆ™Ü˜[YŽÂˆB‚ˆ˜]˜\ØÜš\[\™˜XÙBˆX›XÈ›ÚY™\]Y\Ý›ÝYšXØ][Û”\›Z\ÜÚ[ÛŠ
-HÂˆ[“Û•ZU™XY
-™]È[›˜X›J
-HÂˆÝ™\œšYBˆX›XÈ›ÚY[Š
-HÂˆ›ÝYšXØ][Û‘[šYYH˜[ÙNÂˆ™\]Y\Ý›ÝYšXØ][Û”\›Z\ÜÚ[Û’Y“™YYY
+        webView.loadUrl(urlForRoute(getIntent() == null ? null : getIntent().getStringExtra("route")));
+    }
 
-NÂˆBˆJNÂˆBˆBŸB
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (webView != null && intent != null) {
+            String route = intent.getStringExtra("route");
+            if (route != null && !route.isEmpty()) {
+                webView.loadUrl(urlForRoute(route));
+            }
+        }
+    }
+
+    private String urlForRoute(String route) {
+        if (route == null || route.isEmpty() || route.equals("/")) return START_URL;
+        String r = route.startsWith("/") ? route.substring(1) : route;
+        String suffix = "";
+        int cut = -1;
+        int q = r.indexOf('?');
+        int h = r.indexOf('#');
+        if (q >= 0) cut = q;
+        if (h >= 0 && (cut < 0 || h < cut)) cut = h;
+        if (cut >= 0) {
+            suffix = r.substring(cut);
+            r = r.substring(0, cut);
+        }
+        if (r.isEmpty()) return START_URL + suffix;
+        while (r.endsWith("/")) r = r.substring(0, r.length() - 1);
+        if (!r.contains(".")) r = r + "/index.html";
+        return BASE + r + suffix;
+    }
+
+    private boolean hasLocationPermission() {
+        return ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                || ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= 33
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIFICATIONS);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_LOCATION && pendingGeoCallback != null) {
+            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            pendingGeoCallback.invoke(pendingGeoOrigin, granted, false);
+            pendingGeoCallback = null;
+            pendingGeoOrigin = null;
+        } else if (requestCode == REQ_NOTIFICATIONS) {
+            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            notificationDenied = !granted;
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
+    }
+
+    private void syncFcmToken() {
+        try {
+            FirebaseMessaging.getInstance().getToken().addOnSuccessListener(token -> {
+                if (token == null || token.isEmpty()) return;
+                Thread t = new Thread(() -> FcmTokenStore.save(token));
+                t.start();
+            });
+        } catch (Exception ignored) {
+        }
+    }
+
+    public class NativeBridge {
+        @JavascriptInterface
+        public String notificationPermission() {
+            if (Build.VERSION.SDK_INT >= 33) {
+                if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+                    return "granted";
+                }
+                return notificationDenied ? "denied" : "default";
+            }
+            return "granted";
+        }
+
+        @JavascriptInterface
+        public void requestNotificationPermission() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    notificationDenied = false;
+                    requestNotificationPermissionIfNeeded();
+                }
+            });
+        }
+    }
+}
