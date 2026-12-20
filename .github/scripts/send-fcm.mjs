@@ -10,7 +10,7 @@ const TIMEZONE = "Asia/Aden";
 const DEFAULT_CITY = "makkah";
 const WINDOW_MINUTES = 45;
 
-/* مدن التطبيق (نفس قائمة صفحة الصلاة والرئيسية). tune لصنعاء: المغرب +8 (17:45) والعشاء +25 (19:15). */
+/* مدن التطبيق (نفس قائمة صفحة الصلاة والرئيسية). tune لصنعاء: المغرب +8 (17:45) والعشاء +35 (19:25). */
 const CITIES = {
   makkah: { lat: 21.4225, lng: 39.8262, method: 4 },
   madinah: { lat: 24.4672, lng: 39.6111, method: 4 },
@@ -27,7 +27,7 @@ const CITIES = {
   kuwait: { lat: 29.3759, lng: 47.9774, method: 8 },
   manama: { lat: 26.2285, lng: 50.586, method: 8 },
   muscat: { lat: 23.588, lng: 58.3829, method: 8 },
-  sanaa: { lat: 15.3694, lng: 44.191, method: 3, tune: "0,0,0,0,0,8,0,25,0" },
+  sanaa: { lat: 15.3694, lng: 44.191, method: 3, tune: "0,0,0,0,0,8,0,35,0" },
   amman: { lat: 31.9539, lng: 35.9106, method: 3 },
   quds: { lat: 31.7683, lng: 35.2137, method: 3 },
   gaza: { lat: 31.5017, lng: 34.4668, method: 3 },
