@@ -465,6 +465,18 @@ body:has(.rd-bg) .pally-footer a { color: rgba(246, 243, 230, 0.74); }
 html[data-lillah-theme="dark"] .hisn-door[open] .hisn-title { color: var(--app-gold); }
 .hisn-panel { display: grid; gap: 0.7rem; padding: 0.8rem; }
 .hisn-panel .dhikr { background: var(--app-card-2); box-shadow: none; }
+.sunah-list { display: grid; gap: 0.7rem; }
+.sunah-row { display: flex; align-items: center; gap: 0.55rem; min-height: 3.4rem; padding: 0.9rem 1rem; border: 1px solid var(--app-line); border-radius: 1.4rem; background: var(--app-card); box-shadow: var(--app-shadow); color: var(--app-ink); text-decoration: none; }
+.sunah-row:focus-visible { outline: 3px solid var(--app-green); outline-offset: -3px; }
+.sunah-row > .ic { width: 1.2rem; height: 1.2rem; color: var(--app-gold); }
+.sunah-row-title { flex: 1; min-width: 0; font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; line-height: 1.4; color: var(--app-ink); }
+.sunah-row-chev { display: inline-flex; color: var(--app-muted); }
+.sunah-row-chev .ic { width: 1rem; height: 1rem; color: var(--app-muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .sunah-row { transition: transform 150ms ease-out, box-shadow 150ms ease-out; }
+  .sunah-row:hover { transform: translateY(-2px); }
+  .sunah-row:active { transform: scale(0.99); }
+}
 @media (prefers-reduced-motion: reduce) {
   .hisn-chev { transition: none; }
 }
@@ -697,27 +709,27 @@ APP:STYLES
     <a class="back" href="/"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>لِله نمضي</span></a>
     <h1>سنن مهجورة</h1>
   </div>
-  <div class="tiles">
-    <a class="tile t-sage" href="#sunah-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>كثرة الاستغفار في المجلس</span></a>
-    <a class="tile t-sand" href="#sunah-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>العدول عن الأمر المحلوف عليه</span></a>
-    <a class="tile t-mist" href="#sunah-3"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>سجود الشكر</span></a>
-    <a class="tile t-clay" href="#sunah-4"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>تهنئة من تجددت له نعمة</span></a>
-    <a class="tile t-dusk" href="#sunah-5"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>صلاة ركعتين عند التوبة</span></a>
-    <a class="tile t-olive" href="#sunah-6"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>التصدق عند التوبة</span></a>
-    <a class="tile t-sage" href="#sunah-7"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>التكبير والتسبيح عند التعجب</span></a>
-    <a class="tile t-sand" href="#sunah-8"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>المضمضة بعد شرب اللبن</span></a>
-    <a class="tile t-mist" href="#sunah-9"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>كتابة الوصية</span></a>
-    <a class="tile t-clay" href="#sunah-10"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>رد المقترض بأكثر مما اقترضه</span></a>
-    <a class="tile t-dusk" href="#sunah-11"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>عدم نزع اليد عند المصافحة</span></a>
-    <a class="tile t-olive" href="#sunah-12"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>كف الصبيان عند الليل وتغطية الإناء</span></a>
-    <a class="tile t-sage" href="#sunah-13"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>تعريض الجسم للمطر</span></a>
-    <a class="tile t-sand" href="#sunah-14"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>لعق الأصابع</span></a>
-    <a class="tile t-mist" href="#sunah-15"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>إماطة الأذى عن اللقمة</span></a>
-    <a class="tile t-clay" href="#sunah-16"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>لعق القصعة</span></a>
-    <a class="tile t-dusk" href="#sunah-17"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>السحور بالتمر</span></a>
-    <a class="tile t-olive" href="#sunah-18"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>التنفس عند الشرب ثلاثاً</span></a>
-    <a class="tile t-sage" href="#sunah-19"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>مزج اللبن بالماء</span></a>
-    <a class="tile t-sand" href="#sunah-20"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>الدعاء عقب شرب اللبن</span></a>
+  <div class="sunah-list">
+    <a class="sunah-row" href="#sunah-1"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-beads"></use></svg><span class="sunah-row-title">كثرة الاستغفار في المجلس</span><span class="sunah-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="sunah-row" href="#sunah-2"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg><span class="sunah-row-title">العدول عن الأمر المحلوف عليه</span><span class="sunah-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="sunah-row" href="#sunah-3"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-heart"></use></svg><span class="sunah-row-title">سجود الشكر</span><span class="sunah-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="sunah-row" href="#sunah-4"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-star"></use></svg><span class="sunah-row-title">تهنئة من تجددت له نعمة</span><span class="sunah-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="sunah-row" href="#sunah-5"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mosque"></use></svg><span class="sunah-row-title">صلاة ركعتين عند التوبة</span><span class="sunah-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="sunah-row" href="#sunah-6"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-heart"></use></svg><span class="sunah-row-title">التصدق عند التوبة</span><span class="sunah-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="sunah-row" href="#sunah-7"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-star"></use></svg><span class="sunah-row-title">التكبير والتسبيح عند التعجب</span><span class="sunah-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="sunah-row" href="#sunah-8"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="sunah-row-title">المضمضة بعد شرب اللبن</span><span class="sunah-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="sunah-row" href="#sunah-9"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-scroll"></use></svg><span class="sunah-row-title">كتابة الوصية</span><span class="sunah-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="sunah-row" href="#sunah-10"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="sunah-row-title">رد المقترض بأكثر مما اقترضه</span><span class="sunah-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="sunah-row" href="#sunah-11"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-heart"></use></svg><span class="sunah-row-title">عدم نزع اليد عند المصافحة</span><span class="sunah-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="sunah-row" href="#sunah-12"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg><span class="sunah-row-title">كف الصبيان عند الليل وتغطية الإناء</span><span class="sunah-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="sunah-row" href="#sunah-13"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sunrise"></use></svg><span class="sunah-row-title">تعريض الجسم للمطر</span><span class="sunah-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="sunah-row" href="#sunah-14"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="sunah-row-title">لعق الأصابع</span><span class="sunah-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="sunah-row" href="#sunah-15"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="sunah-row-title">إماطة الأذى عن اللقمة</span><span class="sunah-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="sunah-row" href="#sunah-16"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="sunah-row-title">لعق القصعة</span><span class="sunah-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="sunah-row" href="#sunah-17"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sunrise"></use></svg><span class="sunah-row-title">السحور بالتمر</span><span class="sunah-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="sunah-row" href="#sunah-18"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="sunah-row-title">التنفس عند الشرب ثلاثاً</span><span class="sunah-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="sunah-row" href="#sunah-19"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span class="sunah-row-title">مزج اللبن بالماء</span><span class="sunah-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="sunah-row" href="#sunah-20"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-heart"></use></svg><span class="sunah-row-title">الدعاء عقب شرب اللبن</span><span class="sunah-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
   </div>
 </section>
 <section class="full" data-sunah-item="1" hidden>
