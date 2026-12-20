@@ -4,42 +4,59 @@ on:
 permissions:
   contents: read
 jobs:
-  inspect:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect library file
+      - name: Verify repo and live
         run: |
           python3 - <<'PY'
-          import re
+          import re, time, urllib.request
           p='library-lillah/index.html'
           s=open(p,encoding='utf-8').read()
-          # per book slug and row count
+          sw=re.findall(r'/sw\.js\?v=(\d+)',s)
+          print('SW',sw)
+          assert sw==['69'], 'sw version mismatch'
+          nums=sorted(int(x) for x in re.findall(r'data-bukhari-page="(\d+)"',s))
+          assert nums==list(range(1,99)), 'book pages mismatch'
+          lm=re.search(r'<div class="fiqh-list" data-bukhari-list>(.*?)</div>',s,re.S)
+          top=re.findall(r'href="#bukhari-(\d+)"',lm.group(1))
+          assert top==[str(i) for i in range(1,99)], 'top list mismatch'
+          counts={}
+          total_new=0
           for n in range(1,99):
               m=re.search(r'<section class="full" data-bukhari-page="%d" hidden>(.*?)</section>'%n,s,re.S)
-              if not m:
-                  print('MISSING BOOK',n); continue
+              assert m,'missing page %d'%n
               body=m.group(1)
-              h1=re.search(r'<h1>(.*?)</h1>',body)
-              lm=re.search(r'class="fiqh-list" data-([a-z0-9-]+)-list',body)
-              rows=re.findall(r'<a class="fiqh-row" href="#([a-z0-9-]+)-\d+"',body)
-              if n<=4 or n>=73:
-                  print('BOOK',n,h1.group(1) if h1 else None,'slug',lm.group(1) if lm else None,'rows',len(rows))
-              if n<=74 and (not lm or len(rows)==0):
-                  print('ODD',n)
-          # sample numbered page sections
-          for attr in ['ashriba-1','ashriba-66','wahy-1','iman-1']:
-              slug,k=attr.rsplit('-',1)
-              mm=re.search(r'<section class="full" data-%s-page="%s"[^>]*>.*?</section>'%(slug,k),s,re.S)
-              print('SUBPAGE',attr,'found',bool(mm),'len',len(mm.group(0)) if mm else 0)
-              if mm: print('  BODY',mm.group(0).replace('\n','\\n'))
-          print('ID ATTRS', len(re.findall(r'id="[a-z]+-\d+"',s)), re.findall(r'id="[a-z]+-\d+"',s)[:10])
-          # all existing slugs from data-page attrs to detect collisions
-          slugs=sorted(set(re.findall(r'data-([a-z0-9]+)-page=',s)))
-          print('SLUGS',len(slugs),slugs)
-          # count of subpages for each book 1..3,73,74
-          for slug in ['wahy','iman','ashriba']:
-              nums=[int(x) for x in re.findall(r'data-%s-page="(\d+)"'%slug,s)]
-              print('SUBCOUNT',slug,len(nums),min(nums) if nums else None,max(nums) if nums else None)
-          print('DONE')
+              sm=re.search(r'class="fiqh-list" data-([a-z0-9-]+)-list',body)
+              assert sm,'missing list %d'%n
+              slug=sm.group(1)
+              rowks=[int(x) for x in re.findall(r'href="#%s-(\d+)"'%slug,body)]
+              assert rowks==list(range(1,len(rowks)+1)),'row order %d'%n
+              sub=re.findall(r'data-%s-page="(\d+)"'%slug,s)
+              assert sorted(int(x) for x in sub)==list(range(1,len(rowks)+1)),'subpages %d'%n
+              counts[n]=len(rowks)
+              if n>=75: total_new+=len(rowks)
+          print('BOOK_COUNTS_75_98',[(n,counts[n]) for n in range(75,99)])
+          print('NEW_TOTAL',total_new,'OLD_TOTAL',sum(counts[n] for n in range(1,75)),'ALL_BOOKS',len(counts))
+          print('REPO_OK')
+          url='https://mmr181669-ux.github.io/library-lillah/?verify=1'
+          live=None
+          for i in range(30):
+              try:
+                  req=urllib.request.Request(url,headers={'Cache-Control':'no-cache','User-Agent':'verify'})
+                  live=urllib.request.urlopen(req,timeout=30).read().decode('utf-8')
+                  break
+              except Exception as e:
+                  print('retry',i+1,e)
+                  time.sleep(6)
+          assert live is not None, 'live fetch failed'
+          print('LIVE_LEN',len(live))
+          print('LIVE_SW',re.findall(r'/sw\.js\?v=(\d+)',live))
+          assert re.findall(r'/sw\.js\?v=(\d+)',live)==['69'], 'live sw mismatch'
+          assert 'data-marda-page="40"' in live, 'live marda 40 missing'
+          assert 'data-tawhid-page="200"' in live, 'live tawhid 200 missing'
+          assert 'كتاب التوحيد (200)' in live, 'live title missing'
+          assert live.count('data-bukhari-page=')==98, 'live books count'
+          print('LIVE_OK')
           PY
