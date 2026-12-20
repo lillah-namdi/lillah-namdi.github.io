@@ -132,14 +132,26 @@ jobs:
           NAME="${{ steps.version.outputs.name }}"
           mkdir -p downloads
           cp "$APK" downloads/lillah-namdi.apk
-          CODE="$CODE" NAME="$NAME" node -e "
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads/lillah-namdi.apk
+          if git diff --cached --quiet; then
+            echo "apk unchanged"
+          else
+            git commit -m "Publish APK ${NAME} (versionCode ${CODE})"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+          PIN_SHA="$(git rev-parse HEAD)"
+          echo "pinned APK at commit ${PIN_SHA}"
+          CODE="$CODE" NAME="$NAME" PIN_SHA="$PIN_SHA" node -e "
             const fs = require('fs');
             const crypto = require('crypto');
             const data = fs.readFileSync('downloads/lillah-namdi.apk');
             const json = {
               versionCode: parseInt(process.env.CODE, 10),
               versionName: process.env.NAME,
-              apkUrl: 'https://cdn.jsdelivr.net/gh/mmr181669-ux/mmr181669-ux.github.io@main/downloads/lillah-namdi.apk',
+              apkUrl: 'https://cdn.jsdelivr.net/gh/mmr181669-ux/mmr181669-ux.github.io@' + process.env.PIN_SHA + '/downloads/lillah-namdi.apk',
               sha256: crypto.createHash('sha256').update(data).digest('hex'),
               size: data.length,
               publishedAt: new Date().toISOString()
@@ -147,16 +159,14 @@ jobs:
             fs.writeFileSync('version.json', JSON.stringify(json, null, 2) + '\n');
             console.log(JSON.stringify(json));
           "
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add downloads/lillah-namdi.apk version.json
+          git add version.json
           if git diff --cached --quiet; then
-            echo "nothing to publish"
-            exit 0
+            echo "version.json unchanged"
+          else
+            git commit -m "version.json: apkUrl pinned to ${PIN_SHA} (version ${NAME}) [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
-          git commit -m "Publish APK ${NAME} (versionCode ${CODE})"
-          git pull --rebase origin main
-          git push origin HEAD:main
 
       - name: Ensure Firebase Hosting site
         continue-on-error: true
@@ -186,13 +196,13 @@ jobs:
           curl -sS -m 30 "https://purge.jsdelivr.net/gh/mmr181669-ux/mmr181669-ux.github.io@main/downloads/lillah-namdi.apk" | head -c 400; echo
           sleep 8
           echo "== firebase version.json =="
-          curl -sS -m 30 -w "\nHTTP %{http_code}\n" "https://lillah-namdi.web.app/version.json?t=$(date +%s)"
-          echo "== jsdelivr version.json =="
-          curl -sS -m 30 -w "\nHTTP %{http_code}\n" "https://cdn.jsdelivr.net/gh/mmr181669-ux/mmr181669-ux.github.io@main/version.json"
-          echo "== jsdelivr apk =="
-          curl -sS -m 90 -o /tmp/jsd.apk -w "HTTP %{http_code} size=%{size_download}\n" "https://cdn.jsdelivr.net/gh/mmr181669-ux/mmr181669-ux.github.io@main/downloads/lillah-namdi.apk"
+          curl -sS -m 30 "https://lillah-namdi.web.app/version.json?t=$(date +%s)"; echo
+          echo "== pinned apk url from version.json =="
+          APK_URL=$(node -e "console.log(JSON.parse(require('fs').readFileSync('version.json','utf8')).apkUrl)")
+          echo "$APK_URL"
+          curl -sS -m 90 -o /tmp/pin.apk -w "pinned HTTP %{http_code} size=%{size_download}\n" "$APK_URL"
           echo "built sha256: $(sha256sum downloads/lillah-namdi.apk | cut -d' ' -f1)"
-          echo "jsdelivr sha256: $(sha256sum /tmp/jsd.apk 2>/dev/null | cut -d' ' -f1)"
+          echo "pinned sha256: $(sha256sum /tmp/pin.apk 2>/dev/null | cut -d' ' -f1)"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
