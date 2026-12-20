@@ -52,7 +52,7 @@ public class MainActivity extends Activity {
     private static final String UPDATE_URL = "https://mmr181669-ux.github.io/version.json";
     private static final String DEFAULT_APK_URL = "https://mmr181669-ux.github.io/downloads/lillah-namdi.apk";
     private static final String PREFS = "lillah_updates";
-    private static final long CHECK_INTERVAL_MS = 12L * 60L * 60L * 1000L;
+    private static final long MIN_CHECK_GAP_MS = 5000L;
     private static final String UPDATE_FILE_NAME = "lillah-update.apk";
 
     private WebView webView;
@@ -68,11 +68,16 @@ public class MainActivity extends Activity {
     private String remoteApkUrl = DEFAULT_APK_URL;
     private String remoteVersionName = "";
     private boolean updateDialogShowing = false;
+    private boolean updateCheckRunning = false;
+    private boolean updateSnoozed = false;
+    private long lastUpdateAttempt = 0;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        updateSnoozed = false;
 
         Window window = getWindow();
         window.setStatusBarColor(0xFF0F4A37);
@@ -218,15 +223,19 @@ public class MainActivity extends Activity {
     }
 
     private void checkForUpdateIfDue() {
-        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        if (updateCheckRunning || updateDialogShowing || updateSnoozed || pendingDownloadId != -1) return;
         long now = System.currentTimeMillis();
-        long last = prefs.getLong("lastCheck", 0);
-        if (now - last < CHECK_INTERVAL_MS) return;
-        prefs.edit().putLong("lastCheck", now).apply();
+        if (now - lastUpdateAttempt < MIN_CHECK_GAP_MS) return;
+        lastUpdateAttempt = now;
+        updateCheckRunning = true;
         new Thread(new Runnable() {
             @Override
             public void run() {
-                checkForUpdate();
+                try {
+                    checkForUpdate();
+                } finally {
+                    updateCheckRunning = false;
+                }
             }
         }).start();
     }
@@ -240,6 +249,7 @@ public class MainActivity extends Activity {
             conn.setReadTimeout(8000);
             conn.setUseCaches(false);
             conn.setRequestProperty("Cache-Control", "no-cache");
+            conn.setRequestProperty("Accept", "application/json");
             int code = conn.getResponseCode();
             if (code != 200) return;
             StringBuilder body = new StringBuilder();
@@ -257,7 +267,7 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
-                    showUpdateDialog(versionName, finalUrl);
+                    if (!updateSnoozed) showUpdateDialog(versionName, finalUrl);
                 }
             });
         } catch (Exception ignored) {
@@ -275,8 +285,7 @@ public class MainActivity extends Activity {
                 .setTitle("يوجد تحديث جديد")
                 .setMessage("الإصدار " + versionName + " متاح الآن.\nاضغط «تحديث الآن» لتنزيله وتثبيته فوق النسخة الحالية دون مسح بياناتك.")
                 .setPositiveButton("تحديث الآن", (dialog, which) -> beginUpdate())
-                .setNegativeButton("لاحقًا", (dialog, which) -> {
-                })
+                .setNegativeButton("لاحقًا", (dialog, which) -> updateSnoozed = true)
                 .setOnDismissListener(dialog -> updateDialogShowing = false)
                 .setCancelable(true)
                 .show();
