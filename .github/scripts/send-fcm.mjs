@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const PROJECT_ID = "lillah-namdi";
 const SCOPES = [
@@ -55,21 +57,43 @@ function normalizeCityId(value) {
   return CITIES[id] ? id : DEFAULT_CITY;
 }
 
-const rawSecret = process.env.FIREBASE_SERVICE_ACCOUNT || "";
-if (!rawSecret) {
-  console.error("FIREBASE_SERVICE_ACCOUNT secret is missing");
-  process.exit(1);
+const PREVIEW = process.argv.includes("--preview") || process.env.FCM_PREVIEW === "1";
+
+let serviceAccount = null;
+function loadServiceAccount() {
+  if (serviceAccount) return serviceAccount;
+  const rawSecret = process.env.FIREBASE_SERVICE_ACCOUNT || "";
+  if (!rawSecret) throw new Error("FIREBASE_SERVICE_ACCOUNT secret is missing");
+  let parsed;
+  try {
+    parsed = JSON.parse(rawSecret);
+  } catch (error) {
+    throw new Error("FIREBASE_SERVICE_ACCOUNT is not valid JSON");
+  }
+  if (!parsed.client_email || !parsed.private_key) {
+    throw new Error("FIREBASE_SERVICE_ACCOUNT is missing client_email or private_key");
+  }
+  serviceAccount = parsed;
+  return serviceAccount;
 }
-let serviceAccount;
-try {
-  serviceAccount = JSON.parse(rawSecret);
-} catch (error) {
-  console.error("FIREBASE_SERVICE_ACCOUNT is not valid JSON");
-  process.exit(1);
-}
-if (!serviceAccount.client_email || !serviceAccount.private_key) {
-  console.error("FIREBASE_SERVICE_ACCOUNT is missing client_email or private_key");
-  process.exit(1);
+
+/* نصوص الإشعارات: الذكر/النص الأصلي مع معنى مختصر. */
+const NOTIFICATION_CONTENT = {
+  wake: { text: "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ", meaning: "الحمد لله الذي ردّ إلينا الحياة بعد النوم، وإليه البعث." },
+  morning: { text: "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ", meaning: "باسمك نُصبح ونُمسي ونحيا ونموت، وإليك البعث." },
+  evening: { text: "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ", meaning: "باسمك نُمسي ونُصبح ونحيا ونموت، وإليك المصير." },
+  sleep: { text: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا", meaning: "باسمك أنام وأستيقظ؛ فأنت المحيي والمميت." },
+  ayah: { text: "وَاصْبِرْ فَإِنَّ اللَّهَ لَا يُضِيعُ أَجْرَ الْمُحْسِنِينَ", source: "هود ١١٥", meaning: "اصبر على الطاعة والمصائب، فإن الله لا يُضيع ثواب المحسنين.", quran: true },
+  hadith: { text: "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى", source: "متفق عليه", meaning: "قبول العمل وثوابه بحسب النية، ولكل امرئ ما قصده بعمله." },
+  dhikr: { text: "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ", source: "متفق عليه", meaning: "أطلب المغفرة من الله وأرجع إليه تاركًا الذنب." },
+};
+
+function bodyForKey(reminder) {
+  const item = NOTIFICATION_CONTENT[reminder.key];
+  if (!item) return reminder.body || "";
+  const quoted = item.quran ? `﴿${item.text}﴾` : `«${item.text}»`;
+  const source = item.source ? ` (${item.source})` : "";
+  return `${quoted}${source}\nأي: ${item.meaning}`;
 }
 
 /* إعدادات التذكيرات لكل جهاز (تُكتب من التطبيق في pushTokens/{token}.reminders).
@@ -84,6 +108,9 @@ const REMINDER_DEFAULTS = {
   sleep: { enabled: true, mode: "fixed", time: "21:30" },
   schedule: { enabled: true, mode: "fixed", time: "22:00" },
   qiyam: { enabled: true, mode: "lastThird", time: "" },
+  ayah: { enabled: true, mode: "fixed", time: "07:00" },
+  hadith: { enabled: true, mode: "fixed", time: "12:30" },
+  dhikr: { enabled: true, mode: "fixed", time: "16:30" },
 };
 const REMINDER_IDS = Object.keys(REMINDER_DEFAULTS);
 
@@ -93,14 +120,17 @@ const REMINDERS = [
   { key: "asr", setting: "prayer", type: "prayer", prayer: "Asr", offset: 0, title: "صلاة العصر", body: "حان الآن وقت صلاة العصر", url: "/prayer" },
   { key: "maghrib", setting: "prayer", type: "prayer", prayer: "Maghrib", offset: 0, title: "صلاة المغرب", body: "حان الآن وقت صلاة المغرب 🌇", url: "/prayer" },
   { key: "isha", setting: "prayer", type: "prayer", prayer: "Isha", offset: 0, title: "صلاة العشاء", body: "حان الآن وقت صلاة العشاء", url: "/prayer" },
-  { key: "wake", setting: "wake", type: "prayer", prayer: "Fajr", offset: -15, title: "أذكار الاستيقاظ", body: "قبل الفجر — حان وقت أذكار الاستيقاظ 🌙", url: "/adhkar?cat=wake" },
-  { key: "morning", setting: "morning", type: "prayer", prayer: "Fajr", offset: 20, title: "أذكار الصباح", body: "حان وقت أذكار الصباح 🌿", url: "/adhkar?cat=morning" },
+  { key: "wake", setting: "wake", type: "prayer", prayer: "Fajr", offset: -15, title: "أذكار الاستيقاظ", url: "/adhkar?cat=wake" },
+  { key: "morning", setting: "morning", type: "prayer", prayer: "Fajr", offset: 20, title: "أذكار الصباح", url: "/adhkar?cat=morning" },
   { key: "wirdMorning", setting: "wirdMorning", type: "fixed", time: "05:30", title: "ورد الصباح", body: "حان وقت ورد الصباح — قُم معي لله نمضي", url: "/wird" },
-  { key: "evening", setting: "evening", type: "prayer", prayer: "Asr", offset: 15, title: "أذكار المساء", body: "حان وقت أذكار المساء 🌆", url: "/adhkar?cat=evening" },
+  { key: "evening", setting: "evening", type: "prayer", prayer: "Asr", offset: 15, title: "أذكار المساء", url: "/adhkar?cat=evening" },
   { key: "wirdEvening", setting: "wirdEvening", type: "fixed", time: "17:30", title: "ورد اليوم", body: "حان وقت ورد اليوم", url: "/wird" },
-  { key: "sleep", setting: "sleep", type: "fixed", time: "21:30", title: "أذكار النوم", body: "حان وقت أذكار النوم 🌙", url: "/adhkar?cat=sleep" },
+  { key: "sleep", setting: "sleep", type: "fixed", time: "21:30", title: "أذكار النوم", url: "/adhkar?cat=sleep" },
   { key: "schedule", setting: "schedule", type: "fixed", time: "22:00", title: "تذكير الجدول", body: "تذكير: راجع جدولك واكتب ما تريد إنجازه", url: "/checkin" },
   { key: "qiyam", setting: "qiyam", type: "lastThird", title: "قيام الليل", body: "حان الثلث الأخير من الليل — قُم لقيام الليل 🌙", url: "/" },
+  { key: "ayah", setting: "ayah", type: "fixed", time: "07:00", title: "آية اليوم", url: "/" },
+  { key: "hadith", setting: "hadith", type: "fixed", time: "12:30", title: "حديث اليوم", url: "/" },
+  { key: "dhikr", setting: "dhikr", type: "fixed", time: "16:30", title: "ذكر اليوم", url: "/" },
 ];
 
 const FS_BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
@@ -114,17 +144,18 @@ function base64url(input) {
 }
 
 async function getAccessToken() {
+  const account = loadServiceAccount();
   const now = Math.floor(Date.now() / 1000);
   const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const claim = base64url(JSON.stringify({
-    iss: serviceAccount.client_email,
+    iss: account.client_email,
     scope: SCOPES,
     aud: "https://oauth2.googleapis.com/token",
     iat: now,
     exp: now + 3600,
   }));
   const unsigned = `${header}.${claim}`;
-  const signature = crypto.createSign("RSA-SHA256").update(unsigned).sign(serviceAccount.private_key);
+  const signature = crypto.createSign("RSA-SHA256").update(unsigned).sign(account.private_key);
   const assertion = `${unsigned}.${base64url(signature)}`;
   const response = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
@@ -486,6 +517,13 @@ async function broadcast(accessToken, tokens, message) {
 }
 
 async function main() {
+  if (PREVIEW) {
+    for (const reminder of REMINDERS) {
+      const body = bodyForKey(reminder);
+      console.log(`[${reminder.key}] ${reminder.title} :: ${body.replace(/\n/g, " / ")} :: chars=${body.length}`);
+    }
+    return;
+  }
   const accessToken = await getAccessToken();
   const tokens = await listTokens(accessToken);
   console.log(`pushTokens: ${tokens.length}`);
@@ -561,7 +599,7 @@ async function main() {
           result = await sendToToken(accessToken, item.token, {
             key: reminder.key,
             title: reminder.title,
-            body: reminder.body,
+            body: bodyForKey(reminder),
             url: reminder.url,
           });
         } catch (error) {
@@ -606,7 +644,10 @@ async function main() {
   if (!sentTotal && !failedTotal) console.log("no reminder due at this time");
 }
 
-main().catch((error) => {
-  console.error(error && error.stack ? error.stack : String(error));
-  process.exit(1);
-});
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  main().catch((error) => {
+    console.error(error && error.stack ? error.stack : String(error));
+    process.exit(1);
+  });
+}
