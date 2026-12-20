@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Adds buttons + empty pages for Bukhari books (idempotent, appends only missing):
 #   الإيمان 1-51, الوضوء 1-114, الغسل 1-46, الحيض 1-40, التيمم 1-15,
-#   الصلاة 1-170, مواقيت الصلاة 1-85, الأذان 1-279, الجمعة 1-66, صلاة الخوف 1-6
+#   الصلاة 1-170, مواقيت الصلاة 1-85, الأذان 1-279, الجمعة 1-66, صلاة الخوف 1-6, العيدين 1-42, الوتر 1-15
 # and bumps the /sw.js cache version to 65.
 import re, html, sys, pathlib
 
@@ -66,6 +66,8 @@ books = [
     (10, 'adhan', 'كتاب الأذان', 279),
     (11, 'jumuah', 'كتاب الجمعة', 66),
     (12, 'khawf', 'كتاب صلاة الخوف', 6),
+    (13, 'eidayn', 'كتاب العيدين', 42),
+    (14, 'witr', 'كتاب الوتر', 15),
 ]
 for page, ns, label, count in books:
     s = add_book(s, page, ns, label, count)
@@ -78,7 +80,7 @@ def once(old, new, label):
     s = s.replace(old, new, 1)
     changed = True
 
-names = ['iman', 'wudu', 'ghusl', 'hayd', 'tayammum', 'salah', 'mawaqit', 'adhan', 'jumuah', 'khawf']
+names = ['iman', 'wudu', 'ghusl', 'hayd', 'tayammum', 'salah', 'mawaqit', 'adhan', 'jumuah', 'khawf', 'eidayn', 'witr']
 
 for ns in names:
     if ('var %sChapters' % ns) not in s:
