@@ -15,6 +15,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, time, urllib.request
+          import re
 
           def get(url, tries=6):
               last = None
@@ -65,8 +66,7 @@ jobs:
           out = "window.QURAN_LOCAL=" + json.dumps(local, ensure_ascii=False, separators=(",", ":")) + ";\n"
           out += "window.QURAN_NAMES=" + json.dumps(names, ensure_ascii=False, separators=(",", ":")) + ";\n"
           open("mushaf/quran-data.js", "w", encoding="utf-8").write(out)
-          size = len(out.encode("utf-8"))
-          print("quran-data.js bytes:", size, "chapters:", len(local), "verses:", total, flush=True)
+          print("quran-data.js bytes:", len(out.encode("utf-8")), "chapters:", len(local), "verses:", total, flush=True)
 
           HELPER = '''  var QURAN_LOCAL_URL = "%s";
             var quranLocalPromise = null;
@@ -101,35 +101,19 @@ jobs:
             };
           '''
 
-          PREFETCH_OLD = '''      fetch("/api/surah/" + chapter, { headers: { accept: "application/json" } })
-                    .then(function (response) {
-                      if (!response.ok) throw new Error("surah prefetch failed");
-                      return response.json();
-                    })
-                    .then(function (data) { surahSaveCache(chapter, data); })'''
-          PREFETCH_NEW = '''      surahFetch(chapter)
-                    .then(function (data) { surahSaveCache(chapter, data); })'''
-
-          LOAD_OLD = '''        fetch("/api/surah/" + encodeURIComponent(chapter), { headers: { accept: "application/json" } })
-                  .then(function (response) {
-                    if (!response.ok) throw new Error("surah request failed");
-                    return response.json();
-                  })
-                  .then(function (data) {'''
-          LOAD_NEW = '''        surahFetch(chapter)
-                  .then(function (data) {'''
+          PAT_PREFETCH = re.compile(r'fetch\("/api/surah/" \+ chapter, \{ headers: \{ accept: "application/json" \} \}\)\s*\.then\(function \(response\) \{\s*if \(!response\.ok\) throw new Error\("surah prefetch failed"\);\s*return response\.json\(\);\s*\}\)')
+          PAT_LOAD = re.compile(r'fetch\("/api/surah/" \+ encodeURIComponent\(chapter\), \{ headers: \{ accept: "application/json" \} \}\)\s*\.then\(function \(response\) \{\s*if \(!response\.ok\) throw new Error\("surah request failed"\);\s*return response\.json\(\);\s*\}\)')
 
           def patch(path, local_url):
               s = open(path, encoding="utf-8").read()
               if "QURAN_LOCAL_URL" not in s:
                   marker = "  var SURAH_PREFETCH = [2, 3];"
                   assert s.count(marker) == 1, (path, "marker")
-                  helper = "\n".join(line[2:] if line.startswith("  ") else line for line in HELPER.splitlines())
-                  s = s.replace(marker, helper % local_url + marker, 1)
-                  assert s.count(PREFETCH_OLD) == 1, (path, "prefetch")
-                  s = s.replace(PREFETCH_OLD, PREFETCH_NEW, 1)
-                  assert s.count(LOAD_OLD) == 1, (path, "load")
-                  s = s.replace(LOAD_OLD, LOAD_NEW, 1)
+                  s, n1 = PAT_PREFETCH.subn("surahFetch(chapter)", s)
+                  assert n1 == 1, (path, "prefetch", n1)
+                  s, n2 = PAT_LOAD.subn("surahFetch(chapter)", s)
+                  assert n2 == 1, (path, "load", n2)
+                  s = s.replace(marker, (HELPER % local_url) + marker, 1)
                   assert s.count("surahFetch(chapter)") == 2, (path, "count")
                   open(path, "w", encoding="utf-8").write(s)
               print("patched", path, flush=True)
