@@ -20,19 +20,22 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           base64 -d .github/scripts/tajweed40.gz.b64 | gzip -dc > .github/scripts/tajweed40.py
           base64 -d .github/scripts/lesson40.gz.b64 | gzip -dc > .github/scripts/lesson40.py
+          base64 -d .github/scripts/lesson41.gz.b64 | gzip -dc > .github/scripts/lesson41.py
           python3 /tmp/prep40/prep40.py
           python3 /tmp/prep40/gen_pages.py
           python3 .github/scripts/tajweed40.py
           python3 .github/scripts/lesson40.py
+          python3 .github/scripts/lesson41.py
           node --check fcm-client.js
           node --check .github/scripts/send-fcm.mjs
           node --input-type=module -e "import('./.github/scripts/send-fcm.mjs').then(()=>console.log('fcm import ok'))"
           ls fadail hasanat luqya build/b-treasure/fadail tajweed
-          git checkout -- .github/scripts/prep40.tgz.b64 .github/workflows/fcm-notifications.yml || true
+          rm -f .github/workflows/prep40.yml .github/scripts/trigger40 .github/scripts/prep40.tgz.b64 .github/scripts/tajweed40.gz.b64 .github/scripts/tajweed40.py .github/scripts/lesson40.gz.b64 .github/scripts/lesson40.py .github/scripts/lesson41.gz.b64 .github/scripts/lesson41.py
+          git checkout -- .github/workflows/fcm-notifications.yml || true
       - name: Commit
         run: |
           git config user.name "mmr181669-ux"
           git config user.email "mmr181669@gmail.com"
           git add -A
-          git commit -m "مراجعة شاملة وتحسينات 40.0: الحركة والثيم والإشعارات وسجل الأيام ومتابعة القراءة والأزرار الناقصة [skip ci]" || echo "nothing to commit"
+          git commit -m "دروس التجويد الخمسة داخل صفحاتها وتنظيف ملفات التجهيز [skip ci]" || echo "nothing to commit"
           git push origin HEAD:main
