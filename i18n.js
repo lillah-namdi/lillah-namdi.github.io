@@ -177,6 +177,7 @@
 
   var textOrig = typeof WeakMap !== "undefined" ? new WeakMap() : null;
   var attrOrig = typeof WeakMap !== "undefined" ? new WeakMap() : null;
+  var dirtied = false;
 
   function closestSkip(el) {
     try { return el && el.closest ? el.closest(SKIP_SEL) : null; } catch (e) { return null; }
@@ -188,14 +189,14 @@
     if (!node || node.nodeType !== 3) return;
     var parent = node.parentNode;
     if (!parent || parent.nodeType !== 1) return;
-    if (closestSkip(parent)) return;
     var cur = node.nodeValue || "";
     var orig = (textOrig && textOrig.get(node)) || cur;
-    if (norm(cur) === "") return;
     if (lang === "ar") {
       if (textOrig && textOrig.has(node)) { node.nodeValue = orig; textOrig.delete(node); }
       return;
     }
+    if (closestSkip(parent)) return;
+    if (norm(cur) === "") return;
     if (!hasArabic(orig)) return;
     var key = norm(orig);
     var lead = orig.match(/^\s*/)[0];
@@ -209,6 +210,7 @@
     if (cur !== nextVal) {
       if (textOrig) textOrig.set(node, orig);
       node.nodeValue = nextVal;
+      dirtied = true;
     }
   }
 
@@ -236,11 +238,13 @@
     if (cur !== out) {
       if (map) map[attr] = orig;
       el.setAttribute(attr, out);
+      dirtied = true;
     }
   }
 
   function walk(root) {
     if (!root) return;
+    if (lang === "ar" && !dirtied) return;
     if (root.nodeType === 3) { processText(root); return; }
     if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
     if (root.nodeType === 1 && closestSkip(root)) return;
@@ -308,6 +312,7 @@
     }
     walk(document.body || document.documentElement);
     if (!document.body) walk(document.documentElement);
+    if (lang === "ar") dirtied = false;
     processTitle();
     refreshModal();
   }
@@ -332,6 +337,7 @@
   }
 
   function schedule() {
+    if (lang === "ar" && !dirtied) return;
     if (scheduled) return;
     scheduled = true;
     setTimeout(function () {
@@ -345,6 +351,7 @@
   function startObserver() {
     if (observer || typeof MutationObserver === "undefined") return;
     observer = new MutationObserver(function (muts) {
+      if (lang === "ar" && !dirtied) return;
       for (var i = 0; i < muts.length; i++) {
         var m = muts[i];
         if (m.type === "characterData") { processText(m.target); }
@@ -554,176 +561,4 @@
   }
   window.addEventListener("hashchange", onHashNav, false);
   window.addEventListener("popstate", onHashNav, false);
-})();
-/* lillah:bukhari-reader v2 — show the full text of a Sahih al-Bukhari hadith
-   inside its page in /library-lillah/. It only fills the pages whose back
-   link is #bukhari-<book> and whose heading ends with the hadith number (M).
-   Texts come from data/bukhari/<book>.json under /library-lillah/; every other
-   page is untouched. */
-(function () {
-  "use strict";
-  var path = "";
-  try { path = String(window.location.pathname || ""); } catch (e) { path = ""; }
-  if (!/(^|\/)library-lillah(\/|$)/.test(path)) return;
-
-  var BASE = "/library-lillah/data/bukhari/";
-  var bookData = {};
-  var bookPending = {};
-  var MSG_LOADING = "جارٍ تحميل الحديث…";
-  var MSG_FAILED = "تعذر تحميل الحديث";
-
-  function loadBook(book) {
-    if (bookData[book]) return Promise.resolve(bookData[book]);
-    if (bookPending[book]) return bookPending[book];
-    var req = fetch(BASE + book + ".json").then(function (res) {
-      if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : 0));
-      return res.json();
-    }).then(function (data) {
-      if (!data || !Array.isArray(data.h)) throw new Error("bad data");
-      bookData[book] = data;
-      return data;
-    });
-    var tracked = req.then(function (data) {
-      delete bookPending[book];
-      return data;
-    }, function (err) {
-      delete bookPending[book];
-      throw err;
-    });
-    bookPending[book] = tracked;
-    return tracked;
-  }
-
-  function isShown(el) {
-    for (var n = el; n && n.nodeType === 1; n = n.parentNode) {
-      if (n.hidden) return false;
-    }
-    return true;
-  }
-
-  var candidates = null;
-  function collectCandidates() {
-    if (candidates) return candidates;
-    var out = [];
-    var backs = document.querySelectorAll('a.back[href^="#bukhari-"]');
-    for (var i = 0; i < backs.length; i++) {
-      var back = backs[i];
-      var bm = /^#bukhari-([0-9]+)$/.exec(back.getAttribute("href") || "");
-      if (!bm) continue;
-      var sec = back.parentNode;
-      while (sec && sec.nodeType === 1 && String(sec.tagName || "").toLowerCase() !== "section") sec = sec.parentNode;
-      if (!sec || sec.nodeType !== 1) continue;
-      var h1 = sec.querySelector("h1");
-      if (!h1) continue;
-      var heading = String(h1.textContent || "");
-      var tm = /\(([0-9]+)\)\s*$/.exec(heading);
-      if (!tm) continue;
-      var book = parseInt(bm[1], 10);
-      var num = parseInt(tm[1], 10);
-      if (!(book > 0) || !(num > 0)) continue;
-      out.push({
-        sec: sec,
-        book: book,
-        n: num,
-        title: heading.replace(/\s*\([0-9]+\)\s*$/, "").trim()
-      });
-    }
-    if (out.length) candidates = out;
-    return out;
-  }
-
-  function findTarget() {
-    var list = collectCandidates();
-    for (var i = 0; i < list.length; i++) {
-      if (isShown(list[i].sec)) return list[i];
-    }
-    return null;
-  }
-
-  function openEntry(t) {
-    var sec = t.sec;
-    var card = sec.querySelector("[data-bukhari-read]");
-    if (card && (card.getAttribute("data-bukhari-loaded") === "1" || card.getAttribute("data-bukhari-loading") === "1")) return;
-    var meta = card ? card.querySelector("[data-bukhari-meta]") : null;
-    var text = card ? card.querySelector("[data-bukhari-text]") : null;
-    if (!card) {
-      card = document.createElement("article");
-      card.className = "fiqh-read";
-      card.setAttribute("data-bukhari-read", "");
-      card.setAttribute("data-no-i18n", "");
-      meta = document.createElement("p");
-      meta.className = "fiqh-sep";
-      meta.setAttribute("data-bukhari-meta", "");
-      text = document.createElement("p");
-      text.className = "fiqh-p";
-      text.setAttribute("data-bukhari-text", "");
-      card.appendChild(meta);
-      card.appendChild(text);
-      sec.appendChild(card);
-    }
-    if (!meta || !text) return;
-    meta.textContent = "صحيح البخاري · " + t.title + " · رقم الحديث " + t.n;
-    text.textContent = MSG_LOADING;
-    card.setAttribute("data-bukhari-loading", "1");
-    var req = null;
-    try { req = loadBook(t.book); } catch (e) { req = null; }
-    if (!req || typeof req.then !== "function") {
-      card.removeAttribute("data-bukhari-loading");
-      text.textContent = MSG_FAILED;
-      return;
-    }
-    req.then(function (data) {
-      try {
-        var arr = data && data.h;
-        var item = null;
-        if (Array.isArray(arr)) {
-          for (var i = 0; i < arr.length; i++) {
-            if (arr[i] && Number(arr[i][0]) === t.n) { item = arr[i]; break; }
-          }
-        }
-        card.removeAttribute("data-bukhari-loading");
-        if (!item || typeof item[1] !== "string" || !item[1].trim()) {
-          text.textContent = MSG_FAILED;
-          return;
-        }
-        meta.textContent = "صحيح البخاري · " + ((data && data.b) || t.title) + " · رقم الحديث " + item[0];
-        text.textContent = item[1];
-        card.setAttribute("data-bukhari-loaded", "1");
-      } catch (e) {
-        card.removeAttribute("data-bukhari-loading");
-        text.textContent = MSG_FAILED;
-      }
-    }, function () {
-      card.removeAttribute("data-bukhari-loading");
-      text.textContent = MSG_FAILED;
-    });
-  }
-
-  var timer = 0;
-  function check(onlyIfMissing) {
-    try {
-      var t = findTarget();
-      if (!t) return;
-      if (onlyIfMissing && t.sec.querySelector("[data-bukhari-read]")) return;
-      openEntry(t);
-    } catch (e) {}
-  }
-  function schedule(delay) {
-    if (timer) return;
-    timer = setTimeout(function () { timer = 0; check(false); }, delay || 0);
-  }
-  function onNav() {
-    if (timer) { clearTimeout(timer); timer = 0; }
-    schedule(40);
-    setTimeout(function () { check(true); }, 300);
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", onNav);
-  } else {
-    onNav();
-  }
-  window.addEventListener("load", onNav, false);
-  window.addEventListener("hashchange", onNav, false);
-  window.addEventListener("popstate", onNav, false);
 })();
