@@ -17,6 +17,6 @@ jobs:
         run: |
           git config user.name pally
           git config user.email pally@users.noreply.github.com
-          git add index.html ila-alhuda ibad-alrahman checkin/index.html
-          git commit -m "Restore home sections, plain back buttons, and check-in save [skip ci]"
+          git add -A index.html ila-alhuda ibad-alrahman checkin tajweed
+          git commit -m "Restore home sections, plain back buttons, check-in save, tajweed cards [skip ci]"
           git push
