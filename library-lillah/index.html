@@ -7796,6 +7796,55 @@ APP:STYLES
   var chunkPromises = {};
   var chunkData = {};
   var currentRoute = "";
+  /* ll-jsonp-start: offline library data loader (JSONP scripts on file://, fetch on http) */
+  var LL_IS_FILE = (typeof location !== "undefined" && String(location.protocol || "") === "file:");
+  var llJsonpCache = {};
+  var llJsonpWait = {};
+  window.__llJsonp = function (path, data) {
+    var key = String(path || "").replace(/^\.\//, "");
+    llJsonpCache[key] = data;
+    var wait = llJsonpWait[key];
+    if (wait) {
+      delete llJsonpWait[key];
+      wait.resolve(data);
+    }
+  };
+  function llLoadJson(url) {
+    if (!LL_IS_FILE) {
+      return fetch(url).then(function (r) {
+        if (!r.ok) throw new Error(url + " " + r.status);
+        return r.json();
+      });
+    }
+    var key = String(url).replace(/^\.\//, "");
+    if (Object.prototype.hasOwnProperty.call(llJsonpCache, key)) return Promise.resolve(llJsonpCache[key]);
+    if (llJsonpWait[key]) return llJsonpWait[key].promise;
+    var entry = {};
+    entry.promise = new Promise(function (resolve, reject) {
+      entry.resolve = resolve;
+      var script = document.createElement("script");
+      var finished = false;
+      script.async = true;
+      script.src = key.replace(/\.json(\?[^#]*)?$/i, ".js$1");
+      script.onload = function () {
+        if (finished) return;
+        finished = true;
+        delete llJsonpWait[key];
+        if (Object.prototype.hasOwnProperty.call(llJsonpCache, key)) resolve(llJsonpCache[key]);
+        else reject(new Error("jsonp " + key));
+      };
+      script.onerror = function () {
+        if (finished) return;
+        finished = true;
+        delete llJsonpWait[key];
+        reject(new Error("jsonp " + key));
+      };
+      document.head.appendChild(script);
+    });
+    llJsonpWait[key] = entry;
+    return entry.promise;
+  }
+  /* ll-jsonp-end */
 
   function makeRow(href, label) {
     var a = document.createElement("a");
@@ -7851,10 +7900,7 @@ APP:STYLES
     if (idxPromises[col]) return idxPromises[col];
     var info = colInfo(col);
     var url = (info && info.index) || ("data/" + col + "/index.json");
-    idxPromises[col] = fetch(url).then(function (r) {
-      if (!r.ok) throw new Error("index " + r.status);
-      return r.json();
-    }).then(function (d) {
+    idxPromises[col] = llLoadJson(url).then(function (d) {
       var chapters = [];
       (d.chunks || []).forEach(function (ck) {
         (ck.chapters || []).forEach(function (c, k) {
@@ -7874,10 +7920,7 @@ APP:STYLES
     var id = col + "/" + file;
     if (chunkData[id]) return Promise.resolve(chunkData[id]);
     if (chunkPromises[id]) return chunkPromises[id];
-    chunkPromises[id] = fetch("data/" + col + "/" + file).then(function (r) {
-      if (!r.ok) throw new Error("chunk " + r.status);
-      return r.json();
-    }).then(function (d) {
+    chunkPromises[id] = llLoadJson("data/" + col + "/" + file).then(function (d) {
       chunkData[id] = d;
       delete chunkPromises[id];
       return d;
@@ -7919,10 +7962,7 @@ APP:STYLES
   }
   function loadManifest() {
     if (manifestPromise) return manifestPromise;
-    manifestPromise = fetch("data/manifest.json").then(function (r) {
-      if (!r.ok) throw new Error("manifest " + r.status);
-      return r.json();
-    }).then(function (data) {
+    manifestPromise = llLoadJson("data/manifest.json").then(function (data) {
       manifest = data;
       fillBookLists();
       return data;
@@ -7936,10 +7976,7 @@ APP:STYLES
     var id = col + "/" + key;
     if (bookData[id]) return Promise.resolve(bookData[id]);
     if (bookPromises[id]) return bookPromises[id];
-    bookPromises[id] = fetch("data/" + col + "/" + key + ".json").then(function (r) {
-      if (!r.ok) throw new Error("book " + r.status);
-      return r.json();
-    }).then(function (data) {
+    bookPromises[id] = llLoadJson("data/" + col + "/" + key + ".json").then(function (data) {
       bookData[id] = data;
       delete bookPromises[id];
       return data;
@@ -8103,10 +8140,7 @@ APP:STYLES
   function bukLoad(book) {
     if (bukCache[book]) return Promise.resolve(bukCache[book]);
     if (bukPending[book]) return bukPending[book];
-    bukPending[book] = fetch("data/bukhari/" + book + ".json").then(function (r) {
-      if (!r.ok) throw new Error("bukhari " + r.status);
-      return r.json();
-    }).then(function (d) {
+    bukPending[book] = llLoadJson("data/bukhari/" + book + ".json").then(function (d) {
       bukCache[book] = d;
       delete bukPending[book];
       return d;
