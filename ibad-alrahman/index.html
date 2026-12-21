@@ -682,14 +682,13 @@ html[data-lillah-theme="dark"] .card-link:hover { color: var(--app-gold); }
   z-index: 55;
   box-sizing: border-box;
   display: grid;
-  grid-template-columns: 2.7rem minmax(0, 1fr) 2.7rem;
+  grid-template-columns: 2.9rem minmax(0, 1fr) 2.9rem;
   align-items: center;
   gap: 0.35rem;
-  min-height: calc(3.8rem + env(safe-area-inset-top, 0px));
-  padding: calc(0.5rem + env(safe-area-inset-top, 0px)) 0.8rem 0.5rem;
-  background: linear-gradient(118deg, #2f7fee 0%, #6f6ff5 45%, #ef5fa5 100%);
+  min-height: calc(3.7rem + env(safe-area-inset-top, 0px));
+  padding: calc(0.4rem + env(safe-area-inset-top, 0px)) 0.7rem 0.4rem;
+  background: linear-gradient(100deg, #2f7fee 0%, #6f6ff5 45%, #ef5fa5 100%);
   color: #fff;
-  border-radius: 0 0 1.5rem 1.5rem;
   box-shadow: 0 14px 26px -18px rgba(11, 34, 84, 0.85), inset 0 -1px 0 rgba(255, 255, 255, 0.22);
 }
 .ibad-back {
@@ -699,19 +698,15 @@ html[data-lillah-theme="dark"] .card-link:hover { color: var(--app-gold); }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.55rem;
-  height: 2.55rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.42);
-  background: rgba(255, 255, 255, 0.18);
-  color: #ffe066;
+  width: 2.7rem;
+  height: 2.5rem;
+  color: #ffd43b;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
 }
-.ibad-back .ic { width: 1.3rem; height: 1.3rem; color: #ffe066; stroke-width: 2.3; }
-.ibad-back:hover { background: rgba(255, 255, 255, 0.3); color: #fff08a; }
-.ibad-back:hover .ic { color: #fff08a; }
-.ibad-back:focus-visible { outline: 3px solid #ffe066; outline-offset: 2px; }
+.ibad-back .ic { width: 1.85rem; height: 1.85rem; color: #ffd43b; stroke-width: 2.6; }
+.ibad-back:hover .ic { color: #ffe066; }
+.ibad-back:focus-visible { outline: 3px solid #ffe066; outline-offset: 2px; border-radius: 999px; }
 .app .ibad-title {
   grid-column: 2;
   grid-row: 1;
@@ -719,19 +714,19 @@ html[data-lillah-theme="dark"] .card-link:hover { color: var(--app-gold); }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.38rem;
   min-width: 0;
   margin: 0;
   color: #fff;
   font-family: var(--font-display);
-  font-size: clamp(1.12rem, 4.8vw, 1.45rem);
+  font-size: clamp(1.12rem, 4.8vw, 1.42rem);
   font-weight: 600;
   line-height: 1.4;
   letter-spacing: 0;
   white-space: nowrap;
-  text-shadow: 0 1px 2px rgba(20, 30, 80, 0.28);
+  text-shadow: 0 1px 2px rgba(20, 30, 80, 0.3);
 }
-.app .ibad-title .ic { width: 1.25rem; height: 1.25rem; color: #fff; flex: none; }
+.ibad-title-ic { font-size: 1.15rem; line-height: 1; filter: drop-shadow(0 1px 2px rgba(20, 30, 80, 0.3)); }
 .ibad-heart {
   grid-column: 1;
   grid-row: 1;
@@ -739,8 +734,8 @@ html[data-lillah-theme="dark"] .card-link:hover { color: var(--app-gold); }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.55rem;
-  height: 2.55rem;
+  width: 2.7rem;
+  height: 2.5rem;
 }
 .ibad-heart .ic {
   width: 1.5rem;
@@ -757,7 +752,7 @@ html[data-lillah-theme="dark"] .card-link:hover { color: var(--app-gold); }
   width: 100%;
   max-width: 46rem;
   margin-inline: auto;
-  padding-block-start: calc(3.95rem + env(safe-area-inset-top, 0px));
+  padding-block-start: calc(3.85rem + env(safe-area-inset-top, 0px));
 }
 .ibad-card {
   --a1: #e6f1ff;
@@ -816,7 +811,7 @@ html[data-lillah-theme="dark"] .card-link:hover { color: var(--app-gold); }
   .ibad-card:active { transform: scale(0.98); }
 }
 html[data-lillah-theme="dark"] .ibad-bar {
-  background: linear-gradient(118deg, #2a66cc 0%, #5f5cdc 45%, #d24d8e 100%);
+  background: linear-gradient(100deg, #2a66cc 0%, #5f5cdc 45%, #d24d8e 100%);
 }
 html[data-lillah-theme="dark"] .ibad-card {
   background: var(--app-card);
@@ -863,8 +858,8 @@ html[data-lillah-theme="dark"] .ibad-card:focus-visible { outline-color: var(--a
 <symbol id="i-scroll" viewBox="0 0 24 24"><path d="M7 4.4h11a2 2 0 0 1 2 2v13.2H9a2 2 0 0 1-2-2z"/><path d="M7 17.6h13"/><path d="M4.6 6.4v11.2a2 2 0 0 0 2 2"/><path d="M11 9h5"/><path d="M11 12.4h5"/></symbol>
 </defs></svg><script>(function(){try{if(!localStorage.getItem("lillah:zeroReset")){localStorage.removeItem("lillah:zayanTotal");localStorage.removeItem("lillah:abniTotal");localStorage.removeItem("lillah:jannah");localStorage.removeItem("lillah:quickDhikr");localStorage.removeItem("lillah:istighfarPage");localStorage.removeItem("lillah:luqya");localStorage.setItem("lillah:zeroReset","1");}var t=localStorage.getItem("lillah:theme")||"auto";var dark=t==="dark"||(t==="auto"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-lillah-theme",dark?"dark":"light");var f=localStorage.getItem("lillah:fs");document.documentElement.setAttribute("data-lillah-fs",f==="s"||f==="l"?f:"m");}catch(e){document.documentElement.setAttribute("data-lillah-theme","light");document.documentElement.setAttribute("data-lillah-fs","m");}})();</script><meta name="theme-color" content="#0e4a38"><link rel="manifest" href="/manifest.webmanifest?v=58"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png"><link rel="apple-touch-icon" sizes="180x180" href="/icon-192.png"><link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png"><meta name="application-name" content="لِله نمضي"><meta name="apple-mobile-web-app-title" content="لِله نمضي"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><div class="page-bg" aria-hidden="true"></div><div class="app" dir="rtl" lang="ar"><div class="screen">
 <header class="ibad-bar">
-  <a class="ibad-back" href="/" aria-label="رجوع إلى لِله نمضي"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></a>
-  <h1 class="ibad-title"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mosque"></use></svg><span>عباد الرحمن</span></h1>
+  <a class="ibad-back" href="/" aria-label="رجوع إلى لِله نمضي"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-arrow"></use></svg></a>
+  <h1 class="ibad-title"><span class="ibad-title-ic" aria-hidden="true">💛</span><span>عباد الرحمن</span></h1>
   <span class="ibad-heart" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-heart"></use></svg></span>
 </header>
 <div class="ibad-grid">
