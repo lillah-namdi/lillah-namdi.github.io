@@ -48,7 +48,11 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.Locale;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 public class MainActivity extends Activity {
     private static final String BASE = "file:///android_asset/www/";
@@ -61,11 +65,11 @@ public class MainActivity extends Activity {
             "https://cdn.jsdelivr.net/gh/mmr181669-ux/mmr181669-ux.github.io@main/version.json",
             "https://mmr181669-ux.github.io/version.json"
     };
-    private static final String DEFAULT_APK_URL = "https://lillah-namdi.web.app/downloads/lillah-namdi.apk";
+    private static final String DEFAULT_APK_URL = "https://mmr181669-ux.github.io/downloads/lillah-namdi.apk";
     private static final String[] FALLBACK_APK_URLS = new String[]{
-            "https://lillah-namdi.web.app/downloads/lillah-namdi.apk",
-            "https://cdn.jsdelivr.net/gh/mmr181669-ux/mmr181669-ux.github.io@main/downloads/lillah-namdi.apk",
-            "https://mmr181669-ux.github.io/downloads/lillah-namdi.apk"
+            "https://mmr181669-ux.github.io/downloads/lillah-namdi.apk",
+            "https://raw.githubusercontent.com/mmr181669-ux/mmr181669-ux.github.io/main/downloads/lillah-namdi.apk",
+            "https://lillah-namdi.web.app/downloads/lillah-namdi.apk"
     };
     private static final String PREFS = "lillah_updates";
     private static final String KEY_DOWNLOAD_ID = "downloadId";
@@ -73,6 +77,8 @@ public class MainActivity extends Activity {
     private static final String KEY_REMOTE_APK_URL = "remoteApkUrl";
     private static final String KEY_REMOTE_VERSION_NAME = "remoteVersionName";
     private static final String KEY_REMOTE_APK_URLS = "remoteApkUrls";
+    private static final String KEY_REMOTE_SHA256 = "remoteSha256";
+    private static final String KEY_REMOTE_SIZE = "remoteSize";
     private static final String REMINDER_PREFS = "lillah_reminders";
     private static final long MIN_CHECK_GAP_MS = 5000L;
     private static final String UPDATE_FILE_NAME = "lillah-update.apk";
@@ -93,6 +99,8 @@ public class MainActivity extends Activity {
     private String[] remoteApkUrls = FALLBACK_APK_URLS;
     private int apkUrlIndex = 0;
     private String remoteVersionName = "";
+    private String remoteSha256 = "";
+    private long remoteSize = 0;
     private boolean updateDialogShowing = false;
     private boolean updateCheckRunning = false;
     private boolean updateSnoozed = false;
@@ -201,6 +209,9 @@ public class MainActivity extends Activity {
         remoteApkUrl = (savedUrl == null || savedUrl.trim().isEmpty()) ? DEFAULT_APK_URL : savedUrl.trim();
         String savedVersion = prefs.getString(KEY_REMOTE_VERSION_NAME, "");
         remoteVersionName = savedVersion == null ? "" : savedVersion;
+        String savedSha = prefs.getString(KEY_REMOTE_SHA256, "");
+        remoteSha256 = savedSha == null ? "" : savedSha.trim().toLowerCase(Locale.US);
+        remoteSize = prefs.getLong(KEY_REMOTE_SIZE, 0);
         String savedUrls = prefs.getString(KEY_REMOTE_APK_URLS, "");
         ArrayList<String> list = new ArrayList<>();
         list.add(remoteApkUrl);
@@ -245,6 +256,8 @@ public class MainActivity extends Activity {
                 .putString(KEY_REMOTE_APK_URL, remoteApkUrl)
                 .putString(KEY_REMOTE_VERSION_NAME, remoteVersionName)
                 .putString(KEY_REMOTE_APK_URLS, urls.toString())
+                .putString(KEY_REMOTE_SHA256, remoteSha256)
+                .putLong(KEY_REMOTE_SIZE, remoteSize)
                 .commit();
     }
 
@@ -342,10 +355,12 @@ public class MainActivity extends Activity {
             if (apkUrl == null || apkUrl.isEmpty()) apkUrl = DEFAULT_APK_URL;
             final String finalUrl = apkUrl;
             final String versionName = json.optString("versionName", String.valueOf(remoteCode));
+            final String sha256 = json.optString("sha256", "");
+            final long size = json.optLong("size", 0);
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
-                    if (!updateSnoozed) showUpdateDialog(versionName, finalUrl);
+                    if (!updateSnoozed) showUpdateDialog(versionName, finalUrl, sha256, size);
                 }
             });
         } catch (Exception ignored) {
@@ -364,9 +379,11 @@ public class MainActivity extends Activity {
         persistUpdateState();
     }
 
-    private void showUpdateDialog(String versionName, String apkUrl) {
+    private void showUpdateDialog(String versionName, String apkUrl, String sha256, long size) {
         if (isFinishing() || isDestroyed() || updateDialogShowing) return;
         remoteVersionName = versionName;
+        remoteSha256 = sha256 == null ? "" : sha256.trim().toLowerCase(Locale.US);
+        remoteSize = size;
         setApkUrls(apkUrl);
         updateDialogShowing = true;
         new AlertDialog.Builder(this)
@@ -514,22 +531,71 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void installDownloadedApk() {
-        try {
-            File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
-            File file = dir == null ? null : new File(dir, UPDATE_FILE_NAME);
-            if (file == null || !file.exists()) {
-                Toast.makeText(this, "تعذر العثور على ملف التحديث، حاول مرة أخرى", Toast.LENGTH_LONG).show();
-                return;
-            }
-            Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", file);
-            Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.setDataAndType(uri, "application/vnd.android.package-archive");
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(intent);
+    private boolean isDownloadedApkValid(File file) {
+        if (file == null || !file.exists() || file.length() < 1024) return false;
+        if (remoteSize > 0 && file.length() != remoteSize) return false;
+        try (FileInputStream in = new FileInputStream(file)) {
+            byte[] head = new byte[4];
+            if (in.read(head) != 4 || head[0] != 'P' || head[1] != 'K') return false;
         } catch (Exception error) {
-            Toast.makeText(this, "تعذر فتح مثبّت التحديث", Toast.LENGTH_SHORT).show();
+            return false;
         }
+        if (remoteSha256 != null && !remoteSha256.isEmpty()) {
+            try {
+                MessageDigest md = MessageDigest.getInstance("SHA-256");
+                try (FileInputStream in = new FileInputStream(file)) {
+                    byte[] buffer = new byte[65536];
+                    int count;
+                    while ((count = in.read(buffer)) > 0) md.update(buffer, 0, count);
+                }
+                StringBuilder hex = new StringBuilder();
+                for (byte b : md.digest()) hex.append(String.format("%02x", b & 0xff));
+                if (!hex.toString().equalsIgnoreCase(remoteSha256)) return false;
+            } catch (Exception error) {
+                return false;
+            }
+        }
+        try (ZipFile zip = new ZipFile(file)) {
+            ZipEntry manifest = zip.getEntry("AndroidManifest.xml");
+            if (manifest == null) return false;
+        } catch (Exception error) {
+            return false;
+        }
+        return true;
+    }
+
+    private void installDownloadedApk() {
+        final File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+        final File file = dir == null ? null : new File(dir, UPDATE_FILE_NAME);
+        if (file == null || !file.exists()) {
+            Toast.makeText(this, "تعذر العثور على ملف التحديث، حاول مرة أخرى", Toast.LENGTH_LONG).show();
+            return;
+        }
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final boolean valid = isDownloadedApkValid(file);
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (!valid) {
+                            if (file.exists()) file.delete();
+                            retryUpdateDownload();
+                            return;
+                        }
+                        try {
+                            Uri uri = FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fileprovider", file);
+                            Intent intent = new Intent(Intent.ACTION_VIEW);
+                            intent.setDataAndType(uri, "application/vnd.android.package-archive");
+                            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                        } catch (Exception error) {
+                            Toast.makeText(MainActivity.this, "تعذر فتح مثبّت التحديث", Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
+            }
+        }).start();
     }
 
     private void pinAppShortcut() {
