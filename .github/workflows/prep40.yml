@@ -18,6 +18,7 @@ jobs:
           base64 -d "$GITHUB_WORKSPACE/.github/scripts/prep40.tgz.b64" > prep40.tgz
           tar xzf prep40.tgz
           cd "$GITHUB_WORKSPACE"
+          gzip -dc .github/scripts/tajweed40.gz.b64 | base64 -d > .github/scripts/tajweed40.py 2>/dev/null || base64 -d .github/scripts/tajweed40.gz.b64 | gzip -dc > .github/scripts/tajweed40.py
           python3 /tmp/prep40/prep40.py
           python3 /tmp/prep40/gen_pages.py
           python3 .github/scripts/tajweed40.py
