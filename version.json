@@ -1,8 +1,8 @@
 {
-  "versionCode": 39,
-  "versionName": "39.0",
-  "apkUrl": "https://github.com/mmr181669-ux/mmr181669-ux.github.io/releases/download/v39.0/lillah-namdi-39.0.apk",
-  "sha256": "9740f7910d49bce1df600642726215975569ee45b761679e861055dec46da763",
-  "size": 34446514,
-  "publishedAt": "2026-12-21T16:19:58.000Z"
+  "versionCode": 40,
+  "versionName": "40.0",
+  "apkUrl": "https://cdn.jsdelivr.net/gh/mmr181669-ux/mmr181669-ux.github.io@5e5e3b82d7e8da4802ddf94d0061c24c63c225b0/downloads/lillah-namdi.apk",
+  "sha256": "41e5aecd7e733114b4c79cb45a39075fa92734c928655a350bd3dbc70799a728",
+  "size": 34712207,
+  "publishedAt": "2026-12-21T17:45:34.483Z"
 }
