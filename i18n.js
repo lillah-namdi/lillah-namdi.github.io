@@ -555,54 +555,42 @@
   window.addEventListener("hashchange", onHashNav, false);
   window.addEventListener("popstate", onHashNav, false);
 })();
-/* lillah:bukhari-reader v1 — show the full text of a Sahih al-Bukhari hadith
+/* lillah:bukhari-reader v2 — show the full text of a Sahih al-Bukhari hadith
    inside its page in /library-lillah/. It only fills the pages whose back
    link is #bukhari-<book> and whose heading ends with the hadith number (M).
-   Texts come from the bukhari-text-v1 release; every other page is untouched. */
+   Texts come from data/bukhari/<book>.json under /library-lillah/; every other
+   page is untouched. */
 (function () {
   "use strict";
   var path = "";
   try { path = String(window.location.pathname || ""); } catch (e) { path = ""; }
   if (!/(^|\/)library-lillah(\/|$)/.test(path)) return;
 
-  var BASE = "https://github.com/mmr181669-ux/mmr181669-ux.github.io/releases/download/bukhari-text-v1/part";
-  var RANGES = [
-    { part: 1, from: 1, to: 34 },
-    { part: 2, from: 35, to: 64 },
-    { part: 3, from: 65, to: 80 },
-    { part: 4, from: 81, to: 98 }
-  ];
-  var partData = {};
-  var partPending = {};
+  var BASE = "/library-lillah/data/bukhari/";
+  var bookData = {};
+  var bookPending = {};
   var MSG_LOADING = "جارٍ تحميل الحديث…";
   var MSG_FAILED = "تعذر تحميل الحديث";
 
-  function rangeFor(book) {
-    for (var i = 0; i < RANGES.length; i++) {
-      if (book >= RANGES[i].from && book <= RANGES[i].to) return RANGES[i];
-    }
-    return null;
-  }
-
-  function loadPart(part) {
-    if (partData[part]) return Promise.resolve(partData[part]);
-    if (partPending[part]) return partPending[part];
-    var req = fetch(BASE + part + ".json").then(function (res) {
+  function loadBook(book) {
+    if (bookData[book]) return Promise.resolve(bookData[book]);
+    if (bookPending[book]) return bookPending[book];
+    var req = fetch(BASE + book + ".json").then(function (res) {
       if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : 0));
       return res.json();
     }).then(function (data) {
-      if (!Array.isArray(data)) throw new Error("bad data");
-      partData[part] = data;
+      if (!data || !Array.isArray(data.h)) throw new Error("bad data");
+      bookData[book] = data;
       return data;
     });
     var tracked = req.then(function (data) {
-      delete partPending[part];
+      delete bookPending[book];
       return data;
     }, function (err) {
-      delete partPending[part];
+      delete bookPending[book];
       throw err;
     });
-    partPending[part] = tracked;
+    bookPending[book] = tracked;
     return tracked;
   }
 
@@ -676,11 +664,9 @@
     if (!meta || !text) return;
     meta.textContent = "صحيح البخاري · " + t.title + " · رقم الحديث " + t.n;
     text.textContent = MSG_LOADING;
-    var range = rangeFor(t.book);
-    if (!range) { text.textContent = MSG_FAILED; return; }
     card.setAttribute("data-bukhari-loading", "1");
     var req = null;
-    try { req = loadPart(range.part); } catch (e) { req = null; }
+    try { req = loadBook(t.book); } catch (e) { req = null; }
     if (!req || typeof req.then !== "function") {
       card.removeAttribute("data-bukhari-loading");
       text.textContent = MSG_FAILED;
@@ -688,8 +674,7 @@
     }
     req.then(function (data) {
       try {
-        var entry = data[t.book - range.from];
-        var arr = entry && entry.h;
+        var arr = data && data.h;
         var item = null;
         if (Array.isArray(arr)) {
           for (var i = 0; i < arr.length; i++) {
@@ -701,7 +686,7 @@
           text.textContent = MSG_FAILED;
           return;
         }
-        meta.textContent = "صحيح البخاري · " + t.title + " · رقم الحديث " + t.n;
+        meta.textContent = "صحيح البخاري · " + ((data && data.b) || t.title) + " · رقم الحديث " + item[0];
         text.textContent = item[1];
         card.setAttribute("data-bukhari-loaded", "1");
       } catch (e) {
