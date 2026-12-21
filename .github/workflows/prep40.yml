@@ -19,9 +19,11 @@ jobs:
           tar xzf prep40.tgz
           cd "$GITHUB_WORKSPACE"
           base64 -d .github/scripts/tajweed40.gz.b64 | gzip -dc > .github/scripts/tajweed40.py
+          base64 -d .github/scripts/lesson40.gz.b64 | gzip -dc > .github/scripts/lesson40.py
           python3 /tmp/prep40/prep40.py
           python3 /tmp/prep40/gen_pages.py
           python3 .github/scripts/tajweed40.py
+          python3 .github/scripts/lesson40.py
           node --check fcm-client.js
           node --check .github/scripts/send-fcm.mjs
           node --input-type=module -e "import('./.github/scripts/send-fcm.mjs').then(()=>console.log('fcm import ok'))"
