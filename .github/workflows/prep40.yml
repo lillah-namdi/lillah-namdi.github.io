@@ -1,0 +1,32 @@
+name: prep40
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Decode and run prep
+        run: |
+          set -e
+          mkdir -p /tmp/prep40 && cd /tmp/prep40
+          base64 -d "$GITHUB_WORKSPACE/.github/scripts/prep40.tgz.b64" > prep40.tgz
+          tar xzf prep40.tgz
+          cd "$GITHUB_WORKSPACE"
+          python3 /tmp/prep40/prep40.py
+          python3 /tmp/prep40/gen_pages.py
+          node --check fcm-client.js
+          node --check .github/scripts/send-fcm.mjs
+          node --input-type=module -e "import('./.github/scripts/send-fcm.mjs').then(()=>console.log('fcm import ok'))"
+          ls fadail hasanat luqya build/b-treasure/fadail
+      - name: Commit
+        run: |
+          git config user.name "mmr181669-ux"
+          git config user.email "mmr181669@gmail.com"
+          git add -A
+          git commit -m "مراجعة شاملة وتحسينات 40.0: الحركة والثيم والإشعارات وسجل الأيام ومتابعة القراءة والأزرار الناقصة [skip ci]" || echo "nothing to commit"
+          git push origin HEAD:main
