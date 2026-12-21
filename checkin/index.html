@@ -1505,7 +1505,7 @@ html.ll-leaving .screen{opacity:.55;transition:opacity .1s ease;}
     });
   });
 
-  var SURAH_PREFETCH = [2, 3];
+  var SURAH_PREFETCH = [];
   var surahReadCache = function (chapter) {
     var value = load("surah:" + chapter, null);
     if (!value || typeof value !== "object" || !value.length) return null;
