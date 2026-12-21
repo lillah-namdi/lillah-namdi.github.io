@@ -218,7 +218,7 @@ html[data-lillah-theme="dark"] .build-count { color: var(--app-gold); }
 .build-do:active { transform: translateY(1px); }
 .build-do:focus-visible { outline: 3px solid #d9bd77; outline-offset: 3px; }
 body:has([data-build-page]) .pally-main { padding-block: 0.85rem 9.5rem; }
-body:has([data-build-page]) .rd-card { min-height: 0; }
+body:has([data-build-page]) .rd-card { min-height: 76vh; min-height: min(78svh, 46rem); }
 body:has([data-build-page]) .rd-foot { position: relative; z-index: 3; }
 @media (prefers-reduced-motion: no-preference) {
 .build-do { transition: filter 160ms ease-out; }

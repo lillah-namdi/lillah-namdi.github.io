@@ -312,17 +312,32 @@
     syncCity: syncCity
   };
 
-  /* عند فتح التطبيق: إن كان للجهاز توكن محفوظ، حدّث إعدادات التذكيرات والمدينة في مستند pushTokens/{token} */
-  try { if (storedToken()) { syncReminders(); syncCity(); } } catch (error) {}
+  /* تأجيل عمل Firebase الثقيل بعد أول رسمة حتى لا يسبب تقطيعاً في التنقل */
+  function scheduleIdle(fn, delay) {
+    var run = function () {
+      try {
+        if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(fn, { timeout: 2500 });
+        else setTimeout(fn, 50);
+      } catch (e) { try { fn(); } catch (e2) {} }
+    };
+    setTimeout(run, delay || 1200);
+  }
+  scheduleIdle(function () {
+    try { if (storedToken()) { syncReminders(); syncCity(); } } catch (error) {}
+  }, 1500);
   window.addEventListener("lillah:reminders-updated", function () { syncReminders(); });
   window.addEventListener("lillah:city-changed", function (event) { saveCity(event && event.detail ? event.detail : readCity()); });
   window.addEventListener("storage", function (event) { if (!event || event.key === CITY_STORAGE_KEY) syncCity(); });
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", askPermission);
-  else askPermission();
+  scheduleIdle(function () {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", askPermission, { once: true });
+    else askPermission();
+  }, 1800);
 
   window.addEventListener("load", function () {
-    if (window.Notification && window.Notification.permission === "granted") startMessaging();
+    setTimeout(function () {
+      if (window.Notification && window.Notification.permission === "granted") startMessaging();
+    }, 1400);
   });
 
   /* بعض المتصفحات لا تُظهر طلب الإذن إلا بعد أول لمسة على الصفحة */

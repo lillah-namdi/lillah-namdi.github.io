@@ -1,0 +1,348 @@
+/* lillah:app-perf v1 — global surface fixes that must apply to every page:
+   no entrance animation, no expensive backdrop blur on the fixed tab bar,
+   full-height themed background, and the right bottom tab marked active. */
+(function () {
+  if (typeof document === "undefined") return;
+  try {
+    var css = 'html{min-height:100%;background:var(--app-bg,var(--color-bg,#eef0e6));}'
+      + 'body{min-height:100vh;min-height:100dvh;background-attachment:scroll!important;}'
+      + '.screen{animation:none!important;}'
+      + '.tabbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--app-green-deep,#0a3527)!important;}'
+      + 'html.ll-scroll-pending body{opacity:0!important;}'
+      + 'html.ll-scroll-restoring *{animation:none!important;transition:none!important;scroll-behavior:auto!important;}';
+    var st = document.getElementById("lillah-perf-fix");
+    if (!st) {
+      st = document.createElement("style");
+      st.id = "lillah-perf-fix";
+      st.textContent = css;
+      (document.head || document.documentElement).appendChild(st);
+    }
+  } catch (e) {}
+  function setActiveTab() {
+    try {
+      var path = String(window.location.pathname || "/").replace(/\/index\.html?$/i, "/");
+      while (path.length > 1 && path.charAt(path.length - 1) === "/") path = path.slice(0, -1);
+      var active = null;
+      if (path === "" || path === "/") active = "/";
+      else {
+        var tabs = ["/prayer", "/tasbih", "/progress", "/more"];
+        for (var t = 0; t < tabs.length; t += 1) {
+          var x = tabs[t];
+          if (path === x || path.indexOf(x + "/") === 0) { active = x; break; }
+        }
+      }
+      if (!active) return;
+      var links = document.querySelectorAll(".tabbar .tab");
+      for (var i = 0; i < links.length; i += 1) {
+        var a = links[i];
+        var href = String(a.getAttribute("href") || "").replace(/\/$/, "") || "/";
+        var on = href === active;
+        if (on) { a.classList.add("is-active"); a.setAttribute("aria-current", "page"); }
+        else { a.classList.remove("is-active"); a.removeAttribute("aria-current"); }
+      }
+    } catch (e) {}
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setActiveTab);
+  else setActiveTab();
+  window.addEventListener("pageshow", setActiveTab);
+})();
+/* lillah:scroll-keep v3 — one scroll manager for the whole app, no top flash.
+   A returning page is hidden until its saved scroll is applied, then shown
+   already at the saved position (no visible jump to top and back).
+   In route mode (the library app) a saved hash route is restored once on the
+   next frame and a new route starts at the top once. Routers must not scroll. */
+(function () {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  var here = "";
+  try { here = String(window.location.pathname || "/"); } catch (e) { here = "/"; }
+  if (here === "/mushaf" || here.indexOf("/mushaf/") !== -1) return;
+  try { if (window.history && "scrollRestoration" in window.history) window.history.scrollRestoration = "manual"; } catch (e) {}
+
+  var PREFIX = "lillah:scroll:";
+  var saveTimer = 0;
+  var guardedUntil = 0;
+  var guardKey = "";
+  var cancelled = false;
+  var wanted = null;
+  var routeMode = false;
+  var pendingKey = "";
+  var pendingY = 0;
+  var restoreSeq = 0;
+  var navPending = false;
+  var navRaf = 0;
+  var navFallback = 0;
+  var handledKey = "";
+  var handledAt = 0;
+  var lastRouteHash = null;
+  var lastPoint = null;
+  var root = document.documentElement;
+  try {
+    var earlyPath = String(window.location.pathname || "/").replace(/\/index\.html?$/i, "/").replace(/\/+$/, "") || "/";
+    var earlyKey = PREFIX + earlyPath + (window.location.search || "") + (window.location.hash && window.location.hash !== "#" ? window.location.hash : "");
+    var earlyRaw = window.sessionStorage.getItem(earlyKey);
+    if (earlyRaw && parseInt(earlyRaw, 10) > 0) {
+      root.classList.add("ll-scroll-pending");
+      setTimeout(function () { if (root.classList.contains("ll-scroll-pending")) reveal(); }, 600);
+    }
+  } catch (eEarly) {}
+
+  function normPath(p) {
+    p = String(p || "/");
+    try { p = p.replace(/\/index\.html?$/i, "/"); } catch (e2) {}
+    while (p.length > 1 && p.charAt(p.length - 1) === "/") p = p.slice(0, -1);
+    return p || "/";
+  }
+  function makeKey(pathname, search, hash) {
+    var h = hash || "";
+    if (h === "#" || h === "#library-list") h = "";
+    return PREFIX + normPath(pathname) + (search || "") + h;
+  }
+  function currentKey() {
+    try { return makeKey(window.location.pathname, window.location.search, window.location.hash); }
+    catch (e) { return PREFIX + "/"; }
+  }
+  function currentHashRaw() {
+    try { return String(window.location.hash || ""); } catch (e) { return ""; }
+  }
+  function readY(k) {
+    try {
+      var v = window.sessionStorage.getItem(k);
+      if (v === null || v === "") return null;
+      var n = parseInt(v, 10);
+      return isFinite(n) && n > 0 ? n : null;
+    } catch (e) { return null; }
+  }
+  function writeY(k, y) {
+    try { window.sessionStorage.setItem(k, String(Math.max(0, Math.round(y || 0)))); } catch (e) {}
+  }
+  function getY() {
+    try {
+      return window.pageYOffset || root.scrollTop || (document.body ? document.body.scrollTop : 0) || 0;
+    } catch (e) { return 0; }
+  }
+  function maxY() {
+    try {
+      var b = document.body;
+      var h = Math.max(root ? (root.scrollHeight || 0) : 0, b ? (b.scrollHeight || 0) : 0);
+      var vh = window.innerHeight || (root && root.clientHeight) || 0;
+      return Math.max(0, h - vh);
+    } catch (e) { return 0; }
+  }
+  function apply(y) {
+    y = Math.max(0, Math.round(y || 0));
+    if (Math.abs(getY() - y) < 1) return false;
+    try { window.scrollTo(0, y); }
+    catch (e) { try { root.scrollTop = y; } catch (e2) {} }
+    if (Math.abs(getY() - y) >= 1) {
+      try { root.scrollTop = y; } catch (e3) {}
+    }
+    return true;
+  }
+  function reveal() {
+    try { root.classList.remove("ll-scroll-pending"); root.classList.remove("ll-scroll-restoring"); } catch (e) {}
+  }
+  function isGuarded(k) {
+    return !!k && k === guardKey && Date.now() < guardedUntil;
+  }
+  function clearRestore() {
+    restoreSeq += 1;
+    pendingKey = "";
+    pendingY = 0;
+    reveal();
+  }
+  function onSaveTimer() {
+    saveTimer = 0;
+    if (!lastPoint) return;
+    if (isGuarded(lastPoint.k)) {
+      saveTimer = setTimeout(onSaveTimer, Math.max(50, guardedUntil - Date.now() + 30));
+      return;
+    }
+    var p = lastPoint;
+    lastPoint = null;
+    writeY(p.k, p.y);
+  }
+  function scheduleSave() {
+    if (!saveTimer) saveTimer = setTimeout(onSaveTimer, 100);
+  }
+  function recordPoint() {
+    lastPoint = { k: currentKey(), y: getY() };
+    scheduleSave();
+  }
+  function commitPoint() {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; }
+    if (!lastPoint) return;
+    if (isGuarded(lastPoint.k)) { lastPoint = null; return; }
+    var p = lastPoint;
+    lastPoint = null;
+    writeY(p.k, p.y);
+  }
+  function flush() {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; }
+    var k = currentKey();
+    var y = getY();
+    if (isGuarded(k)) return;
+    writeY(k, y);
+    if (lastPoint && lastPoint.k === k) lastPoint = null;
+  }
+
+  window.addEventListener("scroll", recordPoint, { passive: true });
+  window.addEventListener("pagehide", flush, false);
+  window.addEventListener("beforeunload", flush, false);
+  document.addEventListener("visibilitychange", function () {
+    try { if (document.visibilityState === "hidden") flush(); } catch (e) {}
+  });
+  document.addEventListener("click", function (ev) {
+    try {
+      var t = ev.target;
+      var a = t && t.closest ? t.closest("a[href]") : null;
+      if (a) flush();
+    } catch (e) {}
+  }, true);
+
+  function stopRestore() {
+    cancelled = true;
+    wanted = null;
+    guardedUntil = 0;
+    reveal();
+  }
+  var stopTypes = ["wheel", "touchstart", "pointerdown", "mousedown", "keydown"];
+  for (var s = 0; s < stopTypes.length; s += 1) {
+    try { window.addEventListener(stopTypes[s], stopRestore, { capture: true, passive: true }); }
+    catch (e) { window.addEventListener(stopTypes[s], stopRestore, true); }
+  }
+
+  function restoreNow(key, y) {
+    if (!key || y === null || y === undefined) return;
+    clearRestore();
+    var seq = restoreSeq;
+    pendingKey = key;
+    pendingY = y;
+    wanted = y;
+    guardKey = key;
+    guardedUntil = Date.now() + 900;
+    if (!routeMode) {
+      try { root.classList.add("ll-scroll-pending"); root.classList.add("ll-scroll-restoring"); } catch (e) {}
+    }
+    var started = Date.now();
+    function done() {
+      if (seq !== restoreSeq) return;
+      pendingKey = "";
+      pendingY = 0;
+      reveal();
+    }
+    function attempt() {
+      if (seq !== restoreSeq || cancelled || currentKey() !== key) return done();
+      var m = maxY();
+      if (m >= y) {
+        apply(y);
+        if (getY() + 1 >= y || Date.now() - started > 90) return done();
+      }
+      if (Date.now() - started > 220) {
+        apply(Math.min(y, m));
+        return done();
+      }
+      var raf = window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); };
+      raf(attempt);
+    }
+    // Try immediately (before first paint when this runs during parsing).
+    var m0 = maxY();
+    if (m0 >= y) {
+      apply(y);
+      if (getY() + 1 >= y) return done();
+    }
+    var raf = window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); };
+    raf(attempt);
+    setTimeout(function () { if (seq === restoreSeq && pendingKey === key) { apply(Math.min(y, maxY())); done(); } }, 260);
+  }
+
+  function beginRoute(isBoot) {
+    var key = currentKey();
+    if (!isBoot) {
+      if (key === handledKey && Date.now() - handledAt < 400) return;
+    }
+    handledKey = key;
+    handledAt = Date.now();
+    var h = currentHashRaw();
+    var hashChanged = lastRouteHash === null || h !== lastRouteHash;
+    lastRouteHash = h;
+    cancelled = false;
+    lastPoint = null;
+    var y = readY(key);
+    if (y !== null) {
+      guardedUntil = Date.now() + 900;
+      restoreNow(key, y);
+    } else {
+      clearRestore();
+      guardedUntil = 0;
+      if (routeMode && hashChanged) apply(0);
+    }
+  }
+
+  function runNav() {
+    if (!navPending) return;
+    navPending = false;
+    if (navRaf) {
+      try { if (window.cancelAnimationFrame) window.cancelAnimationFrame(navRaf); } catch (e) {}
+      navRaf = 0;
+    }
+    if (navFallback) { clearTimeout(navFallback); navFallback = 0; }
+    beginRoute(false);
+  }
+  function queueRouteDecision() {
+    if (navPending) return;
+    navPending = true;
+    if (typeof window.requestAnimationFrame === "function") {
+      try { navRaf = window.requestAnimationFrame(runNav); } catch (e) { navRaf = 0; }
+    }
+    navFallback = setTimeout(runNav, 30);
+  }
+
+  var hashTimer = 0;
+  function legacyHashNav() {
+    if (hashTimer) clearTimeout(hashTimer);
+    hashTimer = setTimeout(function () {
+      hashTimer = 0;
+      cancelled = false;
+      var key = currentKey();
+      var y = readY(key);
+      if (y !== null) restoreNow(key, y);
+      else { guardKey = key; guardedUntil = Date.now() + 900; clearRestore(); }
+    }, 0);
+  }
+
+  function onNavEvent() {
+    commitPoint();
+    if (routeMode) queueRouteDecision();
+    else legacyHashNav();
+  }
+  window.addEventListener("hashchange", onNavEvent, false);
+  window.addEventListener("popstate", onNavEvent, false);
+
+  function restoreOnBoot() {
+    beginRoute(true);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", restoreOnBoot);
+  } else {
+    restoreOnBoot();
+  }
+  window.addEventListener("load", function () {
+    if (pendingKey && wanted !== null && currentKey() === pendingKey) {
+      var m = maxY();
+      if (m >= wanted) { apply(wanted); reveal(); }
+    }
+  });
+  window.addEventListener("pageshow", function (ev) {
+    if (!ev || !ev.persisted) return;
+    cancelled = false;
+    beginRoute(true);
+  });
+
+  window.LillahScroll = {
+    enableRouteMode: function () { routeMode = true; },
+    isRouteMode: function () { return routeMode; },
+    key: currentKey,
+    getY: getY,
+    refresh: function () { if (routeMode) queueRouteDecision(); }
+  };
+})();
