@@ -61145,7 +61145,7 @@ APP:STYLES
 
   if ("serviceWorker" in navigator && window.isSecureContext) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("/sw.js?v=70", { updateViaCache: "none", scope: "/" }).then(function (reg) {
+      navigator.serviceWorker.register("/sw.js?v=71", { updateViaCache: "none", scope: "/" }).then(function (reg) {
         if (reg && reg.update) return reg.update();
         return null;
       }).catch(function () {});
@@ -62516,6 +62516,94 @@ APP:STYLES
   }
   window.addEventListener("hashchange", refresh);
   refresh();
+
+  var bukhariPages = [];
+  var bukhariByKey = {};
+  var bukhariData = {};
+  var bukhariPromises = {};
+  function loadBukhariBook(book) {
+    if (bukhariData[book]) return Promise.resolve(bukhariData[book]);
+    if (bukhariPromises[book]) return bukhariPromises[book];
+    bukhariPromises[book] = fetch("data/bukhari/" + book + ".json").then(function (r) {
+      if (!r.ok) throw new Error("bukhari " + r.status);
+      return r.json();
+    }).then(function (d) {
+      bukhariData[book] = d;
+      delete bukhariPromises[book];
+      return d;
+    }).catch(function (err) {
+      delete bukhariPromises[book];
+      throw err;
+    });
+    return bukhariPromises[book];
+  }
+  function fillBukhariPage(entry) {
+    if (entry.loaded) return;
+    entry.loaded = true;
+    if (!entry.meta) {
+      var art = document.createElement("article");
+      art.className = "fiqh-read";
+      art.setAttribute("data-bukhari-read", "");
+      var pMeta = document.createElement("p");
+      pMeta.className = "fiqh-sep";
+      pMeta.setAttribute("data-bukhari-meta", "");
+      var pText = document.createElement("p");
+      pText.className = "fiqh-p";
+      pText.setAttribute("data-bukhari-text", "");
+      art.appendChild(pMeta);
+      art.appendChild(pText);
+      entry.sec.appendChild(art);
+      entry.meta = pMeta;
+      entry.text = pText;
+    }
+    entry.meta.textContent = "صحيح البخاري · " + entry.title + " · رقم الحديث " + entry.n;
+    entry.text.textContent = "جارٍ التحميل…";
+    loadBukhariBook(entry.book).then(function (d) {
+      var arr = (d && d.h) || [];
+      var item = arr[entry.n - 1];
+      if (!item) { entry.text.textContent = "لم يُعثر على الحديث"; return; }
+      entry.meta.textContent = "صحيح البخاري · " + ((d && d.b) || entry.title) + " · رقم الحديث " + item[0];
+      entry.text.textContent = item[1];
+    }).catch(function () {
+      entry.loaded = false;
+      entry.text.textContent = "تعذر تحميل الحديث";
+    });
+  }
+  function routeBukhari() {
+    var entry = bukhariByKey[currentHash()];
+    if (entry) fillBukhariPage(entry);
+  }
+  Array.prototype.forEach.call(root.querySelectorAll("section"), function (sec) {
+    if (sec.hasAttribute("data-bukhari-page")) return;
+    if (sec.hasAttribute("data-hadith-book-view") || sec.hasAttribute("data-hadith-text-view")) return;
+    var back = sec.querySelector(".page-head .back");
+    if (!back) return;
+    var bm = /^#bukhari-([0-9]+)$/.exec(back.getAttribute("href") || "");
+    if (!bm) return;
+    var key = "";
+    for (var i = 0; i < sec.attributes.length; i++) {
+      var pm = /^data-([a-z]+)-page$/.exec(sec.attributes[i].name);
+      if (pm) key = pm[1] + "-" + sec.attributes[i].value;
+    }
+    if (!key || bukhariByKey[key]) return;
+    var h1 = sec.querySelector("h1");
+    var hm = h1 ? /\(([0-9]+)\)\s*$/.exec(h1.textContent || "") : null;
+    if (!hm) return;
+    var entry = {
+      key: key,
+      book: bm[1],
+      n: parseInt(hm[1], 10),
+      title: (h1.textContent || "").replace(/\s*\([0-9]+\)\s*$/, "").trim(),
+      sec: sec,
+      meta: null,
+      text: null,
+      loaded: false
+    };
+    bukhariByKey[key] = entry;
+    bukhariPages.push(entry);
+  });
+  window.addEventListener("hashchange", routeBukhari);
+  routeBukhari();
 })();
 </script>
 </body>
