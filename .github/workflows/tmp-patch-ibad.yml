@@ -1,0 +1,30 @@
+name: tmp-patch-ibad
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply ibad alrahman page patch
+        run: |
+          set -e
+          python3 .github/ibad_patch.py
+      - name: Commit and clean up temporary files
+        run: |
+          set -e
+          git config user.name "mmr181669-ux"
+          git config user.email "mmr181669@gmail.com"
+          git pull --rebase --autostash
+          git add ibad-alrahman/index.html
+          git rm -q .github/ibad_patch.py .github/workflows/tmp-patch-ibad.yml
+          git commit -m "عباد الرحمن: شريط علوي ثابت ملوّن وبطاقات بعمودين مع رموز [skip ci]"
+          git push origin HEAD:main
