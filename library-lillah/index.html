@@ -7459,7 +7459,7 @@ APP:STYLES
 
   if ("serviceWorker" in navigator && window.isSecureContext) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("/sw.js?v=72", { updateViaCache: "none", scope: "/" }).then(function (reg) {
+      navigator.serviceWorker.register("/sw.js?v=73", { updateViaCache: "none", scope: "/" }).then(function (reg) {
         if (reg && reg.update) return reg.update();
         return null;
       }).catch(function () {});
@@ -8042,7 +8042,7 @@ APP:STYLES
       var chapters = (d && d.c) || [];
       if (chapters.length) {
         for (var ci = 0; ci < chapters.length; ci++) {
-          bookList.appendChild(makeRow("#bab-" + col + "-" + key + "-" + ci, chapters[ci][0]));
+          bookList.appendChild(makeRow("#bab-" + col + "-" + key + "-" + ci, (ci + 1) + ". " + chapters[ci][0]));
         }
         return;
       }
@@ -8092,7 +8092,7 @@ APP:STYLES
         babList.appendChild(messageRow("لم يُعثر على الباب"));
         return;
       }
-      babTitle.textContent = ch[0];
+      babTitle.textContent = (ci + 1) + ". " + ch[0];
       babList.innerHTML = "";
       var nums = ch[1] || [];
       for (var i = 0; i < nums.length; i++) {
