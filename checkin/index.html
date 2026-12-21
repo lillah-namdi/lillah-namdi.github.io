@@ -678,6 +678,10 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
 html.ll-leaving .screen{opacity:.55;transition:opacity .1s ease;}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 </style>
+<style>
+.save-row{display:grid;justify-items:center;gap:.35rem;margin-block-start:.9rem}
+.save-note{margin:0;font-size:.82rem;color:var(--app-green)}
+</style>
 </head>
 <body>
   <main class="pally-shell pally-main"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Reem+Kufi:wght@500;600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap" media="print" onload="this.media='all'"><svg class="sprite" aria-hidden="true" focusable="false"><defs>
@@ -750,6 +754,10 @@ html.ll-leaving .screen{opacity:.55;transition:opacity .1s ease;}
   <div class="history-wrap">
     <p class="history-title">سجل الأيام</p>
     <div class="history" data-history></div>
+    <div class="save-row">
+      <button type="button" class="btn" data-save-checkin>حفظ</button>
+      <p class="save-note" data-save-note role="status" hidden></p>
+    </div>
   </div>
 </section></div><nav class="tabbar" aria-label="أقسام التطبيق"><a class="tab is-active" href="/" aria-current="page"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-home"></use></svg><span>لِله نمضي</span></a><a class="tab" href="/prayer"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mosque"></use></svg><span>الصلاة</span></a><a class="tab" href="/tasbih"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-beads"></use></svg><span>السبحة</span></a><a class="tab" href="/progress"><span class="ic" aria-hidden="true" style="font-size:1.1rem;line-height:1;display:inline-flex;align-items:center;justify-content:center">📈</span><span>التقدم</span></a><a class="tab" href="/more"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-grid"></use></svg><span>المزيد</span></a></nav><div class="notif-gate" data-notif-gate hidden>
   <div class="notif-card" role="dialog" aria-modal="true" aria-labelledby="notif-gate-title" aria-describedby="notif-gate-text">
@@ -796,24 +804,34 @@ html.ll-leaving .screen{opacity:.55;transition:opacity .1s ease;}
     var box = one("[data-history]");
     if (!box) return;
     var total = ticks.length;
-    var days = [];
+    var seen = {};
     for (var k = 0; k < 7; k++) {
-      var d = new Date();
-      d.setHours(12, 0, 0, 0);
-      d.setDate(d.getDate() - k);
-      var kk = dayKey(d);
-      days.push({ d: d, key: kk, n: (log[kk] || []).length });
+      var d0 = new Date();
+      d0.setHours(12, 0, 0, 0);
+      d0.setDate(d0.getDate() - k);
+      seen[dayKey(d0)] = true;
     }
+    Object.keys(log || {}).forEach(function (key) {
+      if ((log[key] || []).length > 0) seen[key] = true;
+    });
+    var sorted = Object.keys(seen).sort().reverse();
+    var days = sorted.map(function (key) {
+      var parts = key.split("-");
+      var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 12);
+      return { d: d, key: key, n: (log[key] || []).length };
+    });
     var first = days[days.length - 1].d, last = days[0].d;
     var multiMonth = first.getMonth() !== last.getMonth() || first.getFullYear() !== last.getFullYear();
     var multiYear = first.getFullYear() !== last.getFullYear();
+    var now = new Date();
     var out = "";
     for (var i = 0; i < days.length; i++) {
       var it = days[i], dd = it.d, key = it.key, n = it.n;
       var done = n > 0;
       var full = total > 0 && n >= total;
       var title = done ? ar(n) + " من " + ar(total) + " · " + ar(dd.getDate()) + " " + AR_MONTHS[dd.getMonth()] : "لم يُسجَّل · " + ar(dd.getDate()) + " " + AR_MONTHS[dd.getMonth()];
-      out += '<span class="day-chip' + (key === today ? " is-today" : "") + (done ? " is-done" : "") + (full ? " is-full" : "") + '" title="' + title + '"><b>' + (done ? "✓" : "") + '</b><i>' + ar(dd.getDate()) + '</i>' + (multiMonth ? '<em class="day-mn">' + AR_MONTHS[dd.getMonth()] + (multiYear ? ' ' + ar(dd.getFullYear()) : '') + '</em>' : '') + '</span>';
+      var otherMonth = dd.getMonth() !== now.getMonth() || dd.getFullYear() !== now.getFullYear();
+      out += '<span class="day-chip' + (key === today ? " is-today" : "") + (done ? " is-done" : "") + (full ? " is-full" : "") + '" title="' + title + '"><b>' + (done ? "✓" : "") + '</b><i>' + ar(dd.getDate()) + '</i>' + ((multiMonth || otherMonth) ? '<em class="day-mn">' + AR_MONTHS[dd.getMonth()] + ((multiYear || dd.getFullYear() !== now.getFullYear()) ? ' ' + ar(dd.getFullYear()) : '') + '</em>' : '') + '</span>';
     }
     box.innerHTML = out;
   }
@@ -840,6 +858,23 @@ html.ll-leaving .screen{opacity:.55;transition:opacity .1s ease;}
   });
   paintProgress();
   paintHistory();
+
+  var saveBtn = one("[data-save-checkin]");
+  var saveNote = one("[data-save-note]");
+  if (saveBtn) saveBtn.addEventListener("click", function () {
+    var list = [];
+    ticks.forEach(function (b) { if (b.getAttribute("aria-pressed") === "true") list.push(b.getAttribute("data-item")); });
+    log[today] = list;
+    save("days", log);
+    paintProgress();
+    paintHistory();
+    if (saveNote) {
+      saveNote.textContent = "تم الحفظ ✓";
+      saveNote.hidden = false;
+      clearTimeout(saveNote._t);
+      saveNote._t = setTimeout(function () { saveNote.hidden = true; }, 2200);
+    }
+  });
 
   var counts = load("dhikr", {}) || {};
   var todayCounts = counts[today] || {};
