@@ -8095,12 +8095,17 @@ APP:STYLES
       babTitle.textContent = (ci + 1) + ". " + ch[0];
       babList.innerHTML = "";
       var nums = ch[1] || [];
+      var rows = [];
       for (var i = 0; i < nums.length; i++) {
         var hi = indexForNum(d, nums[i]);
         if (hi < 0) continue;
-        babList.appendChild(makeRow("#hadith-" + col + "-" + key + "-" + hi, "حديث " + nums[i]));
+        rows.push({ num: Number(nums[i]), hi: hi, pos: i });
       }
-      if (!nums.length) babList.appendChild(messageRow("لا توجد أحاديث"));
+      rows.sort(function (a, b) { return (a.num - b.num) || (a.pos - b.pos); });
+      for (var r = 0; r < rows.length; r++) {
+        babList.appendChild(makeRow("#hadith-" + col + "-" + key + "-" + rows[r].hi, "حديث " + (r + 1)));
+      }
+      if (!rows.length) babList.appendChild(messageRow("لا توجد أحاديث"));
     }).catch(function () {
       if (!isRoute(hash)) return;
       babList.innerHTML = "";
