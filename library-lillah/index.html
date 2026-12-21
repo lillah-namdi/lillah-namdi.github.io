@@ -6252,6 +6252,13 @@ APP:STYLES
     <p class="fiqh-p" data-hadith-text-p></p>
   </article>
 </section>
+<section class="full" data-hadith-bab-view hidden>
+  <div class="page-head">
+    <a class="back" href="#library-list" data-hadith-bab-back><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span data-hadith-bab-back-label></span></a>
+    <h1 data-hadith-bab-title></h1>
+  </div>
+  <div class="fiqh-list" data-hadith-bab-list></div>
+</section>
 </div><nav class="tabbar" aria-label="أقسام التطبيق"><a class="tab is-active" href="/" aria-current="page"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-home"></use></svg><span>لِله نمضي</span></a><a class="tab" href="/prayer"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mosque"></use></svg><span>الصلاة</span></a><a class="tab" href="/tasbih"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-beads"></use></svg><span>السبحة</span></a><a class="tab" href="/progress"><span class="ic" aria-hidden="true" style="font-size:1.1rem;line-height:1;display:inline-flex;align-items:center;justify-content:center">📈</span><span>التقدم</span></a><a class="tab" href="/more"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-grid"></use></svg><span>المزيد</span></a></nav><div class="notif-gate" data-notif-gate hidden>
   <div class="notif-card" role="dialog" aria-modal="true" aria-labelledby="notif-gate-title" aria-describedby="notif-gate-text">
     <span class="notif-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg></span>
@@ -7786,6 +7793,11 @@ APP:STYLES
   var textTitle = textView.querySelector("[data-hadith-text-title]");
   var textMeta = textView.querySelector("[data-hadith-meta]");
   var textP = textView.querySelector("[data-hadith-text-p]");
+  var babView = root.querySelector("[data-hadith-bab-view]");
+  var babBack = babView ? babView.querySelector("[data-hadith-bab-back]") : null;
+  var babBackLabel = babView ? babView.querySelector("[data-hadith-bab-back-label]") : null;
+  var babTitle = babView ? babView.querySelector("[data-hadith-bab-title]") : null;
+  var babList = babView ? babView.querySelector("[data-hadith-bab-list]") : null;
   var containers = root.querySelectorAll("[data-hadith-books]");
   var manifest = null;
   var manifestPromise = null;
@@ -8027,6 +8039,13 @@ APP:STYLES
       var official = !!(d && d.official);
       bookTitle.textContent = title;
       bookList.innerHTML = "";
+      var chapters = (d && d.c) || [];
+      if (chapters.length) {
+        for (var ci = 0; ci < chapters.length; ci++) {
+          bookList.appendChild(makeRow("#bab-" + col + "-" + key + "-" + ci, chapters[ci][0]));
+        }
+        return;
+      }
       var arr = (d && d.h) || [];
       for (var i = 0; i < arr.length; i++) {
         var label = official ? ("الحديث (" + hadithNum(arr[i]) + ")") : (title + " (" + arr[i][0] + ")");
@@ -8037,6 +8056,55 @@ APP:STYLES
       if (!isRoute(hash)) return;
       bookList.innerHTML = "";
       bookList.appendChild(messageRow("تعذر تحميل الأحاديث"));
+    });
+  }
+  function chapterFor(d, num) {
+    var cs = (d && d.c) || [];
+    for (var ci = 0; ci < cs.length; ci++) {
+      var ns = cs[ci][1] || [];
+      for (var k = 0; k < ns.length; k++) {
+        if (Number(ns[k]) === Number(num)) return { i: ci, t: cs[ci][0] };
+      }
+    }
+    return null;
+  }
+  function indexForNum(d, num) {
+    var arr = (d && d.h) || [];
+    for (var i = 0; i < arr.length; i++) {
+      if (Number(arr[i][0]) === Number(num)) return i;
+    }
+    return -1;
+  }
+  function showBab(col, key, ci, hash) {
+    if (!babView) return;
+    babBack.setAttribute("href", "#kitab-" + col + "-" + key);
+    babBackLabel.textContent = "";
+    babTitle.textContent = "";
+    babList.innerHTML = "";
+    babList.appendChild(messageRow("جارٍ التحميل…"));
+    getUnit(col, key).then(function (d) {
+      if (!isRoute(hash)) return;
+      babBackLabel.textContent = (d && d.b) || "";
+      var cs = (d && d.c) || [];
+      var ch = cs[ci];
+      if (!ch) {
+        babList.innerHTML = "";
+        babList.appendChild(messageRow("لم يُعثر على الباب"));
+        return;
+      }
+      babTitle.textContent = ch[0];
+      babList.innerHTML = "";
+      var nums = ch[1] || [];
+      for (var i = 0; i < nums.length; i++) {
+        var hi = indexForNum(d, nums[i]);
+        if (hi < 0) continue;
+        babList.appendChild(makeRow("#hadith-" + col + "-" + key + "-" + hi, "حديث " + nums[i]));
+      }
+      if (!nums.length) babList.appendChild(messageRow("لا توجد أحاديث"));
+    }).catch(function () {
+      if (!isRoute(hash)) return;
+      babList.innerHTML = "";
+      babList.appendChild(messageRow("تعذر تحميل الأحاديث"));
     });
   }
   function showHadith(col, key, idx, hash) {
@@ -8057,9 +8125,18 @@ APP:STYLES
         return;
       }
       var num = hadithNum(item);
-      textBackLabel.textContent = title;
-      textTitle.textContent = title + " (" + num + ")";
-      textMeta.textContent = colTitle + " · " + title + " · رقم الحديث " + num;
+      var ch = chapterFor(d, num);
+      if (ch) {
+        textBack.setAttribute("href", "#bab-" + col + "-" + key + "-" + ch.i);
+        textBackLabel.textContent = ch.t;
+        textTitle.textContent = ch.t + " (" + num + ")";
+        textMeta.textContent = colTitle + " · " + title + " · " + ch.t + " · رقم الحديث " + num;
+      } else {
+        textBack.setAttribute("href", "#kitab-" + col + "-" + key);
+        textBackLabel.textContent = title;
+        textTitle.textContent = title + " (" + num + ")";
+        textMeta.textContent = colTitle + " · " + title + " · رقم الحديث " + num;
+      }
       textP.textContent = item[1];
     }).catch(function () {
       if (!isRoute(hash)) return;
@@ -8069,10 +8146,12 @@ APP:STYLES
   function route() {
     var hash = currentHash();
     var bookM = /^kitab-([a-z]+)-([a-z0-9]+)$/.exec(hash);
+    var babM = /^bab-([a-z]+)-([a-z0-9]+)-([0-9]+)$/.exec(hash);
     var textM = /^hadith-([a-z]+)-([a-z0-9]+)-([0-9]+)$/.exec(hash);
     var libM = /^library-([0-9]+)$/.exec(hash);
-    if (!bookM && !textM) {
+    if (!bookM && !babM && !textM) {
       bookView.hidden = true;
+      if (babView) babView.hidden = true;
       textView.hidden = true;
       if (libM) {
         var sec = root.querySelector('[data-library-item="' + libM[1] + '"]');
@@ -8095,20 +8174,29 @@ APP:STYLES
     if (bookM) {
       hideAllSections(bookView);
       bookView.hidden = false;
+      if (babView) babView.hidden = true;
       textView.hidden = true;
       showBook(bookM[1], bookM[2], hash);
+    } else if (babM) {
+      hideAllSections(babView);
+      if (babView) babView.hidden = false;
+      bookView.hidden = true;
+      textView.hidden = true;
+      showBab(babM[1], babM[2], parseInt(babM[3], 10), hash);
     } else if (textM) {
       hideAllSections(textView);
       textView.hidden = false;
       bookView.hidden = true;
+      if (babView) babView.hidden = true;
       showHadith(textM[1], textM[2], parseInt(textM[3], 10), hash);
     }
   }
   function refresh() {
     var h = currentHash();
-    if (/^(library-[0-9]+|kitab-|hadith-)/.test(h)) route();
+    if (/^(library-[0-9]+|kitab-|bab-|hadith-)/.test(h)) route();
     else {
       bookView.hidden = true;
+      if (babView) babView.hidden = true;
       textView.hidden = true;
     }
   }
