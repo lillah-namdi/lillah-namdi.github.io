@@ -1,0 +1,188 @@
+{
+  "checks": [
+    {
+      "path": "ila-alhuda/al-tariq-ila-allah/wasaya-imaniyah/index.html",
+      "item": "18172",
+      "equal": true,
+      "got_len": 907,
+      "want_len": 907,
+      "head_equal": true
+    },
+    {
+      "path": "ila-alhuda/al-tariq-ila-allah/wasaya-imaniyah/index.html",
+      "item": "18770",
+      "equal": true,
+      "got_len": 1258,
+      "want_len": 1258,
+      "head_equal": true
+    },
+    {
+      "path": "ila-alhuda/al-tariq-ila-allah/tazkiyat-al-nafs/index.html",
+      "item": "20506",
+      "equal": false,
+      "got_len": 10576,
+      "want_len": 10591,
+      "head_equal": true
+    },
+    {
+      "path": "ila-alhuda/al-tariq-ila-allah/tazkiyat-al-nafs/index.html",
+      "item": "21918",
+      "equal": false,
+      "got_len": 4470,
+      "want_len": 4484,
+      "head_equal": true
+    },
+    {
+      "path": "ila-alhuda/al-tariq-ila-allah/kaifa-tataamal-maa-dhanbik/index.html",
+      "item": "18017",
+      "equal": false,
+      "got_len": 1096,
+      "want_len": 1097,
+      "head_equal": true
+    },
+    {
+      "path": "ila-alhuda/al-tariq-ila-allah/irkab-maana/index.html",
+      "item": "25040",
+      "equal": false,
+      "got_len": 2096,
+      "want_len": 2099,
+      "head_equal": true
+    },
+    {
+      "path": "ila-alhuda/al-tariq-ila-allah/siham-al-mawaidh/index.html",
+      "item": "25076",
+      "equal": false,
+      "got_len": 1476,
+      "want_len": 1479,
+      "head_equal": true
+    },
+    {
+      "path": "ila-alhuda/al-tariq-ila-allah/mawaidh-al-akhirah/index.html",
+      "item": "34372",
+      "equal": false,
+      "got_len": 2038,
+      "want_len": 2042,
+      "head_equal": true
+    },
+    {
+      "path": "ila-alhuda/nahw-al-qimma/al-tawbah-ila-allah/index.html",
+      "item": "41792",
+      "equal": false,
+      "got_len": 569,
+      "want_len": 570,
+      "head_equal": false
+    },
+    {
+      "path": "ila-alhuda/nahw-al-qimma/niran-al-maasi/index.html",
+      "item": "41155",
+      "equal": true,
+      "got_len": 1955,
+      "want_len": 1955,
+      "head_equal": true
+    },
+    {
+      "path": "ila-alhuda/nahw-al-qimma/uluww-al-himmah/index.html",
+      "item": "43054",
+      "equal": true,
+      "got_len": 925,
+      "want_len": 925,
+      "head_equal": true
+    },
+    {
+      "path": "ila-alhuda/nahw-al-qimma/hakadha-hazamu-al-yaas/index.html",
+      "item": "39371",
+      "equal": false,
+      "got_len": 1761,
+      "want_len": 1765,
+      "head_equal": true
+    },
+    {
+      "path": "ila-alhuda/nahw-al-qimma/afat-ala-al-tariq/index.html",
+      "item": "24117",
+      "equal": false,
+      "got_len": 22453,
+      "want_len": 22488,
+      "head_equal": true
+    },
+    {
+      "path": "ila-alhuda/nahw-al-qimma/afat-ala-al-tariq/index.html",
+      "item": "24145",
+      "equal": false,
+      "got_len": 40336,
+      "want_len": 40412,
+      "head_equal": false
+    }
+  ],
+  "box_extra": [
+    {
+      "item": "18172",
+      "extra_len": 0,
+      "extra": ""
+    },
+    {
+      "item": "18770",
+      "extra_len": 0,
+      "extra": ""
+    },
+    {
+      "item": "20506",
+      "extra_len": 0,
+      "extra": ""
+    },
+    {
+      "item": "21918",
+      "extra_len": 0,
+      "extra": ""
+    },
+    {
+      "item": "18017",
+      "extra_len": 0,
+      "extra": ""
+    },
+    {
+      "item": "25040",
+      "extra_len": 0,
+      "extra": ""
+    },
+    {
+      "item": "25076",
+      "extra_len": 0,
+      "extra": ""
+    },
+    {
+      "item": "34372",
+      "extra_len": 0,
+      "extra": ""
+    },
+    {
+      "item": "41792",
+      "extra_len": 0,
+      "extra": ""
+    },
+    {
+      "item": "41155",
+      "extra_len": 0,
+      "extra": ""
+    },
+    {
+      "item": "43054",
+      "extra_len": 0,
+      "extra": ""
+    },
+    {
+      "item": "39371",
+      "extra_len": 0,
+      "extra": ""
+    },
+    {
+      "item": "24117",
+      "extra_len": 0,
+      "extra": ""
+    },
+    {
+      "item": "24145",
+      "extra_len": 0,
+      "extra": ""
+    }
+  ]
+}
