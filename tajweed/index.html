@@ -674,28 +674,17 @@ html.ll-leaving .screen{opacity:.55;transition:opacity .1s ease;}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 </style>
 <style>
-/* بطاقات التجويد */
+/* أزرار التجويد */
 .tjw-wrap{width:100%;max-width:34rem;margin-inline:auto;padding-block-end:1rem}
-.tjw-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
-.tjw-card{display:flex;flex-direction:column;align-items:center;gap:.9rem;padding:1.2rem 1rem 1.15rem;border-radius:1.5rem;border:1px solid rgba(15,60,46,.1);background:#fff;box-shadow:0 1px 2px rgba(14,74,56,.06),0 16px 30px -24px rgba(7,40,30,.55);color:var(--app-ink);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform 150ms ease-out}
-.tjw-card:active{transform:scale(.98)}
-.tjw-card:hover .tjw-name{color:var(--app-green)}
-.tjw-card:focus-visible{outline:3px solid var(--app-green);outline-offset:2px}
-.tjw-art{display:flex;align-items:center;justify-content:center;width:100%;height:6.2rem;border-radius:1.15rem;background:linear-gradient(160deg,var(--a1,#e6efe3),var(--a2,#d3e6cf));font-size:clamp(3.2rem,16vw,4rem);line-height:1}
-.tjw-art>span{display:block;filter:drop-shadow(0 5px 8px rgba(23,64,47,.14))}
-.tjw-glyph{font-family:var(--font-display);font-weight:700;font-size:clamp(3rem,14vw,3.8rem);color:var(--app-green);line-height:1}
-.tjw-name{display:block;font-family:var(--font-display);font-size:clamp(1.05rem,4.7vw,1.32rem);font-weight:700;line-height:1.45;text-align:center;color:var(--app-ink)}
-.tjw-c1{--a1:#e9f5ff;--a2:#d5e9ff}
-.tjw-c2{--a1:#eef7e6;--a2:#dcefd0}
-.tjw-c3{--a1:#fff6e6;--a2:#ffe8c8}
-.tjw-c4{--a1:#f4efff;--a2:#e6dcff}
-.tjw-c5{--a1:#e8f7f2;--a2:#d2ece2}
-.tjw-c6{--a1:#fff1f4;--a2:#ffe0e8}
-html[data-lillah-theme="dark"] .tjw-card{background:var(--app-card);border-color:var(--app-line);box-shadow:var(--app-shadow)}
-html[data-lillah-theme="dark"] .tjw-art{background:linear-gradient(160deg,color-mix(in srgb,var(--a1) 26%,#0f2b23),color-mix(in srgb,var(--a2) 22%,#0f2b23))}
-html[data-lillah-theme="dark"] .tjw-glyph{color:var(--app-gold)}
-html[data-lillah-theme="dark"] .tjw-card:hover .tjw-name{color:var(--app-gold)}
-html[data-lillah-theme="dark"] .tjw-card:focus-visible{outline-color:var(--app-gold)}
+.tjw-list{display:grid;gap:.7rem}
+.tjw-row{display:flex;align-items:center;gap:.55rem;min-height:3.4rem;padding:.9rem 1rem;border:1px solid var(--app-line);border-radius:1.4rem;background:var(--app-card);box-shadow:var(--app-shadow);color:var(--app-ink);text-decoration:none;transition:transform 150ms ease-out,box-shadow 150ms ease-out}
+.tjw-row:focus-visible{outline:3px solid var(--app-green);outline-offset:-3px}
+.tjw-row>.ic{width:1.2rem;height:1.2rem;color:var(--app-gold)}
+.tjw-row-title{flex:1;min-width:0;font-family:var(--font-display);font-size:1.05rem;font-weight:600;line-height:1.4;color:var(--app-ink)}
+.tjw-row-chev{display:inline-flex;color:var(--app-muted)}
+.tjw-row-chev .ic{width:1rem;height:1rem;color:var(--app-muted)}
+.tjw-row:hover{transform:translateY(-2px)}
+.tjw-row:active{transform:scale(.99)}
 </style>
 </head>
 <body>
@@ -734,31 +723,13 @@ html[data-lillah-theme="dark"] .tjw-card:focus-visible{outline-color:var(--app-g
 
 <section class="full block">
 <div class="tjw-wrap">
-  <div class="tjw-grid">
-    <a class="tjw-card tjw-c1" href="/tajweed/makharij-was-sifat/">
-      <span class="tjw-art" aria-hidden="true"><span>🗣️</span></span>
-      <span class="tjw-name">المخارج والصفات</span>
-    </a>
-    <a class="tjw-card tjw-c2" href="/tajweed/ahkam-nun-wal-mim/">
-      <span class="tjw-art" aria-hidden="true"><span class="tjw-glyph">ن</span></span>
-      <span class="tjw-name">أحكام النون والميم</span>
-    </a>
-    <a class="tjw-card tjw-c3" href="/tajweed/al-mudud/">
-      <span class="tjw-art" aria-hidden="true"><span>〰️</span></span>
-      <span class="tjw-name">المدود</span>
-    </a>
-    <a class="tjw-card tjw-c4" href="/tajweed/tafkhim-wa-tarqiq/">
-      <span class="tjw-art" aria-hidden="true"><span>🎚️</span></span>
-      <span class="tjw-name">التفخيم والترقيق</span>
-    </a>
-    <a class="tjw-card tjw-c5" href="/tajweed/waqf-wal-ibtida/">
-      <span class="tjw-art" aria-hidden="true"><span>🚦</span></span>
-      <span class="tjw-name">الوقف والابتداء</span>
-    </a>
-    <a class="tjw-card tjw-c6" href="/tajweed/ikhtabir-nafsak/">
-      <span class="tjw-art" aria-hidden="true"><span>📝</span></span>
-      <span class="tjw-name">اختبر نفسك</span>
-    </a>
+  <div class="tjw-list">
+    <a class="tjw-row" href="/tajweed/makharij-was-sifat/"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-sliders"></use></svg><span class="tjw-row-title">المخارج والصفات</span><span class="tjw-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="tjw-row" href="/tajweed/ahkam-nun-wal-mim/"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-beads"></use></svg><span class="tjw-row-title">أحكام النون والميم</span><span class="tjw-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="tjw-row" href="/tajweed/al-mudud/"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-clock"></use></svg><span class="tjw-row-title">المدود</span><span class="tjw-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="tjw-row" href="/tajweed/tafkhim-wa-tarqiq/"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-compass"></use></svg><span class="tjw-row-title">التفخيم والترقيق</span><span class="tjw-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="tjw-row" href="/tajweed/waqf-wal-ibtida/"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-check"></use></svg><span class="tjw-row-title">الوقف والابتداء</span><span class="tjw-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="tjw-row" href="/tajweed/ikhtabir-nafsak/"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg><span class="tjw-row-title">اختبر نفسك</span><span class="tjw-row-chev"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
   </div>
 </div>
 </section>
