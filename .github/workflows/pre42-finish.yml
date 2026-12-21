@@ -1,0 +1,22 @@
+name: pre42-finish
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch and clean
+        run: python3 .github/scripts/pre42-finish.py
+      - name: Commit
+        run: |
+          git config user.name pally
+          git config user.email pally@users.noreply.github.com
+          git add -A
+          git commit -m "Add stats button, remove temporary patch workflows [skip ci]"
+          git push
