@@ -1,6 +1,9 @@
 name: prep40
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - .github/scripts/trigger40
 permissions:
   contents: write
 jobs:
@@ -13,12 +16,7 @@ jobs:
       - name: Decode and run prep
         run: |
           set -e
-          python3 - <<'PY'
-p='.github/scripts/prep40.tgz.b64'
-s=open(p).read()
-s=s.replace('/Aw/wM/wM/wMP8','/Aw/w8/wM/wMP8')
-open(p,'w').write(s)
-PY
+          sed -i 's#/Aw/wM/wM/wMP8#/Aw/w8/wM/wMP8#' .github/scripts/prep40.tgz.b64
           mkdir -p /tmp/prep40 && cd /tmp/prep40
           base64 -d "$GITHUB_WORKSPACE/.github/scripts/prep40.tgz.b64" > prep40.tgz
           tar xzf prep40.tgz
