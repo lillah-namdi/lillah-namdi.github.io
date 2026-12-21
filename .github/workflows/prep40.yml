@@ -1,9 +1,6 @@
 name: prep40
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - .github/scripts/trigger40
 permissions:
   contents: write
 jobs:
@@ -23,11 +20,12 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           python3 /tmp/prep40/prep40.py
           python3 /tmp/prep40/gen_pages.py
+          python3 .github/scripts/tajweed40.py
           node --check fcm-client.js
           node --check .github/scripts/send-fcm.mjs
           node --input-type=module -e "import('./.github/scripts/send-fcm.mjs').then(()=>console.log('fcm import ok'))"
-          ls fadail hasanat luqya build/b-treasure/fadail
-          git checkout -- .github/scripts/prep40.tgz.b64 || true
+          ls fadail hasanat luqya build/b-treasure/fadail tajweed
+          git checkout -- .github/scripts/prep40.tgz.b64 .github/workflows/fcm-notifications.yml || true
       - name: Commit
         run: |
           git config user.name "mmr181669-ux"
