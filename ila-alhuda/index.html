@@ -671,6 +671,208 @@ html[data-lillah-theme="dark"] .card-link:hover { color: var(--app-gold); }
 </style>
 <script src="/i18n.js?v=2"></script>
 <script src="/fcm-client.js?v=1"></script>
+<style>
+/* صفحات إلى الهدى */
+.ihd-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: 100%;
+  max-width: 66rem;
+  z-index: 55;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 2.9rem minmax(0, 1fr) 2.9rem;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: calc(3.7rem + env(safe-area-inset-top, 0px));
+  padding: calc(0.4rem + env(safe-area-inset-top, 0px)) 0.7rem 0.4rem;
+  background: linear-gradient(100deg, #2f7fee 0%, #6f6ff5 45%, #ef5fa5 100%);
+  color: #fff;
+  box-shadow: 0 14px 26px -18px rgba(11, 34, 84, 0.85), inset 0 -1px 0 rgba(255, 255, 255, 0.22);
+}
+.ihd-back {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.7rem;
+  height: 2.5rem;
+  color: #ffd43b;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ihd-back .ic { width: 1.85rem; height: 1.85rem; color: #ffd43b; stroke-width: 2.6; }
+.ihd-back:hover .ic { color: #ffe066; }
+.ihd-back:focus-visible { outline: 3px solid #ffe066; outline-offset: 2px; border-radius: 999px; }
+.app .ihd-title {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  min-width: 0;
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(1.12rem, 4.8vw, 1.42rem);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(20, 30, 80, 0.3);
+}
+.ihd-title-ic { font-size: 1.15rem; line-height: 1; filter: drop-shadow(0 1px 2px rgba(20, 30, 80, 0.3)); }
+.app .ihd-title.is-sm {
+  font-size: clamp(0.9rem, 3.8vw, 1.08rem);
+  line-height: 1.35;
+  white-space: normal;
+  text-align: center;
+}
+.ihd-heart {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.7rem;
+  height: 2.5rem;
+}
+.ihd-heart .ic {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: #ff2f55;
+  stroke: #ff2f55;
+  stroke-width: 1.2;
+  filter: drop-shadow(0 1px 2px rgba(60, 10, 30, 0.3));
+}
+.ihd-wrap {
+  width: 100%;
+  max-width: 34rem;
+  margin-inline: auto;
+  padding-block-start: calc(3.85rem + env(safe-area-inset-top, 0px));
+  padding-block-end: 1rem;
+}
+.ihd-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.ihd-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.2rem 1rem 1.15rem;
+  border-radius: 1.5rem;
+  border: 1px solid rgba(15, 60, 46, 0.1);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(14, 74, 56, 0.06), 0 16px 30px -24px rgba(7, 40, 30, 0.55);
+  color: var(--app-ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ihd-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 5.8rem;
+  font-size: clamp(3.4rem, 17vw, 4.4rem);
+  line-height: 1;
+}
+.ihd-art > span { display: block; filter: drop-shadow(0 5px 8px rgba(23, 64, 47, 0.14)); }
+.ihd-name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 4.7vw, 1.32rem);
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+  color: var(--app-ink);
+}
+.ihd-card:hover .ihd-name { color: var(--app-green); }
+.ihd-card:focus-visible { outline: 3px solid var(--app-green); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ihd-card { transition: transform 150ms ease-out; }
+  .ihd-card:active { transform: scale(0.98); }
+}
+.ihd-lamp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 7.2rem;
+  height: 7.2rem;
+  margin: 0.35rem auto 1.15rem;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 60, 46, 0.08);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(14, 74, 56, 0.06), 0 16px 28px -20px rgba(7, 40, 30, 0.45);
+  font-size: 3.3rem;
+  line-height: 1;
+}
+.ihd-lamp > span { display: block; filter: drop-shadow(0 4px 6px rgba(23, 64, 47, 0.14)); }
+.ihd-list { display: grid; gap: 0.8rem; }
+.ihd-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 4.05rem;
+  padding: 0.85rem 2.7rem;
+  border-radius: 1.15rem;
+  border: 1px solid rgba(15, 60, 46, 0.08);
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(14, 74, 56, 0.05), 0 12px 24px -20px rgba(7, 40, 30, 0.5);
+  color: var(--app-ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.02rem, 4.5vw, 1.22rem);
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ihd-row-go {
+  position: absolute;
+  left: 0.72rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 50%;
+  background: #b9b9b9;
+  color: #fff;
+}
+.ihd-row-go .ic { width: 0.85rem; height: 0.95rem; color: #fff; stroke-width: 2.6; }
+.ihd-row:hover { border-color: rgba(15, 60, 46, 0.22); }
+.ihd-row:hover .ihd-row-go { background: var(--app-green); }
+.ihd-row:focus-visible { outline: 3px solid var(--app-green); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .ihd-row { transition: transform 150ms ease-out; }
+  .ihd-row:active { transform: scale(0.985); }
+}
+html[data-lillah-theme="dark"] .ihd-bar {
+  background: linear-gradient(100deg, #2a66cc 0%, #5f5cdc 45%, #d24d8e 100%);
+}
+html[data-lillah-theme="dark"] .ihd-card,
+html[data-lillah-theme="dark"] .ihd-row,
+html[data-lillah-theme="dark"] .ihd-lamp {
+  background: var(--app-card);
+  border-color: var(--app-line);
+  box-shadow: var(--app-shadow);
+}
+html[data-lillah-theme="dark"] .ihd-row:hover .ihd-row-go { background: var(--app-gold); }
+html[data-lillah-theme="dark"] .ihd-card:hover .ihd-name { color: var(--app-gold); }
+html[data-lillah-theme="dark"] .ihd-card:focus-visible,
+html[data-lillah-theme="dark"] .ihd-row:focus-visible { outline-color: var(--app-gold); }
+</style>
 </head>
 <body>
   <main class="pally-shell pally-main"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Reem+Kufi:wght@500;600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap"><svg class="sprite" aria-hidden="true" focusable="false"><defs>
@@ -701,16 +903,29 @@ html[data-lillah-theme="dark"] .card-link:hover { color: var(--app-gold); }
 <symbol id="i-palace" viewBox="0 0 24 24"><path d="M3 20.4h18"/><path d="M4.8 20.4V9.8L12 3.6l7.2 6.2V20.4"/><path d="M9.4 20.4v-4.8a2.6 2.6 0 0 1 5.2 0v4.8"/><path d="M12 3.6v2"/></symbol>
 <symbol id="i-scroll" viewBox="0 0 24 24"><path d="M7 4.4h11a2 2 0 0 1 2 2v13.2H9a2 2 0 0 1-2-2z"/><path d="M7 17.6h13"/><path d="M4.6 6.4v11.2a2 2 0 0 0 2 2"/><path d="M11 9h5"/><path d="M11 12.4h5"/></symbol>
 </defs></svg><script>(function(){try{if(!localStorage.getItem("lillah:zeroReset")){localStorage.removeItem("lillah:zayanTotal");localStorage.removeItem("lillah:abniTotal");localStorage.removeItem("lillah:jannah");localStorage.removeItem("lillah:quickDhikr");localStorage.removeItem("lillah:istighfarPage");localStorage.removeItem("lillah:luqya");localStorage.setItem("lillah:zeroReset","1");}var t=localStorage.getItem("lillah:theme")||"auto";var dark=t==="dark"||(t==="auto"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-lillah-theme",dark?"dark":"light");var f=localStorage.getItem("lillah:fs");document.documentElement.setAttribute("data-lillah-fs",f==="s"||f==="l"?f:"m");}catch(e){document.documentElement.setAttribute("data-lillah-theme","light");document.documentElement.setAttribute("data-lillah-fs","m");}})();</script><meta name="theme-color" content="#0e4a38"><link rel="manifest" href="/manifest.webmanifest?v=58"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png"><link rel="apple-touch-icon" sizes="180x180" href="/icon-192.png"><link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png"><meta name="application-name" content="لِله نمضي"><meta name="apple-mobile-web-app-title" content="لِله نمضي"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><div class="page-bg" aria-hidden="true"></div><div class="app" dir="rtl" lang="ar"><div class="screen">
-<div class="page-head full">
-  <a class="back" href="/"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>لِله نمضي</span></a>
-  <h1>إلى الهدى</h1>
+<header class="ihd-bar">
+  <a class="ihd-back" href="/" aria-label="رجوع إلى لِله نمضي"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-arrow"></use></svg></a>
+  <h1 class="ihd-title"><span class="ihd-title-ic" aria-hidden="true">🌸</span><span>إلى الهدى</span></h1>
+  <span class="ihd-heart" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-heart"></use></svg></span>
+</header>
+<div class="ihd-wrap">
+  <div class="ihd-grid">
+    <a class="ihd-card" href="/ila-alhuda/al-tariq-ila-allah/">
+      <span class="ihd-art" aria-hidden="true"><span>🚶</span></span>
+      <span class="ihd-name">الطريق إلى الله</span>
+    </a>
+    <a class="ihd-card" href="/ila-alhuda/nasaem-imaniyah/">
+      <span class="ihd-art" aria-hidden="true"><span>🕌</span></span>
+      <span class="ihd-name">نسائم إيمانية</span>
+    </a>
+    <a class="ihd-card" href="/ila-alhuda/nahw-al-qimma/">
+      <span class="ihd-art" aria-hidden="true"><span>🌙</span></span>
+      <span class="ihd-name">نحو القمة</span>
+    </a>
+  </div>
 </div>
-<div class="cards one full">
-  <a class="card-link" href="/ila-alhuda/al-tariq-ila-allah/">الطريق إلى الله</a>
-  <a class="card-link" href="/ila-alhuda/nasaem-imaniyah/">نسائم إيمانية</a>
-  <a class="card-link" href="/ila-alhuda/nahw-al-qimma/">نحو القمة</a>
 </div>
-</div><nav class="tabbar" aria-label="أقسام التطبيق"><a class="tab is-active" href="/" aria-current="page"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-home"></use></svg><span>لِله نمضي</span></a><a class="tab" href="/prayer"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mosque"></use></svg><span>الصلاة</span></a><a class="tab" href="/tasbih"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-beads"></use></svg><span>السبحة</span></a><a class="tab" href="/progress"><span class="ic" aria-hidden="true" style="font-size:1.1rem;line-height:1;display:inline-flex;align-items:center;justify-content:center">📈</span><span>التقدم</span></a><a class="tab" href="/more"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-grid"></use></svg><span>المزيد</span></a></nav><div class="notif-gate" data-notif-gate hidden>
+<nav class="tabbar" aria-label="أقسام التطبيق"><a class="tab is-active" href="/" aria-current="page"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-home"></use></svg><span>لِله نمضي</span></a><a class="tab" href="/prayer"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mosque"></use></svg><span>الصلاة</span></a><a class="tab" href="/tasbih"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-beads"></use></svg><span>السبحة</span></a><a class="tab" href="/progress"><span class="ic" aria-hidden="true" style="font-size:1.1rem;line-height:1;display:inline-flex;align-items:center;justify-content:center">📈</span><span>التقدم</span></a><a class="tab" href="/more"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-grid"></use></svg><span>المزيد</span></a></nav><div class="notif-gate" data-notif-gate hidden>
   <div class="notif-card" role="dialog" aria-modal="true" aria-labelledby="notif-gate-title" aria-describedby="notif-gate-text">
     <span class="notif-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg></span>
     <h2 class="notif-title" id="notif-gate-title">فعّل الإشعارات</h2>
