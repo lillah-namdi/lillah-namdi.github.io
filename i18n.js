@@ -555,3 +555,190 @@
   window.addEventListener("hashchange", onHashNav, false);
   window.addEventListener("popstate", onHashNav, false);
 })();
+/* lillah:bukhari-reader v1 — show the full text of a Sahih al-Bukhari hadith
+   inside its page in /library-lillah/. It only fills the pages whose back
+   link is #bukhari-<book> and whose heading ends with the hadith number (M).
+   Texts come from the bukhari-text-v1 release; every other page is untouched. */
+(function () {
+  "use strict";
+  var path = "";
+  try { path = String(window.location.pathname || ""); } catch (e) { path = ""; }
+  if (!/(^|\/)library-lillah(\/|$)/.test(path)) return;
+
+  var BASE = "https://github.com/mmr181669-ux/mmr181669-ux.github.io/releases/download/bukhari-text-v1/part";
+  var RANGES = [
+    { part: 1, from: 1, to: 34 },
+    { part: 2, from: 35, to: 64 },
+    { part: 3, from: 65, to: 80 },
+    { part: 4, from: 81, to: 98 }
+  ];
+  var partData = {};
+  var partPending = {};
+  var MSG_LOADING = "جارٍ تحميل الحديث…";
+  var MSG_FAILED = "تعذر تحميل الحديث";
+
+  function rangeFor(book) {
+    for (var i = 0; i < RANGES.length; i++) {
+      if (book >= RANGES[i].from && book <= RANGES[i].to) return RANGES[i];
+    }
+    return null;
+  }
+
+  function loadPart(part) {
+    if (partData[part]) return Promise.resolve(partData[part]);
+    if (partPending[part]) return partPending[part];
+    var req = fetch(BASE + part + ".json").then(function (res) {
+      if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : 0));
+      return res.json();
+    }).then(function (data) {
+      if (!Array.isArray(data)) throw new Error("bad data");
+      partData[part] = data;
+      return data;
+    });
+    var tracked = req.then(function (data) {
+      delete partPending[part];
+      return data;
+    }, function (err) {
+      delete partPending[part];
+      throw err;
+    });
+    partPending[part] = tracked;
+    return tracked;
+  }
+
+  function isShown(el) {
+    for (var n = el; n && n.nodeType === 1; n = n.parentNode) {
+      if (n.hidden) return false;
+    }
+    return true;
+  }
+
+  var candidates = null;
+  function collectCandidates() {
+    if (candidates) return candidates;
+    var out = [];
+    var backs = document.querySelectorAll('a.back[href^="#bukhari-"]');
+    for (var i = 0; i < backs.length; i++) {
+      var back = backs[i];
+      var bm = /^#bukhari-([0-9]+)$/.exec(back.getAttribute("href") || "");
+      if (!bm) continue;
+      var sec = back.parentNode;
+      while (sec && sec.nodeType === 1 && String(sec.tagName || "").toLowerCase() !== "section") sec = sec.parentNode;
+      if (!sec || sec.nodeType !== 1) continue;
+      var h1 = sec.querySelector("h1");
+      if (!h1) continue;
+      var heading = String(h1.textContent || "");
+      var tm = /\(([0-9]+)\)\s*$/.exec(heading);
+      if (!tm) continue;
+      var book = parseInt(bm[1], 10);
+      var num = parseInt(tm[1], 10);
+      if (!(book > 0) || !(num > 0)) continue;
+      out.push({
+        sec: sec,
+        book: book,
+        n: num,
+        title: heading.replace(/\s*\([0-9]+\)\s*$/, "").trim()
+      });
+    }
+    if (out.length) candidates = out;
+    return out;
+  }
+
+  function findTarget() {
+    var list = collectCandidates();
+    for (var i = 0; i < list.length; i++) {
+      if (isShown(list[i].sec)) return list[i];
+    }
+    return null;
+  }
+
+  function openEntry(t) {
+    var sec = t.sec;
+    var card = sec.querySelector("[data-bukhari-read]");
+    if (card && (card.getAttribute("data-bukhari-loaded") === "1" || card.getAttribute("data-bukhari-loading") === "1")) return;
+    var meta = card ? card.querySelector("[data-bukhari-meta]") : null;
+    var text = card ? card.querySelector("[data-bukhari-text]") : null;
+    if (!card) {
+      card = document.createElement("article");
+      card.className = "fiqh-read";
+      card.setAttribute("data-bukhari-read", "");
+      card.setAttribute("data-no-i18n", "");
+      meta = document.createElement("p");
+      meta.className = "fiqh-sep";
+      meta.setAttribute("data-bukhari-meta", "");
+      text = document.createElement("p");
+      text.className = "fiqh-p";
+      text.setAttribute("data-bukhari-text", "");
+      card.appendChild(meta);
+      card.appendChild(text);
+      sec.appendChild(card);
+    }
+    if (!meta || !text) return;
+    meta.textContent = "صحيح البخاري · " + t.title + " · رقم الحديث " + t.n;
+    text.textContent = MSG_LOADING;
+    var range = rangeFor(t.book);
+    if (!range) { text.textContent = MSG_FAILED; return; }
+    card.setAttribute("data-bukhari-loading", "1");
+    var req = null;
+    try { req = loadPart(range.part); } catch (e) { req = null; }
+    if (!req || typeof req.then !== "function") {
+      card.removeAttribute("data-bukhari-loading");
+      text.textContent = MSG_FAILED;
+      return;
+    }
+    req.then(function (data) {
+      try {
+        var entry = data[t.book - range.from];
+        var arr = entry && entry.h;
+        var item = null;
+        if (Array.isArray(arr)) {
+          for (var i = 0; i < arr.length; i++) {
+            if (arr[i] && Number(arr[i][0]) === t.n) { item = arr[i]; break; }
+          }
+        }
+        card.removeAttribute("data-bukhari-loading");
+        if (!item || typeof item[1] !== "string" || !item[1].trim()) {
+          text.textContent = MSG_FAILED;
+          return;
+        }
+        meta.textContent = "صحيح البخاري · " + t.title + " · رقم الحديث " + t.n;
+        text.textContent = item[1];
+        card.setAttribute("data-bukhari-loaded", "1");
+      } catch (e) {
+        card.removeAttribute("data-bukhari-loading");
+        text.textContent = MSG_FAILED;
+      }
+    }, function () {
+      card.removeAttribute("data-bukhari-loading");
+      text.textContent = MSG_FAILED;
+    });
+  }
+
+  var timer = 0;
+  function check(onlyIfMissing) {
+    try {
+      var t = findTarget();
+      if (!t) return;
+      if (onlyIfMissing && t.sec.querySelector("[data-bukhari-read]")) return;
+      openEntry(t);
+    } catch (e) {}
+  }
+  function schedule(delay) {
+    if (timer) return;
+    timer = setTimeout(function () { timer = 0; check(false); }, delay || 0);
+  }
+  function onNav() {
+    if (timer) { clearTimeout(timer); timer = 0; }
+    schedule(40);
+    setTimeout(function () { check(true); }, 300);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", onNav);
+  } else {
+    onNav();
+  }
+  window.addEventListener("load", onNav, false);
+  window.addEventListener("hashchange", onNav, false);
+  window.addEventListener("popstate", onNav, false);
+})();
