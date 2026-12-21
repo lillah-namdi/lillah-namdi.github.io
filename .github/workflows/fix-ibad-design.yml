@@ -1,0 +1,160 @@
+name: fix-ibad-design
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply ibad-alrahman top bar design
+        run: |
+          python3 - <<'PY'
+          p = "ibad-alrahman/index.html"
+          s = open(p, encoding="utf-8").read()
+
+          def rep(old, new):
+              global s
+              assert s.count(old) == 1, ("not found or ambiguous", old[:60])
+              s = s.replace(old, new)
+
+          rep(""".ibad-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            margin-inline: auto;
+            width: 100%;
+            max-width: 66rem;
+            z-index: 55;
+            box-sizing: border-box;
+            display: grid;
+            grid-template-columns: 2.7rem minmax(0, 1fr) 2.7rem;
+            align-items: center;
+            gap: 0.35rem;
+            min-height: calc(3.8rem + env(safe-area-inset-top, 0px));
+            padding: calc(0.5rem + env(safe-area-inset-top, 0px)) 0.8rem 0.5rem;
+            background: linear-gradient(118deg, #2f7fee 0%, #6f6ff5 45%, #ef5fa5 100%);
+            color: #fff;
+            border-radius: 0 0 1.5rem 1.5rem;
+            box-shadow: 0 14px 26px -18px rgba(11, 34, 84, 0.85), inset 0 -1px 0 rgba(255, 255, 255, 0.22);
+          }""", """.ibad-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            margin-inline: auto;
+            width: 100%;
+            max-width: 66rem;
+            z-index: 55;
+            box-sizing: border-box;
+            display: grid;
+            grid-template-columns: 2.9rem minmax(0, 1fr) 2.9rem;
+            align-items: center;
+            gap: 0.35rem;
+            min-height: calc(3.7rem + env(safe-area-inset-top, 0px));
+            padding: calc(0.4rem + env(safe-area-inset-top, 0px)) 0.7rem 0.4rem;
+            background: linear-gradient(100deg, #2f7fee 0%, #6f6ff5 45%, #ef5fa5 100%);
+            color: #fff;
+            box-shadow: 0 14px 26px -18px rgba(11, 34, 84, 0.85), inset 0 -1px 0 rgba(255, 255, 255, 0.22);
+          }""")
+
+          rep(""".ibad-back {
+            grid-column: 3;
+            grid-row: 1;
+            justify-self: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.55rem;
+            height: 2.55rem;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            background: rgba(255, 255, 255, 0.18);
+            color: #ffe066;
+            text-decoration: none;
+            -webkit-tap-highlight-color: transparent;
+          }
+          .ibad-back .ic { width: 1.3rem; height: 1.3rem; color: #ffe066; stroke-width: 2.3; }
+          .ibad-back:hover { background: rgba(255, 255, 255, 0.3); color: #fff08a; }
+          .ibad-back:hover .ic { color: #fff08a; }
+          .ibad-back:focus-visible { outline: 3px solid #ffe066; outline-offset: 2px; }""", """.ibad-back {
+            grid-column: 3;
+            grid-row: 1;
+            justify-self: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.7rem;
+            height: 2.5rem;
+            color: #ffd43b;
+            text-decoration: none;
+            -webkit-tap-highlight-color: transparent;
+          }
+          .ibad-back .ic { width: 1.85rem; height: 1.85rem; color: #ffd43b; stroke-width: 2.6; }
+          .ibad-back:hover .ic { color: #ffe066; }
+          .ibad-back:focus-visible { outline: 3px solid #ffe066; outline-offset: 2px; border-radius: 999px; }""")
+
+          rep("""  gap: 0.4rem;
+            min-width: 0;
+            margin: 0;
+            color: #fff;
+            font-family: var(--font-display);
+            font-size: clamp(1.12rem, 4.8vw, 1.45rem);
+            font-weight: 600;
+            line-height: 1.4;
+            letter-spacing: 0;
+            white-space: nowrap;
+            text-shadow: 0 1px 2px rgba(20, 30, 80, 0.28);
+          }
+          .app .ibad-title .ic { width: 1.25rem; height: 1.25rem; color: #fff; flex: none; }""", """  gap: 0.38rem;
+            min-width: 0;
+            margin: 0;
+            color: #fff;
+            font-family: var(--font-display);
+            font-size: clamp(1.12rem, 4.8vw, 1.42rem);
+            font-weight: 600;
+            line-height: 1.4;
+            letter-spacing: 0;
+            white-space: nowrap;
+            text-shadow: 0 1px 2px rgba(20, 30, 80, 0.3);
+          }
+          .ibad-title-ic { font-size: 1.15rem; line-height: 1; filter: drop-shadow(0 1px 2px rgba(20, 30, 80, 0.3)); }""")
+
+          rep(""".ibad-heart {
+            grid-column: 1;
+            grid-row: 1;
+            justify-self: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.55rem;
+            height: 2.55rem;
+          }""", """.ibad-heart {
+            grid-column: 1;
+            grid-row: 1;
+            justify-self: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.7rem;
+            height: 2.5rem;
+          }""")
+
+          rep("padding-block-start: calc(3.95rem + env(safe-area-inset-top, 0px));", "padding-block-start: calc(3.85rem + env(safe-area-inset-top, 0px));")
+          rep('html[data-lillah-theme="dark"] .ibad-bar {\n  background: linear-gradient(118deg, #2a66cc 0%, #5f5cdc 45%, #d24d8e 100%);\n}', 'html[data-lillah-theme="dark"] .ibad-bar {\n  background: linear-gradient(100deg, #2a66cc 0%, #5f5cdc 45%, #d24d8e 100%);\n}')
+          rep('<a class="ibad-back" href="/" aria-label="رجوع إلى لِله نمضي"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></a>', '<a class="ibad-back" href="/" aria-label="رجوع إلى لِله نمضي"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-arrow"></use></svg></a>')
+          rep('<h1 class="ibad-title"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mosque"></use></svg><span>عباد الرحمن</span></h1>', '<h1 class="ibad-title"><span class="ibad-title-ic" aria-hidden="true">💛</span><span>عباد الرحمن</span></h1>')
+
+          open(p, "w", encoding="utf-8").write(s)
+          print("patched", p)
+          PY
+      - name: Commit and remove workflow
+        run: |
+          git config user.name pally
+          git config user.email pally@users.noreply.github.com
+          git add ibad-alrahman/index.html
+          git rm .github/workflows/fix-ibad-design.yml
+          git commit -m "عباد الرحمن: نفس تصميم إلى الهدى الجديد — سهم رجوع أصفر ورمز 💛 وعنوان [skip ci]"
+          git push
