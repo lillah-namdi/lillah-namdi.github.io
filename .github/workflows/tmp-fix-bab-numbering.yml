@@ -1,0 +1,152 @@
+name: tmp-fix-bab-numbering
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Patch local chapter numbering and test all five collections
+        run: |
+          set -e
+          python3 - <<'PYEOF'
+          from pathlib import Path
+          import sys
+
+          p = Path("library-lillah/index.html")
+          s = p.read_text(encoding="utf-8")
+          old = '''      var nums = ch[1] || [];
+                for (var i = 0; i < nums.length; i++) {
+                  var hi = indexForNum(d, nums[i]);
+                  if (hi < 0) continue;
+                  babList.appendChild(makeRow("#hadith-" + col + "-" + key + "-" + hi, "حديث " + nums[i]));
+                }
+                if (!nums.length) babList.appendChild(messageRow("لا توجد أحاديث"));'''
+          new = '''      var nums = ch[1] || [];
+                var rows = [];
+                for (var i = 0; i < nums.length; i++) {
+                  var hi = indexForNum(d, nums[i]);
+                  if (hi < 0) continue;
+                  rows.push({ num: Number(nums[i]), hi: hi, pos: i });
+                }
+                rows.sort(function (a, b) { return (a.num - b.num) || (a.pos - b.pos); });
+                for (var r = 0; r < rows.length; r++) {
+                  babList.appendChild(makeRow("#hadith-" + col + "-" + key + "-" + rows[r].hi, "حديث " + (r + 1)));
+                }
+                if (!rows.length) babList.appendChild(messageRow("لا توجد أحاديث"));'''
+          if s.count(old) != 1:
+              print("ERROR old block count =", s.count(old)); sys.exit(1)
+          s = s.replace(old, new, 1)
+          p.write_text(s, encoding="utf-8")
+          print("patched bytes", len(s.encode("utf-8")))
+
+          PYEOF
+          python3 - <<'PYEOF'
+          import re, pathlib, sys
+          s = pathlib.Path("library-lillah/index.html").read_text(encoding="utf-8")
+          m = re.search(r"<script data-hadith-dynamic>(.*?)</script>", s, re.S)
+          if not m: sys.exit("dynamic script not found")
+          pathlib.Path("/tmp/dyn.js").write_text(m.group(1), encoding="utf-8")
+
+          PYEOF
+          node --check /tmp/dyn.js
+          node - <<'JSEOF' | tee /tmp/test.out
+          const fs=require('fs'),path=require('path'),lib=path.join(process.argv[2]||'.','library-lillah');
+          const html=fs.readFileSync(path.join(lib,'index.html'),'utf8');
+          const need=['rows.sort(function (a, b) { return (a.num - b.num) || (a.pos - b.pos); });','"حديث " + (r + 1)','· رقم الحديث " + num','var cs = (d && d.c) || [];'];
+          for(const n of need) if(!html.includes(n)) throw new Error('missing patch/meta: '+n);
+          if(html.includes('"حديث " + nums[i]')) throw new Error('old label code still present');
+          const M=JSON.parse(fs.readFileSync(path.join(lib,'data/manifest.json'),'utf8'));
+          const FIVE=['muslim','abudawud','tirmidhi','nasai','ibnmajah'],by={};
+          for(const c of M.collections) by[c.id]=c;
+          const idx=(d,n)=>{const a=(d&&d.h)||[];for(let i=0;i<a.length;i++)if(Number(a[i][0])===Number(n))return i;return -1;};
+          let total=0,aff=0,loc=0,multi=0,target=false;const per={};
+          for(const cid of FIVE){
+            const col=by[cid]; if(!col) throw new Error('missing '+cid);
+            const st={books:0,chapters:0,affected:0,alreadyLocal:0,multiChapters:0,maxN:0,refs:0};
+            for(const b of col.books){
+              const fp=path.join(lib,'data',cid,b.id+'.json');
+              if(!fs.existsSync(fp)) throw new Error('missing '+fp);
+              const d=JSON.parse(fs.readFileSync(fp,'utf8')); st.books++;
+              const cs=d.c||[];
+              for(let ci=0;ci<cs.length;ci++){
+                const ch=cs[ci],nums=(ch[1]||[]).map(Number); st.chapters++; total++;
+                const rows=[];
+                for(let i=0;i<nums.length;i++){const hi=idx(d,nums[i]); if(hi>=0) rows.push({num:nums[i],hi,pos:i});}
+                rows.sort((a,b)=>(a.num-b.num)||(a.pos-b.pos));
+                const labels=rows.map((_,i)=>'حديث '+(i+1));
+                if(labels.length!==rows.length) throw new Error('labels');
+                if(rows.length!==nums.length) throw new Error('missing refs '+cid+'/'+b.id+'/'+ci);
+                if(new Set(nums).size!==nums.length) throw new Error('dup nums '+cid+'/'+b.id+'/'+ci);
+                for(let i=1;i<nums.length;i++) if(nums[i]<nums[i-1]) throw new Error('unsorted data '+cid+'/'+b.id+'/'+ci);
+                for(const r of rows) if(Number(d.h[r.hi][0])!==r.num) throw new Error('href mismatch');
+                const wasLoc=nums.length>0&&nums.every((n,i)=>n===i+1);
+                if(wasLoc){st.alreadyLocal++;loc++;}else{st.affected++;aff++;}
+                if(rows.length>1){st.multiChapters++;multi++;}
+                if(rows.length>st.maxN) st.maxN=rows.length;
+                st.refs+=rows.length;
+                if(cid==='nasai'&&b.id==='1'&&ci===1){
+                  if(!String(ch[0]||'').includes('السواك إذا قام من الليل')) throw new Error('target title');
+                  if(rows.length!==1||nums.length!==1||nums[0]!==2||labels[0]!=='حديث 1') throw new Error('target chapter wrong');
+                  if(Number(d.h[rows[0].hi][0])!==2) throw new Error('target href');
+                  target=true;
+                }
+              }
+            }
+            per[cid]=st;
+          }
+          if(!target) throw new Error('target chapter not checked');
+          {
+            const d=JSON.parse(fs.readFileSync(path.join(lib,'data/nasai/1.json'),'utf8'));
+            const s=d.c.find(ch=>(ch[1]||[]).length>4);
+            if(!s) throw new Error('no multi sample');
+            if(!(s[1].length>1)) throw new Error('multi sample');
+          }
+          for(const c of M.collections){
+            if(FIVE.includes(c.id)||!Array.isArray(c.books)) continue;
+            for(const b of c.books){
+              const fp=path.join(lib,'data',c.id,b.id+'.json');
+              if(fs.existsSync(fp)){const d=JSON.parse(fs.readFileSync(fp,'utf8')); if(d.c&&d.c.length) throw new Error('non-five has chapters '+c.id);}
+            }
+          }
+          console.log('TEST_OK '+JSON.stringify({totalChapters:total,affectedChaptersFixed:aff,alreadyLocalChapters:loc,multiHadithChapters:multi,perCollection:per,targetChapter:'nasai/1 bab 1 -> حديث 1 (original hadith 2)'}));
+
+          JSEOF
+          grep -q '^TEST_OK ' /tmp/test.out
+          FILES="$(git diff --name-only)"
+          echo "changed files: [$FILES]"
+          test "$FILES" = "library-lillah/index.html"
+          git diff --stat
+
+      - name: Commit fix and remove temporary workflow
+        run: |
+          set -e
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git pull --rebase --autostash origin main
+          node -e "
+            const fs = require('fs');
+            const line = fs.readFileSync('/tmp/test.out','utf8').split('\n').find(l => l.startsWith('TEST_OK '));
+            const r = JSON.parse(line.slice(8));
+            const p = r.perCollection;
+            const parts = Object.keys(p).map(k => k + ':' + p[k].chapters + '/' + p[k].affected).join(' ');
+            const msg = 'النسخة المصححة — أزرار الأحاديث داخل كل باب محليًا 1..N' +
+              '\n\nالأبواب: ' + r.totalChapters + ' | كانت بترقيم غير محلي: ' + r.affectedChaptersFixed + ' | كانت محلية أصلًا: ' + r.alreadyLocalChapters + ' | أبواب متعددة الأحاديث: ' + r.multiHadithChapters +
+              '\nبكل مجموعة (الأبواب/المصححة): ' + parts +
+              '\nالنسائي كتاب الطهارة باب السواك إذا قام من الليل: حديث 1 فقط (أصله رقم 2 محفوظ في صفحة الحديث).';
+            fs.writeFileSync('/tmp/msg.txt', 'رقّم أزرار الأحاديث داخل الأبواب محليًا من 1 إلى N في مكتبة لِله نمضي [skip ci]\n\n' + msg + '\n');
+          "
+          git add library-lillah/index.html
+          git rm -q .github/workflows/tmp-fix-bab-numbering.yml
+          git commit -F /tmp/msg.txt
+          git push origin HEAD:main
