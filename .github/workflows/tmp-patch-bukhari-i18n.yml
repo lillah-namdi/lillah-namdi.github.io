@@ -1,0 +1,217 @@
+name: tmp-patch-bukhari-i18n
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch i18n.js to read data/bukhari from /library-lillah/
+        run: |
+          python3 - <<'PYEOF'
+          from pathlib import Path
+
+          p = Path("i18n.js")
+          s = p.read_text(encoding="utf-8")
+          marker = "/* lillah:bukhari-reader v1 —"
+          i = s.find(marker)
+          assert i != -1, "bukhari reader block not found"
+          assert s.count(marker) == 1, s.count(marker)
+
+          new_block = r'''/* lillah:bukhari-reader v2 — show the full text of a Sahih al-Bukhari hadith
+             inside its page in /library-lillah/. It only fills the pages whose back
+             link is #bukhari-<book> and whose heading ends with the hadith number (M).
+             Texts come from data/bukhari/<book>.json under /library-lillah/; every other
+             page is untouched. */
+          (function () {
+            "use strict";
+            var path = "";
+            try { path = String(window.location.pathname || ""); } catch (e) { path = ""; }
+            if (!/(^|\/)library-lillah(\/|$)/.test(path)) return;
+
+            var BASE = "/library-lillah/data/bukhari/";
+            var bookData = {};
+            var bookPending = {};
+            var MSG_LOADING = "جارٍ تحميل الحديث…";
+            var MSG_FAILED = "تعذر تحميل الحديث";
+
+            function loadBook(book) {
+              if (bookData[book]) return Promise.resolve(bookData[book]);
+              if (bookPending[book]) return bookPending[book];
+              var req = fetch(BASE + book + ".json").then(function (res) {
+                if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : 0));
+                return res.json();
+              }).then(function (data) {
+                if (!data || !Array.isArray(data.h)) throw new Error("bad data");
+                bookData[book] = data;
+                return data;
+              });
+              var tracked = req.then(function (data) {
+                delete bookPending[book];
+                return data;
+              }, function (err) {
+                delete bookPending[book];
+                throw err;
+              });
+              bookPending[book] = tracked;
+              return tracked;
+            }
+
+            function isShown(el) {
+              for (var n = el; n && n.nodeType === 1; n = n.parentNode) {
+                if (n.hidden) return false;
+              }
+              return true;
+            }
+
+            var candidates = null;
+            function collectCandidates() {
+              if (candidates) return candidates;
+              var out = [];
+              var backs = document.querySelectorAll('a.back[href^="#bukhari-"]');
+              for (var i = 0; i < backs.length; i++) {
+                var back = backs[i];
+                var bm = /^#bukhari-([0-9]+)$/.exec(back.getAttribute("href") || "");
+                if (!bm) continue;
+                var sec = back.parentNode;
+                while (sec && sec.nodeType === 1 && String(sec.tagName || "").toLowerCase() !== "section") sec = sec.parentNode;
+                if (!sec || sec.nodeType !== 1) continue;
+                var h1 = sec.querySelector("h1");
+                if (!h1) continue;
+                var heading = String(h1.textContent || "");
+                var tm = /\(([0-9]+)\)\s*$/.exec(heading);
+                if (!tm) continue;
+                var book = parseInt(bm[1], 10);
+                var num = parseInt(tm[1], 10);
+                if (!(book > 0) || !(num > 0)) continue;
+                out.push({
+                  sec: sec,
+                  book: book,
+                  n: num,
+                  title: heading.replace(/\s*\([0-9]+\)\s*$/, "").trim()
+                });
+              }
+              if (out.length) candidates = out;
+              return out;
+            }
+
+            function findTarget() {
+              var list = collectCandidates();
+              for (var i = 0; i < list.length; i++) {
+                if (isShown(list[i].sec)) return list[i];
+              }
+              return null;
+            }
+
+            function openEntry(t) {
+              var sec = t.sec;
+              var card = sec.querySelector("[data-bukhari-read]");
+              if (card && (card.getAttribute("data-bukhari-loaded") === "1" || card.getAttribute("data-bukhari-loading") === "1")) return;
+              var meta = card ? card.querySelector("[data-bukhari-meta]") : null;
+              var text = card ? card.querySelector("[data-bukhari-text]") : null;
+              if (!card) {
+                card = document.createElement("article");
+                card.className = "fiqh-read";
+                card.setAttribute("data-bukhari-read", "");
+                card.setAttribute("data-no-i18n", "");
+                meta = document.createElement("p");
+                meta.className = "fiqh-sep";
+                meta.setAttribute("data-bukhari-meta", "");
+                text = document.createElement("p");
+                text.className = "fiqh-p";
+                text.setAttribute("data-bukhari-text", "");
+                card.appendChild(meta);
+                card.appendChild(text);
+                sec.appendChild(card);
+              }
+              if (!meta || !text) return;
+              meta.textContent = "صحيح البخاري · " + t.title + " · رقم الحديث " + t.n;
+              text.textContent = MSG_LOADING;
+              card.setAttribute("data-bukhari-loading", "1");
+              var req = null;
+              try { req = loadBook(t.book); } catch (e) { req = null; }
+              if (!req || typeof req.then !== "function") {
+                card.removeAttribute("data-bukhari-loading");
+                text.textContent = MSG_FAILED;
+                return;
+              }
+              req.then(function (data) {
+                try {
+                  var arr = data && data.h;
+                  var item = null;
+                  if (Array.isArray(arr)) {
+                    for (var i = 0; i < arr.length; i++) {
+                      if (arr[i] && Number(arr[i][0]) === t.n) { item = arr[i]; break; }
+                    }
+                  }
+                  card.removeAttribute("data-bukhari-loading");
+                  if (!item || typeof item[1] !== "string" || !item[1].trim()) {
+                    text.textContent = MSG_FAILED;
+                    return;
+                  }
+                  meta.textContent = "صحيح البخاري · " + ((data && data.b) || t.title) + " · رقم الحديث " + item[0];
+                  text.textContent = item[1];
+                  card.setAttribute("data-bukhari-loaded", "1");
+                } catch (e) {
+                  card.removeAttribute("data-bukhari-loading");
+                  text.textContent = MSG_FAILED;
+                }
+              }, function () {
+                card.removeAttribute("data-bukhari-loading");
+                text.textContent = MSG_FAILED;
+              });
+            }
+
+            var timer = 0;
+            function check(onlyIfMissing) {
+              try {
+                var t = findTarget();
+                if (!t) return;
+                if (onlyIfMissing && t.sec.querySelector("[data-bukhari-read]")) return;
+                openEntry(t);
+              } catch (e) {}
+            }
+            function schedule(delay) {
+              if (timer) return;
+              timer = setTimeout(function () { timer = 0; check(false); }, delay || 0);
+            }
+            function onNav() {
+              if (timer) { clearTimeout(timer); timer = 0; }
+              schedule(40);
+              setTimeout(function () { check(true); }, 300);
+            }
+
+            if (document.readyState === "loading") {
+              document.addEventListener("DOMContentLoaded", onNav);
+            } else {
+              onNav();
+            }
+            window.addEventListener("load", onNav, false);
+            window.addEventListener("hashchange", onNav, false);
+            window.addEventListener("popstate", onNav, false);
+          })();
+          '''
+          s = s[:i] + new_block
+          assert "/library-lillah/data/bukhari/" in s
+          assert "releases/download/bukhari-text-v1" not in s
+          assert "function loadBook(book)" in s
+          assert "bookPending[book]" in s
+          p.write_text(s, encoding="utf-8")
+          print("patched i18n.js bytes=", len(s.encode("utf-8")))
+
+          PYEOF
+          node --check i18n.js && echo "node --check ok"
+      - name: Commit i18n.js and clean up temporary workflow
+        run: |
+          git config user.name "mmr181669-ux"
+          git config user.email "mmr181669@gmail.com"
+          git pull --rebase --autostash
+          git add i18n.js
+          git rm -q .github/workflows/tmp-patch-bukhari-i18n.yml
+          git commit -m "اقرأ نصوص صحيح البخاري من data/bukhari داخل التطبيق بدل رابط الإصدار [skip ci]"
+          git push
