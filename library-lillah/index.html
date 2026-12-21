@@ -8982,7 +8982,7 @@ html.ll-leaving .screen{opacity:.55;transition:opacity .1s ease;}
       }
       var arr = (d && d.h) || [];
       for (var i = 0; i < arr.length; i++) {
-        var label = official ? ("الحديث (" + hadithNum(arr[i]) + ")") : (title + " (" + arr[i][0] + ")");
+        var label = official ? ("حديث " + (i + 1)) : (title + " (" + arr[i][0] + ")");
         bookList.appendChild(makeRow("#hadith-" + col + "-" + key + "-" + i, label));
       }
       if (!arr.length) bookList.appendChild(messageRow("لا توجد أحاديث"));
