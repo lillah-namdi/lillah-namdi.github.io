@@ -28,7 +28,10 @@
     wirdEvening: { enabled: true, mode: "fixed", time: "17:30" },
     sleep: { enabled: true, mode: "fixed", time: "21:30" },
     schedule: { enabled: true, mode: "fixed", time: "22:00" },
-    qiyam: { enabled: true, mode: "lastThird", time: "" }
+    qiyam: { enabled: true, mode: "lastThird", time: "" },
+      ayah: { enabled: true, mode: "fixed", time: "07:00" },
+      hadith: { enabled: true, mode: "fixed", time: "12:30" },
+      dhikr: { enabled: true, mode: "fixed", time: "16:30" }
   };
   var REMINDER_IDS = Object.keys(REMINDER_DEFAULTS);
   var REMINDER_STORAGE_KEY = "lillah:reminders";

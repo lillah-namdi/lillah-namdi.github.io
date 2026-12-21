@@ -10,7 +10,7 @@ const SCOPES = [
 ].join(" ");
 const TIMEZONE = "Asia/Aden";
 const DEFAULT_CITY = "makkah";
-const WINDOW_MINUTES = 45;
+const WINDOW_MINUTES = 60;
 
 /* مدن التطبيق (نفس قائمة صفحة الصلاة والرئيسية). tune لصنعاء: المغرب +8 (17:45) والعشاء -25 (18:25). */
 const CITIES = {
@@ -50,6 +50,18 @@ const CITIES = {
   jakarta: { lat: -6.2088, lng: 106.8456, method: 20, tune: "0,3,-3,4,3,3,0,3,0" },
   islamabad: { lat: 33.6844, lng: 73.0479, method: 1, school: 1 },
   delhi: { lat: 28.6139, lng: 77.209, method: 1, school: 1 },
+};
+
+
+const CITY_TZ = {
+  makkah: "Asia/Riyadh", madinah: "Asia/Riyadh", riyadh: "Asia/Riyadh", jeddah: "Asia/Riyadh", dammam: "Asia/Riyadh", abha: "Asia/Riyadh",
+  cairo: "Africa/Cairo", alexandria: "Africa/Cairo", khartoum: "Africa/Khartoum",
+  dubai: "Asia/Dubai", abudhabi: "Asia/Dubai", doha: "Asia/Qatar", kuwait: "Asia/Kuwait", manama: "Asia/Bahrain", muscat: "Asia/Muscat",
+  sanaa: "Asia/Aden", amman: "Asia/Amman", quds: "Asia/Jerusalem", gaza: "Asia/Gaza", beirut: "Asia/Beirut", damascus: "Asia/Damascus", baghdad: "Asia/Baghdad",
+  tunis: "Africa/Tunis", algiers: "Africa/Algiers", rabat: "Africa/Casablanca", tripoli: "Africa/Tripoli",
+  istanbul: "Europe/Istanbul", london: "Europe/London", paris: "Europe/Paris", berlin: "Europe/Berlin",
+  newyork: "America/New_York", toronto: "America/Toronto",
+  kualalumpur: "Asia/Kuala_Lumpur", jakarta: "Asia/Jakarta", islamabad: "Asia/Karachi", delhi: "Asia/Kolkata"
 };
 
 function normalizeCityId(value) {
@@ -344,9 +356,9 @@ async function sendToToken(accessToken, token, message) {
   return { ok: response.ok, status: response.status, text };
 }
 
-function adenNow(date = new Date()) {
+function zoneNow(tz, date = new Date()) {
   const formatter = new Intl.DateTimeFormat("en-CA", {
-    timeZone: TIMEZONE,
+    timeZone: tz || TIMEZONE,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -542,17 +554,17 @@ async function main() {
     return;
   }
 
-  const now = adenNow();
-  console.log(`Aden time: ${now.date} ${now.clock}`);
+  const baseNow = new Date();
+  console.log(`UTC time: ${baseNow.toISOString()}`);
 
   /* مواقيت كل مدينة تُجلب مرة واحدة لكل تشغيل، حسب مدينة كل جهاز */
   const ctxByCity = new Map();
-  const loadCityCtx = async (cityId) => {
+  const loadCityCtx = async (cityId, cityNow) => {
     if (ctxByCity.has(cityId)) return ctxByCity.get(cityId);
     const ctx = {
-      today: now.date,
-      yesterday: addDays(now.date, -1),
-      tomorrow: addDays(now.date, 1),
+      today: cityNow.date,
+      yesterday: addDays(cityNow.date, -1),
+      tomorrow: addDays(cityNow.date, 1),
       timings: {},
     };
     for (const date of [ctx.yesterday, ctx.today, ctx.tomorrow]) {
@@ -579,7 +591,8 @@ async function main() {
   for (const item of tokens) {
     const cityId = normalizeCityId(item.city);
     cityCounts[cityId] = (cityCounts[cityId] || 0) + 1;
-    const ctx = await loadCityCtx(cityId);
+    const cityNow = zoneNow(CITY_TZ[cityId] || TIMEZONE, baseNow);
+    const ctx = await loadCityCtx(cityId, cityNow);
     const settings = normalizeReminderSettings(item.reminders);
     const hash = tokenHash(item.token);
     let tokenDead = false;
@@ -588,9 +601,9 @@ async function main() {
       if (tokenDead) break;
       const setting = reminderSetting(settings, reminder);
       if (!setting.enabled) continue;
-      const targets = dueTargets(reminder, setting, ctx, now.abs);
+      const targets = dueTargets(reminder, setting, ctx, cityNow.abs);
       for (const target of targets) {
-        if (!(now.abs >= target.abs && now.abs < target.abs + WINDOW_MINUTES)) continue;
+        if (!(cityNow.abs >= target.abs && cityNow.abs < target.abs + WINDOW_MINUTES)) continue;
         const docId = `${target.date}_${reminder.key}_${hash}`;
         if (await stateExists(accessToken, docId)) continue;
 

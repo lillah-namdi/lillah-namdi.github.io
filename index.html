@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -236,7 +236,9 @@ html[data-lillah-theme="dark"] input, html[data-lillah-theme="dark"] textarea { 
 .seed-moon .seed-ic { background: rgba(255, 255, 255, 0.12); color: #e9cf92; }
 .block-title { font-family: var(--font-display); font-size: 1.1rem; margin-block: 0.4rem 0.6rem; color: var(--app-ink); }
 .block { display: block; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.2rem, 1fr)); gap: 0.6rem; }
+.tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+.tiles > .tile { flex: 0 0 calc((100% - 1.2rem) / 3); min-width: 0; }
+@media (min-width: 44rem) { .tiles > .tile { flex-basis: calc((100% - 2.4rem) / 5); } }
 .tile { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; padding: 0.85rem 0.4rem; border-radius: 1.2rem; text-decoration: none; color: var(--app-ink); font-size: 0.84rem; font-weight: 700; text-align: center; border: 1px solid var(--app-line); background: var(--tone); }
 .tile .ic { color: color-mix(in srgb, var(--app-ink) 55%, var(--app-green)); }
 .t-sage { --tone: var(--app-t-sage); }
@@ -456,7 +458,7 @@ body:has(.rd-bg) .pally-footer a { color: rgba(246, 243, 230, 0.74); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bar > i, .needle, .switch::after, .seed, .tile { transition: none; }
+  .bar > i, .needle, .switch::after, .seed, .tile { transition: transform .15s ease, background-color .15s ease; }
   .rd-progress > i { transition: none; }
   .rd-seg { transition: none; }
 }
@@ -674,9 +676,20 @@ APP:STYLES
 </style>
 <script src="/i18n.js?v=2"></script>
 <script src="/fcm-client.js?v=2"></script>
+<style id="ll-motion">
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
+@keyframes ll-in{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){
+  .screen{animation:ll-in .2s cubic-bezier(.2,.7,.3,1) both;}
+  a,button,.tile,.tab,.seed,.build-card,.deed,.ihd-card,.pally-button{transition:transform .15s ease,opacity .15s ease,background-color .15s ease,color .15s ease;}
+  a:active,button:active,.tile:active,.tab:active,.seed:active,.deed:active,.ihd-card:active,.build-card:active{transform:scale(.97);}
+}
+html.ll-leaving .screen{opacity:.55;transition:opacity .1s ease;}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
+</style>
 </head>
 <body>
-  <main class="pally-shell pally-main"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Reem+Kufi:wght@500;600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap"><svg class="sprite" aria-hidden="true" focusable="false"><defs>
+  <main class="pally-shell pally-main"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Reem+Kufi:wght@500;600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap" media="print" onload="this.media='all'"><svg class="sprite" aria-hidden="true" focusable="false"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.6 12 4l8 6.6V19a1 1 0 0 1-1 1h-4.4v-5.6H9.4V20H5a1 1 0 0 1-1-1z"/></symbol>
 <symbol id="i-beads" viewBox="0 0 24 24"><circle cx="12" cy="4.6" r="1.7"/><circle cx="18.4" cy="7.6" r="1.7"/><circle cx="19.2" cy="14.6" r="1.7"/><circle cx="13.6" cy="19.2" r="1.7"/><circle cx="6.4" cy="17.2" r="1.7"/><circle cx="5.4" cy="9.8" r="1.7"/></symbol>
 <symbol id="i-mosque" viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M5 20v-6.6a7 7 0 0 1 14 0V20"/><path d="M10 20v-3.2a2 2 0 1 1 4 0V20"/><path d="M12 3.2v2.4"/></symbol>
@@ -707,7 +720,7 @@ APP:STYLES
 <symbol id="i-people" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M6.6 19.6c0-3 2.4-5.4 5.4-5.4s5.4 2.4 5.4 5.4"/><circle cx="4.9" cy="10" r="2"/><path d="M1.9 18.4c.2-2.2 1.4-3.8 3.6-4.3"/><circle cx="19.1" cy="10" r="2"/><path d="M22.1 18.4c-.2-2.2-1.4-3.8-3.6-4.3"/></symbol>
 <symbol id="i-hands" viewBox="0 0 24 24"><path d="M8.8 21v-5.4c0-.8-.4-1.6-1.1-2.1L6 12.2c-.9-.6-1.1-1.8-.5-2.7l3.6-5.4c.5-.7 1.5-.9 2.2-.4s.9 1.5.4 2.2L9.1 10"/><path d="M15.2 21v-5.4c0-.8.4-1.6 1.1-2.1l1.7-1.3c.9-.6 1.1-1.8.5-2.7L14.9 4.1c-.5-.7-1.5-.9-2.2-.4s-.9 1.5-.4 2.2L14.9 10"/><path d="M8.8 17.4h6.4"/></symbol>
 <symbol id="i-kids" viewBox="0 0 24 24"><path d="M20 14.6A8.6 8.6 0 0 1 9.4 4 8.6 8.6 0 1 0 20 14.6z" transform="scale(0.6)"/><path d="M12 6.6C10.4 5.1 8.2 4.4 5 4.6v13c3.2-.2 5.4.5 7 2 1.6-1.5 3.8-2.2 7-2v-13c-3.2-.2-5.4.5-7 2z" transform="translate(3 6.5) scale(0.75)"/><path d="M12 6.6v13" transform="translate(3 6.5) scale(0.75)"/></symbol>
-</defs></svg><script>(function(){try{if(!localStorage.getItem("lillah:zeroReset")){localStorage.removeItem("lillah:zayanTotal");localStorage.removeItem("lillah:abniTotal");localStorage.removeItem("lillah:jannah");localStorage.removeItem("lillah:quickDhikr");localStorage.removeItem("lillah:istighfarPage");localStorage.removeItem("lillah:luqya");localStorage.setItem("lillah:zeroReset","1");}var t=localStorage.getItem("lillah:theme")||"auto";var dark=t==="dark"||(t==="auto"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-lillah-theme",dark?"dark":"light");var f=localStorage.getItem("lillah:fs");document.documentElement.setAttribute("data-lillah-fs",f==="s"||f==="l"?f:"m");}catch(e){document.documentElement.setAttribute("data-lillah-theme","light");document.documentElement.setAttribute("data-lillah-fs","m");}})();</script><meta name="theme-color" content="#0e4a38"><link rel="manifest" href="/manifest.webmanifest?v=58"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png"><link rel="apple-touch-icon" sizes="180x180" href="/icon-192.png"><link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png"><meta name="application-name" content="لِله نمضي"><meta name="apple-mobile-web-app-title" content="لِله نمضي"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><div class="page-bg" aria-hidden="true"></div><div class="app" dir="rtl" lang="ar"><div class="screen">
+</defs></svg><script>(function(){try{if(!localStorage.getItem("lillah:zeroReset")){localStorage.removeItem("lillah:zayanTotal");localStorage.removeItem("lillah:abniTotal");localStorage.removeItem("lillah:jannah");localStorage.removeItem("lillah:quickDhikr");localStorage.removeItem("lillah:istighfarPage");localStorage.removeItem("lillah:luqya");localStorage.setItem("lillah:zeroReset","1");}(function(){var LS=function(k){try{return localStorage.getItem("lillah:"+k)}catch(e){return null}};var TZ={makkah:"Asia/Riyadh",madinah:"Asia/Riyadh",riyadh:"Asia/Riyadh",jeddah:"Asia/Riyadh",dammam:"Asia/Riyadh",abha:"Asia/Riyadh",cairo:"Africa/Cairo",alexandria:"Africa/Cairo",khartoum:"Africa/Khartoum",dubai:"Asia/Dubai",abudhabi:"Asia/Dubai",doha:"Asia/Qatar",kuwait:"Asia/Kuwait",manama:"Asia/Bahrain",muscat:"Asia/Muscat",sanaa:"Asia/Aden",amman:"Asia/Amman",quds:"Asia/Jerusalem",gaza:"Asia/Gaza",beirut:"Asia/Beirut",damascus:"Asia/Damascus",baghdad:"Asia/Baghdad",tunis:"Africa/Tunis",algiers:"Africa/Algiers",rabat:"Africa/Casablanca",tripoli:"Africa/Tripoli",istanbul:"Europe/Istanbul",london:"Europe/London",paris:"Europe/Paris",berlin:"Europe/Berlin",newyork:"America/New_York",toronto:"America/Toronto",kualalumpur:"Asia/Kuala_Lumpur",jakarta:"Asia/Jakarta",islamabad:"Asia/Karachi",delhi:"Asia/Kolkata"};var autoDark=function(){var city="makkah",raw=LS("city");if(raw){try{var p=JSON.parse(raw);if(typeof p==="string"&&p)city=p;else if(p&&p.id)city=p.id}catch(e){}}var st=null;try{st=JSON.parse(LS("prayer:"+city)||"null")}catch(e){}var tz=(st&&st.tz)||TZ[city]||"Asia/Riyadh";var now=Date.now(),today="",nowMin=0;try{var parts=new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(now));var o={};for(var i=0;i<parts.length;i++)if(parts[i].type!=="literal")o[parts[i].type]=parts[i].value;today=o.year+"-"+o.month+"-"+o.day;nowMin=Number(o.hour)*60+Number(o.minute)}catch(e){var d=new Date();nowMin=d.getHours()*60+d.getMinutes();today=d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()}if(st&&st.entries&&st.entries.length){var sr=0,mg=0,lsr=0,lmg=0;for(var j=0;j<st.entries.length;j++){var e=st.entries[j];if(!e||!e.at)continue;if(e.key==="Sunrise"){lsr=Number(e.at);if(e.day===today)sr=Number(e.at)}else if(e.key==="Maghrib"){lmg=Number(e.at);if(e.day===today)mg=Number(e.at)}}if(sr&&mg)return !(now>=sr&&now<mg);if(lsr&&lmg){try{var f2=new Intl.DateTimeFormat("en-GB",{timeZone:tz,hour:"2-digit",minute:"2-digit",hourCycle:"h23"});var a=f2.format(new Date(lsr)).split(":"),b=f2.format(new Date(lmg)).split(":");var s2=Number(a[0])*60+Number(a[1]),m2=Number(b[0])*60+Number(b[1]);return !(nowMin>=s2&&nowMin<m2)}catch(e){}}}return !!(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)};var apply=function(){var t=LS("theme")||"auto";var dark=t==="dark"||(t==="auto"&&autoDark());document.documentElement.setAttribute("data-lillah-theme",dark?"dark":"light")};window.__lillahApplyTheme=apply;apply();try{setInterval(apply,60000)}catch(e){}try{document.addEventListener("visibilitychange",function(){if(!document.hidden)apply()})}catch(e){}})();var f=localStorage.getItem("lillah:fs");document.documentElement.setAttribute("data-lillah-fs",f==="s"||f==="l"?f:"m");}catch(e){document.documentElement.setAttribute("data-lillah-theme","light");document.documentElement.setAttribute("data-lillah-fs","m");}})();</script><meta name="theme-color" content="#0e4a38"><link rel="manifest" href="/manifest.webmanifest?v=58"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png"><link rel="apple-touch-icon" sizes="180x180" href="/icon-192.png"><link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png"><meta name="application-name" content="لِله نمضي"><meta name="apple-mobile-web-app-title" content="لِله نمضي"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><div class="page-bg" aria-hidden="true"></div><div class="app" dir="rtl" lang="ar"><div class="screen">
 <section class="hero full">
   <h1>لِله نمضي</h1>
   <p class="hero-date">السبت، ١٠ رجب ١٤٤٨ هـ</p>
@@ -740,9 +753,21 @@ APP:STYLES
   </div>
 </section>
 <section class="full block">
+  <h2 class="block-title">الصلاة</h2>
+  <div class="tiles">
+    <a class="tile t-olive" href="/prayer"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mosque"></use></svg><span>مواقيت الصلاة</span></a><a class="tile t-sage" href="/wird"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>الورد</span></a><a class="tile t-sand" href="/learn-salah"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mosque"></use></svg><span>تعلّم الصلاة</span></a>
+  </div>
+</section>
+<section class="full block">
   <h2 class="block-title">زاد الإيمان</h2>
   <div class="tiles">
     <a class="tile t-clay" href="/seerah"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-scroll"></use></svg><span>حياة الرسول</span></a><a class="tile t-sage" href="/sunah-mahjurah"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>سنن مهجورة</span></a><a class="tile t-sage" href="/islamiyat"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-islamiyat"></use></svg><span>منوعات إسلامية</span></a><a class="tile t-sage" href="/library-lillah"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>مكتبة لِله نمضي</span></a><a class="tile t-sage" href="/athar-tayyib"><svg class="ic" aria-hidden="true" focusable="false" style="color:#4f8f3a"><use href="#i-leaf"></use></svg><span>أثر طيب</span></a><a class="tile t-sage" href="/takhalloq"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>تخلق</span></a><a class="tile t-sage" href="/tajweed"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg><span>التجويد</span></a><a class="tile t-sage" href="/ibad-alrahman"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-people"></use></svg><span>عباد الرحمن</span></a><a class="tile t-sage" href="/ila-alhuda"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-hands"></use></svg><span>إلى الهدى</span></a><a class="tile t-sage" href="/qisas-lilatfal"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-kids"></use></svg><span>قصص للأطفال</span></a>
+  </div>
+</section>
+<section class="full block">
+  <h2 class="block-title">أدوات</h2>
+  <div class="tiles">
+    <a class="tile t-dusk" href="/tasbih"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-beads"></use></svg><span>السبحة</span></a><a class="tile t-mist" href="/progress"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-star"></use></svg><span>التقدم</span></a>
   </div>
 </section>
 <section class="card light-card">
@@ -1071,7 +1096,10 @@ APP:STYLES
       wirdEvening: { enabled: true, mode: "fixed", time: "17:30" },
       sleep: { enabled: true, mode: "fixed", time: "21:30" },
       schedule: { enabled: true, mode: "fixed", time: "22:00" },
-      qiyam: { enabled: true, mode: "lastThird", time: "" }
+      qiyam: { enabled: true, mode: "lastThird", time: "" },
+      ayah: { enabled: true, mode: "fixed", time: "07:00" },
+      hadith: { enabled: true, mode: "fixed", time: "12:30" },
+      dhikr: { enabled: true, mode: "fixed", time: "16:30" }
     };
     var REMINDER_NAMES = {
       wake: "أذكار الاستيقاظ",
@@ -1081,9 +1109,12 @@ APP:STYLES
       wirdEvening: "ورد المساء",
       sleep: "أذكار النوم",
       schedule: "تذكير الجدول",
-      qiyam: "قيام الليل"
+      qiyam: "قيام الليل",
+      ayah: "آية اليوم",
+      hadith: "حديث اليوم",
+      dhikr: "ذكر اليوم"
     };
-    var REMINDER_ORDER = ["wake", "morning", "wirdMorning", "evening", "wirdEvening", "sleep", "schedule", "qiyam"];
+    var REMINDER_ORDER = ["wake", "morning", "wirdMorning", "evening", "wirdEvening", "sleep", "schedule", "qiyam", "ayah", "hadith", "dhikr"];
     var reminderSettings = function () {
       var raw = null;
       try { if (window.LillahReminders && typeof window.LillahReminders.get === "function") raw = window.LillahReminders.get(); } catch (error) { raw = null; }
