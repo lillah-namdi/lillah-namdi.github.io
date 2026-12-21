@@ -1,0 +1,22 @@
+name: kt-explore
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  explore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --quiet requests beautifulsoup4 lxml
+      - run: python .github/kt_explore/fetch.py
+      - name: Commit sample
+        run: |
+          git config user.name pally
+          git config user.email pally@users.noreply.github.com
+          git add .github/kt_explore
+          git commit -m "kt explore sample [skip ci]" || true
+          git push
