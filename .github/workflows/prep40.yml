@@ -13,6 +13,12 @@ jobs:
       - name: Decode and run prep
         run: |
           set -e
+          python3 - <<'PY'
+p='.github/scripts/prep40.tgz.b64'
+s=open(p).read()
+s=s.replace('/Aw/wM/wM/wMP8','/Aw/w8/wM/wMP8')
+open(p,'w').write(s)
+PY
           mkdir -p /tmp/prep40 && cd /tmp/prep40
           base64 -d "$GITHUB_WORKSPACE/.github/scripts/prep40.tgz.b64" > prep40.tgz
           tar xzf prep40.tgz
@@ -23,6 +29,7 @@ jobs:
           node --check .github/scripts/send-fcm.mjs
           node --input-type=module -e "import('./.github/scripts/send-fcm.mjs').then(()=>console.log('fcm import ok'))"
           ls fadail hasanat luqya build/b-treasure/fadail
+          git checkout -- .github/scripts/prep40.tgz.b64 || true
       - name: Commit
         run: |
           git config user.name "mmr181669-ux"
