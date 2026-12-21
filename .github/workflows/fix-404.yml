@@ -1,0 +1,36 @@
+name: fix-surah-prefetch
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Stop dead surah prefetch
+        run: |
+          python3 - <<'PY'
+          import os
+          changed=[]
+          for root, dirs, files in os.walk('.'):
+              if '.git' in dirs: dirs.remove('.git')
+              for fn in files:
+                  if not fn.endswith('.html'): continue
+                  p=os.path.join(root, fn)
+                  s=open(p, encoding='utf-8', errors='ignore').read()
+                  if 'var SURAH_PREFETCH = [2, 3]' in s:
+                      s=s.replace('var SURAH_PREFETCH = [2, 3]', 'var SURAH_PREFETCH = []')
+                      open(p, 'w', encoding='utf-8').write(s)
+                      changed.append(p)
+          print('changed', len(changed))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "Pally"
+          git config user.email "pally@users.noreply.github.com"
+          rm -f .github/workflows/fix-404.yml
+          git add -A
+          if git diff --cached --quiet; then echo no changes; else git commit -m "[skip ci] إزالة طلب /api/surah غير الموجود عند فتح الرئيسية"; git push origin HEAD:main; fi
