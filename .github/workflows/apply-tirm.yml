@@ -1,0 +1,36 @@
+name: apply-tirm
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download official Ifta corpus
+        run: |
+          set -e
+          curl -fsSL --retry 5 --retry-delay 5 -o /tmp/ifta.zip "https://www.kaggle.com/api/v1/datasets/download/jehadoumer/ifta-hadith-corpus-original"
+          ls -lh /tmp/ifta.zip
+      - name: Apply chapters and patch library
+        env:
+          IFTA_ZIP: /tmp/ifta.zip
+        run: python3 .github/apply_tirm.py
+      - name: Commit and clean up
+        run: |
+          set -e
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git add library-lillah/data/tirmidhi library-lillah/data/nasai/43.json library-lillah/index.html sw.js
+          git commit -m "رتب أبواب الترمذي وترقيمها في مكتبة لِله نمضي [skip ci]"
+          git rm -q .github/apply_tirm.py .github/workflows/apply-tirm.yml
+          git commit -m "احذف ملفات ترتيب الأبواب المؤقتة [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
