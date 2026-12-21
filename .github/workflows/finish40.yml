@@ -1,0 +1,18 @@
+name: finish40
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          base64 -d .github/scripts/ikhtabir.b64 | gzip -dc > tajweed/ikhtabir-nafsak/index.html
+          git config user.name "mmr181669-ux"
+          git config user.email "mmr181669@gmail.com"
+          git add tajweed/ikhtabir-nafsak/index.html
+          git commit -m "محتوى اختبار نفسك داخل صفحته [skip ci]" || echo nothing
+          git push origin HEAD:main
