@@ -29,7 +29,7 @@ const CITIES = {
   kuwait: { lat: 29.3759, lng: 47.9774, method: 9 },
   manama: { lat: 26.2285, lng: 50.586, method: 99, tune: "0,0,0,1,0,0,0,0,0", methodSettings: "18.5,null,18" },
   muscat: { lat: 23.588, lng: 58.3829, method: 3, tune: "0,0,1,5,6,6,0,4,0" },
-  sanaa: { lat: 15.3694, lng: 44.191, method: 3, tune: "0,0,0,0,0,8,0,-25,0" },
+  sanaa: { lat: 15.3694, lng: 44.191, method: 3, tune: "0,0,0,0,-14,8,0,-25,0" },
   amman: { lat: 31.9539, lng: 35.9106, method: 23, tune: "0,0,-1,0,1,0,0,0,0" },
   quds: { lat: 31.7683, lng: 35.2137, method: 99, tune: "0,0,0,0,0,3,0,1,0", methodSettings: "18,null,17.9" },
   gaza: { lat: 31.5017, lng: 34.4668, method: 99, tune: "0,0,0,0,0,3,0,1,0", methodSettings: "18,null,17.9" },
