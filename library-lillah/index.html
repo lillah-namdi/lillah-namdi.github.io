@@ -674,7 +674,7 @@ APP:STYLES
 .fiqh-sep { margin: 0; font-size: 0.75rem; line-height: 1.4; color: #6b8072; letter-spacing: 0.02em; }
 .fiqh-note { margin: 0; font-family: var(--font-quran); font-size: calc(0.86rem * var(--fs)); line-height: 1.85; color: #3f5c4d; text-align: start; }
 </style>
-<script src="/i18n.js?v=3"></script>
+<script src="/i18n.js?v=4"></script><script>if(window.LillahScroll&&window.LillahScroll.enableRouteMode)window.LillahScroll.enableRouteMode();</script>
 <script src="/fcm-client.js?v=1"></script>
 </head>
 <body>
@@ -7768,7 +7768,7 @@ APP:STYLES
       if (s === list || s.hasAttribute("data-library-item")) continue;
       s.hidden = s !== page;
     }
-    if (solid && window.scrollTo) window.scrollTo(0, 0);
+    if (solid && !window.LillahScroll && window.scrollTo) window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", show);
   show();
@@ -8174,7 +8174,7 @@ APP:STYLES
       }
       return;
     }
-    if (currentRoute !== hash && window.scrollTo) window.scrollTo(0, 0);
+    if (currentRoute !== hash && !window.LillahScroll && window.scrollTo) window.scrollTo(0, 0);
     currentRoute = hash;
     if (bookM) {
       hideAllSections(bookView);
@@ -8337,7 +8337,7 @@ APP:STYLES
     var hash = currentHash();
     var sm = /^([a-z0-9]+)-([0-9]+)$/.exec(hash);
     if (sm && BUK_SLUGS[sm[1]]) {
-      if (lastRouteHash !== hash && window.scrollTo) window.scrollTo(0, 0);
+      if (lastRouteHash !== hash && !window.LillahScroll && window.scrollTo) window.scrollTo(0, 0);
       lastRouteHash = hash;
       bukShowHadith(sm[1], parseInt(sm[2], 10));
       return;
@@ -8346,7 +8346,7 @@ APP:STYLES
     if (bukView) bukView.hidden = true;
     var bm = /^bukhari-([0-9]+)$/.exec(hash);
     if (bm) {
-      if (lastRouteHash !== hash && window.scrollTo) window.scrollTo(0, 0);
+      if (lastRouteHash !== hash && !window.LillahScroll && window.scrollTo) window.scrollTo(0, 0);
       lastRouteHash = hash;
       bukFillList(bm[1]);
       return;

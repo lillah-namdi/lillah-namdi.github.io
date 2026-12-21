@@ -422,9 +422,13 @@
     boot();
   }
 })();
-/* lillah:scroll-keep v1 — keep each page's scroll position for this session and
-   restore it when returning (in-page back link, browser back / Android back).
-   Hash-based views (the library's chapters) are kept per hash too.
+/* lillah:scroll-keep v2 — one scroll manager for the app.
+   Keeps each route's scroll position for this session (sessionStorage) and
+   restores it once when returning (in-page back link, browser / Android back).
+   In route mode (the library app) every hash route change is decided here and
+   only here: a route with a saved position is restored once with no
+   scrollTo(0,0) before it, and a new route starts at the top once. Routers
+   must not call window.scrollTo themselves.
    The Mushaf page keeps its own last-read scroll logic and is left untouched. */
 (function () {
   if (typeof window === "undefined" || typeof document === "undefined") return;
@@ -436,8 +440,20 @@
   var PREFIX = "lillah:scroll:";
   var saveTimer = 0;
   var guardedUntil = 0;
+  var guardKey = "";
   var cancelled = false;
   var wanted = null;
+  var routeMode = false;
+  var settleTimers = [];
+  var settleObserver = null;
+  var settleKey = "";
+  var navPending = false;
+  var navRaf = 0;
+  var navFallback = 0;
+  var handledKey = "";
+  var handledAt = 0;
+  var lastRouteHash = null;
+  var lastPoint = null;
 
   function normPath(p) {
     p = String(p || "/");
@@ -453,6 +469,9 @@
   function currentKey() {
     try { return makeKey(window.location.pathname, window.location.search, window.location.hash); }
     catch (e) { return PREFIX + "/"; }
+  }
+  function currentHashRaw() {
+    try { return String(window.location.hash || ""); } catch (e) { return ""; }
   }
   function readY(k) {
     try {
@@ -471,26 +490,74 @@
         (document.body ? document.body.scrollTop : 0) || 0;
     } catch (e) { return 0; }
   }
+  function maxY() {
+    try {
+      var d = document.documentElement;
+      var b = document.body;
+      var h = Math.max(d ? (d.scrollHeight || 0) : 0, b ? (b.scrollHeight || 0) : 0);
+      var vh = window.innerHeight || (d && d.clientHeight) || 0;
+      return Math.max(0, h - vh);
+    } catch (e) { return 0; }
+  }
   function apply(y) {
+    y = Math.max(0, Math.round(y || 0));
+    if (Math.abs(getY() - y) < 1) return false;
     try { window.scrollTo(0, y); }
     catch (e) {
       try { document.documentElement.scrollTop = y; } catch (e2) {}
     }
+    return true;
   }
-  function saveNow() {
-    if (Date.now() < guardedUntil) return;
-    writeY(currentKey(), getY());
+  function isGuarded(k) {
+    return !!k && k === guardKey && Date.now() < guardedUntil;
+  }
+  function clearSettle() {
+    for (var i = 0; i < settleTimers.length; i += 1) {
+      try { clearTimeout(settleTimers[i]); } catch (e) {}
+    }
+    settleTimers = [];
+    settleKey = "";
+    if (settleObserver) {
+      try { settleObserver.disconnect(); } catch (e2) {}
+      settleObserver = null;
+    }
+  }
+  function onSaveTimer() {
+    saveTimer = 0;
+    if (!lastPoint) return;
+    if (isGuarded(lastPoint.k)) {
+      saveTimer = setTimeout(onSaveTimer, Math.max(60, guardedUntil - Date.now() + 30));
+      return;
+    }
+    var p = lastPoint;
+    lastPoint = null;
+    writeY(p.k, p.y);
+  }
+  function scheduleSave() {
+    if (!saveTimer) saveTimer = setTimeout(onSaveTimer, 120);
+  }
+  function recordPoint() {
+    lastPoint = { k: currentKey(), y: getY() };
+    scheduleSave();
+  }
+  function commitPoint() {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; }
+    if (!lastPoint) return;
+    if (isGuarded(lastPoint.k)) { lastPoint = null; return; }
+    var p = lastPoint;
+    lastPoint = null;
+    writeY(p.k, p.y);
   }
   function flush() {
     if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; }
-    saveNow();
-  }
-  function scheduleSave() {
-    if (saveTimer) return;
-    saveTimer = setTimeout(function () { saveTimer = 0; saveNow(); }, 120);
+    var k = currentKey();
+    var y = getY();
+    if (isGuarded(k)) return;
+    writeY(k, y);
+    if (lastPoint && lastPoint.k === k) lastPoint = null;
   }
 
-  window.addEventListener("scroll", scheduleSave, false);
+  window.addEventListener("scroll", recordPoint, false);
   window.addEventListener("pagehide", flush, false);
   window.addEventListener("beforeunload", flush, false);
   document.addEventListener("visibilitychange", function () {
@@ -506,59 +573,170 @@
 
   function stopRestore() {
     cancelled = true;
+    wanted = null;
     guardedUntil = 0;
+    clearSettle();
   }
   var stopTypes = ["wheel", "touchstart", "pointerdown", "mousedown", "keydown"];
   for (var s = 0; s < stopTypes.length; s += 1) {
     window.addEventListener(stopTypes[s], stopRestore, true);
   }
 
-  function restoreOnBoot() {
-    if (cancelled) return;
-    var y = readY(currentKey());
-    if (y === null) return;
-    wanted = y;
-    guardedUntil = Date.now() + 1000;
-    var delays = [0, 80, 200, 450, 900];
-    for (var i = 0; i < delays.length; i += 1) {
-      (function (ms) {
-        setTimeout(function () { if (!cancelled && wanted !== null) apply(wanted); }, ms);
-      })(delays[i]);
+  /* One restore per saved route: wait until the view is tall enough, then jump
+     straight to the saved y once. No scrollTo(0,0) before it, and no repeated
+     calls once the position is reached. */
+  function scheduleRestore(key, y) {
+    settleKey = key;
+    var done = false;
+    function cleanup() {
+      if (done) return;
+      done = true;
+      clearSettle();
     }
-    setTimeout(function () { guardedUntil = 0; }, 1050);
+    function stillOurs() {
+      return !done && !cancelled && wanted === y && currentKey() === key;
+    }
+    function attempt(final) {
+      if (!stillOurs()) return true;
+      var m = maxY();
+      if (m >= y) {
+        guardedUntil = Math.max(guardedUntil, Date.now() + 900);
+        apply(y);
+        if (getY() + 1 >= y) { cleanup(); return true; }
+        return false;
+      }
+      if (final) {
+        guardedUntil = Math.max(guardedUntil, Date.now() + 900);
+        apply(Math.min(y, m));
+        cleanup();
+        return true;
+      }
+      return false;
+    }
+    if (attempt(false)) return;
+    var delays = [140, 380, 800, 1500, 2600, 4200];
+    for (var i = 0; i < delays.length; i += 1) {
+      (function (idx) {
+        var isFinal = idx === delays.length - 1;
+        var id = setTimeout(function () {
+          if (isFinal) attempt(true);
+          else attempt(false);
+        }, delays[idx]);
+        settleTimers.push(id);
+      })(i);
+    }
+    try {
+      if (typeof window.MutationObserver === "function" && document.documentElement) {
+        settleObserver = new window.MutationObserver(function () { attempt(false); });
+        settleObserver.observe(document.documentElement, { childList: true, subtree: true });
+      }
+    } catch (e) {}
+    if (document.readyState !== "complete") {
+      var onLoad = function () {
+        try { window.removeEventListener("load", onLoad, false); } catch (e) {}
+        attempt(false);
+      };
+      window.addEventListener("load", onLoad, false);
+    }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", restoreOnBoot);
-  } else {
-    restoreOnBoot();
-  }
-  window.addEventListener("load", function () {
-    if (!cancelled && wanted !== null) apply(wanted);
-  });
-  window.addEventListener("pageshow", function (ev) {
-    if (!ev || !ev.persisted) return;
+  function beginRoute(isBoot) {
+    var key = currentKey();
+    if (!isBoot) {
+      if (key === handledKey && Date.now() - handledAt < 500) return;
+    }
+    handledKey = key;
+    handledAt = Date.now();
+    var h = currentHashRaw();
+    var hashChanged = lastRouteHash === null || h !== lastRouteHash;
+    lastRouteHash = h;
+    clearSettle();
     cancelled = false;
     wanted = null;
-    restoreOnBoot();
-  });
+    lastPoint = null;
+    var y = readY(key);
+    guardKey = key;
+    if (y !== null) {
+      wanted = y;
+      guardedUntil = Date.now() + (routeMode ? 1600 : 950);
+      scheduleRestore(key, y);
+    } else if (routeMode && hashChanged) {
+      guardedUntil = 0;
+      apply(0);
+    } else {
+      guardedUntil = 0;
+    }
+  }
+
+  function runNav() {
+    if (!navPending) return;
+    navPending = false;
+    if (navRaf) {
+      try { if (window.cancelAnimationFrame) window.cancelAnimationFrame(navRaf); } catch (e) {}
+      navRaf = 0;
+    }
+    if (navFallback) { clearTimeout(navFallback); navFallback = 0; }
+    beginRoute(false);
+  }
+  function queueRouteDecision() {
+    if (navPending) return;
+    navPending = true;
+    if (typeof window.requestAnimationFrame === "function") {
+      try { navRaf = window.requestAnimationFrame(runNav); } catch (e) { navRaf = 0; }
+    }
+    navFallback = setTimeout(runNav, 20);
+  }
 
   var hashTimer = 0;
-  function onHashNav() {
+  function legacyHashNav() {
     if (hashTimer) clearTimeout(hashTimer);
     hashTimer = setTimeout(function () {
       hashTimer = 0;
+      clearSettle();
       cancelled = false;
-      wanted = readY(currentKey());
-      if (wanted !== null) {
+      wanted = null;
+      var key = currentKey();
+      guardKey = key;
+      var y = readY(key);
+      if (y !== null) {
+        wanted = y;
         guardedUntil = Date.now() + 900;
-        apply(wanted);
-        setTimeout(function () { guardedUntil = 0; }, 950);
+        scheduleRestore(key, y);
       } else {
         guardedUntil = 0;
       }
     }, 60);
   }
-  window.addEventListener("hashchange", onHashNav, false);
-  window.addEventListener("popstate", onHashNav, false);
+
+  function onNavEvent() {
+    commitPoint();
+    if (routeMode) queueRouteDecision();
+    else legacyHashNav();
+  }
+  window.addEventListener("hashchange", onNavEvent, false);
+  window.addEventListener("popstate", onNavEvent, false);
+
+  function restoreOnBoot() {
+    beginRoute(true);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", restoreOnBoot);
+  } else {
+    restoreOnBoot();
+  }
+  window.addEventListener("pageshow", function (ev) {
+    if (!ev || !ev.persisted) return;
+    clearSettle();
+    cancelled = false;
+    wanted = null;
+    beginRoute(true);
+  });
+
+  window.LillahScroll = {
+    enableRouteMode: function () { routeMode = true; },
+    isRouteMode: function () { return routeMode; },
+    key: currentKey,
+    getY: getY,
+    refresh: function () { if (routeMode) queueRouteDecision(); }
+  };
 })();
