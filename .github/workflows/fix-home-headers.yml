@@ -1,0 +1,22 @@
+name: fix-home-headers
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch
+        run: python3 .github/scripts/fix-home-headers.py
+      - name: Commit
+        run: |
+          git config user.name pally
+          git config user.email pally@users.noreply.github.com
+          git add index.html ila-alhuda ibad-alrahman checkin/index.html
+          git commit -m "Restore home sections, plain back buttons, and check-in save [skip ci]"
+          git push
