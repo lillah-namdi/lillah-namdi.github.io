@@ -13,13 +13,28 @@
     sleep: { enabled: true, mode: "fixed", time: "21:30" },
     schedule: { enabled: true, mode: "fixed", time: "22:00" },
     qiyam: { enabled: true, mode: "lastThird", time: "" },
-      ayah: { enabled: true, mode: "fixed", time: "07:00" },
-      hadith: { enabled: true, mode: "fixed", time: "12:30" },
-      dhikr: { enabled: true, mode: "fixed", time: "16:30" }
+    duha: { enabled: true, mode: "prayer", prayer: "Sunrise", offset: 15, time: "" },
+    ayah: { enabled: true, mode: "fixed", time: "07:00" },
+    hadith: { enabled: true, mode: "fixed", time: "12:30" },
+    dhikr: { enabled: true, mode: "fixed", time: "16:30" }
   };
   var REMINDER_IDS = Object.keys(REMINDER_DEFAULTS);
   var REMINDER_STORAGE_KEY = "lillah:reminders";
   var CITY_STORAGE_KEY = "lillah:city";
+  var PRAYER_PREFIX = "lillah:prayer:";
+  var originalSetItem = null;
+  try {
+    if (window.Storage && Storage.prototype && typeof Storage.prototype.setItem === "function" && !Storage.prototype.__lillahNativeHooked) {
+      originalSetItem = Storage.prototype.setItem;
+    }
+  } catch (error) {}
+
+  function writeLocal(key, value) {
+    try {
+      if (originalSetItem) originalSetItem.call(window.localStorage, key, value);
+      else window.localStorage.setItem(key, value);
+    } catch (error) {}
+  }
 
   function bridge() {
     try { return window.LillahNative || null; } catch (error) { return null; }
@@ -138,7 +153,7 @@
   function pushCity(city) {
     var id = cleanCity(city);
     if (!id) return "";
-    try { localStorage.setItem(CITY_STORAGE_KEY, JSON.stringify(id)); } catch (error) {}
+    writeLocal(CITY_STORAGE_KEY, JSON.stringify(id));
     try {
       var native = bridge();
       if (native && native.saveCity) native.saveCity(id);
@@ -158,7 +173,7 @@
 
   function pushNative(settings) {
     var json = JSON.stringify(settings);
-    try { localStorage.setItem(REMINDER_STORAGE_KEY, json); } catch (error) {}
+    writeLocal(REMINDER_STORAGE_KEY, json);
     try {
       var native = bridge();
       if (native && native.saveReminders) native.saveReminders(json);
@@ -179,6 +194,50 @@
     return Promise.resolve(settings);
   }
 
+  function pushPrayerCache(cityId, rawValue) {
+    try {
+      var id = cleanCity(cityId);
+      if (!id || !rawValue) return;
+      var native = bridge();
+      if (native && native.savePrayerCache) native.savePrayerCache(id, String(rawValue));
+    } catch (error) {}
+  }
+
+  function pushAllCachedPrayer() {
+    try {
+      var city = readCity();
+      if (!city) return;
+      var raw = null;
+      try { raw = localStorage.getItem(PRAYER_PREFIX + city); } catch (error) {}
+      if (raw) pushPrayerCache(city, raw);
+    } catch (error) {}
+  }
+
+  function forwardFromStorageKey(key, value) {
+    try {
+      if (typeof key !== "string") return;
+      if (key.indexOf(PRAYER_PREFIX) === 0) {
+        pushPrayerCache(key.slice(PRAYER_PREFIX.length), value);
+      } else if (key === CITY_STORAGE_KEY) {
+        var cityValue = value;
+        try {
+          var parsedCity = JSON.parse(value);
+          if (typeof parsedCity === "string") cityValue = parsedCity;
+          else if (parsedCity && parsedCity.id) cityValue = parsedCity.id;
+        } catch (error) {}
+        var id = cleanCity(cityValue);
+        if (id) {
+          var nativeCity = bridge();
+          if (nativeCity && nativeCity.saveCity) nativeCity.saveCity(id);
+        }
+      } else if (key === REMINDER_STORAGE_KEY) {
+        var settings = normalizeReminderSettings(value);
+        var nativeRem = bridge();
+        if (nativeRem && nativeRem.saveReminders) nativeRem.saveReminders(JSON.stringify(settings));
+      }
+    } catch (error) {}
+  }
+
   window.LillahReminders = {
     defaults: REMINDER_DEFAULTS,
     ids: REMINDER_IDS,
@@ -192,9 +251,23 @@
     syncCity: syncCity
   };
 
+  try {
+    if (window.Storage && Storage.prototype && typeof Storage.prototype.setItem === "function" && !Storage.prototype.__lillahNativeHooked) {
+      var hookedOriginal = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        hookedOriginal.call(this, key, value);
+        forwardFromStorageKey(key, value);
+      };
+      Storage.prototype.__lillahNativeHooked = true;
+    }
+  } catch (error) {}
+
   /* At app open: push the saved settings (or defaults) and city for this device's FCM token. */
   try { syncReminders(); } catch (error) {}
   try { if (readCity()) syncCity(); } catch (error) {}
+  setTimeout(pushAllCachedPrayer, 500);
+  window.addEventListener("load", function () { setTimeout(pushAllCachedPrayer, 1200); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) pushAllCachedPrayer(); });
   window.addEventListener("lillah:reminders-updated", function () { syncReminders(); });
   window.addEventListener("lillah:city-changed", function (event) { saveCity(event && event.detail ? event.detail : readCity()); });
   window.addEventListener("storage", function (event) { if (!event || event.key === CITY_STORAGE_KEY) syncCity(); });
