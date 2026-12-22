@@ -3,13 +3,86 @@
    full-height themed background, and the right bottom tab marked active. */
 (function () {
   if (typeof document === "undefined") return;
+  /* theme / font-size storage fix: some pages save these values as JSON strings
+     ('"dark"'), while every head theme script compares the raw value ('dark').
+     Keep them as plain strings on every write and accept plain strings in JSON.parse. */
+  try {
+    var LSKEY_T = "lillah:theme", LSKEY_F = "lillah:fs";
+    var sp = window.Storage && window.Storage.prototype;
+    var origSet = sp && sp.setItem;
+    if (sp && origSet && !sp.__lillahStrFix) {
+      sp.setItem = function (k, v) {
+        if (k === LSKEY_T || k === LSKEY_F) {
+          var s = String(v == null ? "" : v);
+          if (s.length >= 2 && s.charAt(0) === '"' && s.charAt(s.length - 1) === '"') {
+            try { var p = JSON.parse(s); if (typeof p === "string") s = p; } catch (e1) {}
+          }
+          v = s;
+        }
+        return origSet.call(this, k, v);
+      };
+      sp.__lillahStrFix = true;
+    }
+    var origParse = JSON.parse;
+    if (!JSON.__lillahStrParse) {
+      var tolerantParse = function (text, reviver) {
+        try { return origParse(text, reviver); }
+        catch (err) {
+          var s2 = String(text == null ? "" : text).trim();
+          if (/^[A-Za-z0-9_-]{1,24}$/.test(s2)) return s2;
+          throw err;
+        }
+      };
+      tolerantParse.__lillahStrParse = true;
+      JSON.parse = tolerantParse;
+    }
+    [LSKEY_T, LSKEY_F].forEach(function (k) {
+      try {
+        var raw = localStorage.getItem(k);
+        if (raw && raw.length >= 2 && raw.charAt(0) === '"' && raw.charAt(raw.length - 1) === '"') {
+          var val = origParse(raw);
+          if (typeof val === "string" && origSet) origSet.call(localStorage, k, val);
+        }
+      } catch (e2) {}
+    });
+  } catch (eFix) {}
+  function applyStoredTheme() {
+    try {
+      var t = null;
+      try { t = localStorage.getItem("lillah:theme"); } catch (e) {}
+      if (t == null || t === "") t = "auto";
+      if (t.length >= 2 && t.charAt(0) === '"' && t.charAt(t.length - 1) === '"') { try { t = JSON.parse(t); } catch (e2) {} }
+      if (t === "dark" || t === "light") {
+        document.documentElement.setAttribute("data-lillah-theme", t);
+      } else if (typeof window.__lillahApplyTheme === "function") {
+        window.__lillahApplyTheme();
+      } else {
+        var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-lillah-theme", dark ? "dark" : "light");
+      }
+      var f = null; try { f = localStorage.getItem("lillah:fs"); } catch (e3) {}
+      if (f && f.charAt && f.charAt(0) === '"') { try { f = JSON.parse(f); } catch (e4) {} }
+      if (f === "s" || f === "l" || f === "m") document.documentElement.setAttribute("data-lillah-fs", f);
+      var btns = document.querySelectorAll("[data-theme-choice]");
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].setAttribute("aria-pressed", btns[i].getAttribute("data-theme-choice") === (t || "auto") ? "true" : "false");
+      }
+    } catch (e) {}
+  }
+  applyStoredTheme();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", applyStoredTheme);
+  window.addEventListener("pageshow", applyStoredTheme);
   try {
     var css = 'html{min-height:100%;background:var(--app-bg,var(--color-bg,#eef0e6));}'
       + 'body{min-height:100vh;min-height:100dvh;background-attachment:scroll!important;}'
       + '.screen{animation:none!important;}'
       + '.tabbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--app-green-deep,#0a3527)!important;}'
       + 'html.ll-scroll-pending body{opacity:0!important;}'
-      + 'html.ll-scroll-restoring *{animation:none!important;transition:none!important;scroll-behavior:auto!important;}';
+      + 'html.ll-scroll-restoring *{animation:none!important;transition:none!important;scroll-behavior:auto!important;}'
+      + 'body:has(.rd-bg) .page-head h1,body:has(.rd-bg) .page-head h1 *{color:#f7f3e4!important;}'
+      + 'body:has(.rd-bg) .page-head .back{color:#f7f3e4!important;border-color:rgba(246,243,230,.32)!important;background:rgba(246,243,230,.08)!important;}'
+      + 'body:has(.rd-bg) .page-head .back .ic{color:#e6d09a!important;}'
+      + 'body:has(.rd-bg) .page-head .muted{color:rgba(246,243,230,.84)!important;}';
     var st = document.getElementById("lillah-perf-fix");
     if (!st) {
       st = document.createElement("style");
