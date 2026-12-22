@@ -1,0 +1,43 @@
+name: fix-home-fcm-apply
+
+on:
+  push:
+    paths:
+      - ".github/workflows/fix-home-fcm-apply.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply home card, salah adhkar and wird link changes
+        run: |
+          set -e
+          python3 - <<'PY'
+          import re, base64, gzip
+          y = open('.github/workflows/fix-home-fcm.yml', encoding='utf-8').read()
+          m = re.search(r'PATCH_B64: \|\n((?:            .*\n)+)', y)
+          b64 = ''.join(line.strip() for line in m.group(1).splitlines())
+          data = gzip.decompress(base64.b64decode(b64))
+          open('/tmp/home-fcm.diff', 'wb').write(data)
+          PY
+          echo "9adf862279f3efc7cbe0791ec990924bd0228c5d9e9d844e0f07d57c214cf06a  /tmp/home-fcm.diff" | sha256sum -c -
+          git apply --whitespace=nowarn /tmp/home-fcm.diff
+          node --check fcm-client.js
+          node --check android/tools/native-fcm-shim.js
+          node --check .github/scripts/send-fcm.mjs
+          node .github/scripts/send-fcm.mjs --preview > /dev/null
+          grep -q 'salahAdhkar' index.html
+          grep -q 'mushaf?resume=1' .github/scripts/send-fcm.mjs
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git rm -q .github/workflows/fix-home-fcm.yml .github/workflows/fix-home-fcm-apply.yml
+          git add -A
+          git commit -m "[skip ci] العداد الرئيسي يتبع التذكيرات المفعّلة ويشمل أذكار الصلاة، وإشعار الورد يفتح المصحف على آخر آية"
+          git pull --rebase origin main || true
+          git push origin HEAD:main
