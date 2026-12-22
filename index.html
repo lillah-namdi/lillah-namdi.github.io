@@ -1083,11 +1083,11 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
     };
     var REMINDER_DEFAULTS = {
       wake: { enabled: true, mode: "prayer", prayer: "Fajr", offset: -15, time: "" },
-      morning: { enabled: true, mode: "prayer", prayer: "Fajr", offset: 20, time: "" },
+      morning: { enabled: true, mode: "fixed", time: "06:00" },
       wirdMorning: { enabled: true, mode: "fixed", time: "05:30" },
-      evening: { enabled: true, mode: "prayer", prayer: "Asr", offset: 15, time: "" },
+      evening: { enabled: true, mode: "fixed", time: "16:00" },
       wirdEvening: { enabled: true, mode: "fixed", time: "17:30" },
-      sleep: { enabled: true, mode: "fixed", time: "21:30" },
+      sleep: { enabled: true, mode: "fixed", time: "23:00" },
       schedule: { enabled: true, mode: "fixed", time: "22:00" },
       qiyam: { enabled: true, mode: "lastThird", time: "" },
       duha: { enabled: true, mode: "prayer", prayer: "Sunrise", offset: 15, time: "" },
@@ -1140,6 +1140,15 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
       var r = raw ? raw[id] : null;
       if (typeof r === "boolean") return { enabled: r, mode: d.mode, prayer: d.prayer, offset: d.offset, time: d.time };
       if (!r || typeof r !== "object") return { enabled: d.enabled, mode: d.mode, prayer: d.prayer, offset: d.offset, time: d.time };
+      if (id === "wake" || id === "morning" || id === "evening" || id === "sleep") {
+        return {
+          enabled: typeof r.enabled === "boolean" ? r.enabled : d.enabled,
+          mode: d.mode,
+          prayer: d.prayer,
+          offset: d.offset,
+          time: d.time
+        };
+      }
       var offsetOk = r.offset !== undefined && r.offset !== null && !isNaN(Number(r.offset));
       return {
         enabled: typeof r.enabled === "boolean" ? r.enabled : d.enabled,
@@ -1162,6 +1171,21 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
       var bits = clean.split(":");
       var h = Number(bits[0]);
       var m = Number(bits[1]);
+      var tz = (prayerState && prayerState.tz) || "";
+      if (!tz) {
+        var city = findPrayerCity(prayerCity);
+        tz = city && city.tz ? city.tz : "";
+      }
+      if (tz) {
+        try {
+          var day = cityDateParts(tz, now);
+          for (var i = 0; i < 3; i += 1) {
+            var cityAt = wallToInstant(day.y, day.m, day.d, h, m, tz);
+            if (cityAt > now.getTime()) return cityAt;
+            day = shiftDateParts(day, 1);
+          }
+        } catch (error) {}
+      }
       var at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0, 0).getTime();
       if (at <= now.getTime()) at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, h, m, 0, 0).getTime();
       return at;

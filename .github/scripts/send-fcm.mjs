@@ -119,11 +119,11 @@ const REMINDER_DEFAULTS = {
   prayer: { enabled: true, mode: "prayer", prayer: "all", offset: 0, time: "" },
   salahAdhkar: { enabled: true, mode: "prayer", prayer: "all", offset: 20, time: "" },
   wake: { enabled: true, mode: "prayer", prayer: "Fajr", offset: -15, time: "" },
-  morning: { enabled: true, mode: "prayer", prayer: "Fajr", offset: 20, time: "" },
+  morning: { enabled: true, mode: "fixed", time: "06:00" },
   wirdMorning: { enabled: true, mode: "fixed", time: "05:30" },
-  evening: { enabled: true, mode: "prayer", prayer: "Asr", offset: 15, time: "" },
+  evening: { enabled: true, mode: "fixed", time: "16:00" },
   wirdEvening: { enabled: true, mode: "fixed", time: "17:30" },
-  sleep: { enabled: true, mode: "fixed", time: "21:30" },
+  sleep: { enabled: true, mode: "fixed", time: "23:00" },
   schedule: { enabled: true, mode: "fixed", time: "22:00" },
   qiyam: { enabled: true, mode: "lastThird", time: "" },
   ayah: { enabled: true, mode: "fixed", time: "07:00" },
@@ -144,11 +144,11 @@ const REMINDERS = [
   { key: "salahAdhkarMaghrib", setting: "salahAdhkar", type: "prayer", prayer: "Maghrib", offset: 0, title: "أذكار الصلاة", body: "حان وقت أذكار الصلاة بعد صلاة المغرب", url: "/salah-adhkar" },
   { key: "salahAdhkarIsha", setting: "salahAdhkar", type: "prayer", prayer: "Isha", offset: 0, title: "أذكار الصلاة", body: "حان وقت أذكار الصلاة بعد صلاة العشاء", url: "/salah-adhkar" },
   { key: "wake", setting: "wake", type: "prayer", prayer: "Fajr", offset: -15, title: "أذكار الاستيقاظ", url: "/adhkar?cat=wake" },
-  { key: "morning", setting: "morning", type: "prayer", prayer: "Fajr", offset: 20, title: "أذكار الصباح", url: "/adhkar?cat=morning" },
+  { key: "morning", setting: "morning", type: "fixed", time: "06:00", title: "أذكار الصباح", url: "/adhkar?cat=morning" },
   { key: "wirdMorning", setting: "wirdMorning", type: "fixed", time: "05:30", title: "ورد الصباح", body: "حان وقت ورد الصباح — قُم معي لله نمضي", url: "/mushaf?resume=1" },
-  { key: "evening", setting: "evening", type: "prayer", prayer: "Asr", offset: 15, title: "أذكار المساء", url: "/adhkar?cat=evening" },
+  { key: "evening", setting: "evening", type: "fixed", time: "16:00", title: "أذكار المساء", url: "/adhkar?cat=evening" },
   { key: "wirdEvening", setting: "wirdEvening", type: "fixed", time: "17:30", title: "ورد اليوم", body: "حان وقت ورد اليوم", url: "/mushaf?resume=1" },
-  { key: "sleep", setting: "sleep", type: "fixed", time: "21:30", title: "أذكار النوم", url: "/adhkar?cat=sleep" },
+  { key: "sleep", setting: "sleep", type: "fixed", time: "23:00", title: "أذكار النوم", url: "/adhkar?cat=sleep" },
   { key: "schedule", setting: "schedule", type: "fixed", time: "22:00", title: "تذكير الجدول", body: "تذكير: راجع جدولك واكتب ما تريد إنجازه", url: "/checkin" },
   { key: "qiyam", setting: "qiyam", type: "lastThird", title: "قيام الليل", body: "حان الثلث الأخير من الليل — قُم لقيام الليل 🌙", url: "/" },
   { key: "ayah", setting: "ayah", type: "fixed", time: "07:00", title: "آية اليوم", url: "/" },
@@ -239,7 +239,16 @@ function normalizeReminderSettings(raw) {
       enabled: typeof item.enabled === "boolean" ? item.enabled : d.enabled,
       mode: item.mode || d.mode,
     };
-    if (id === "prayer" || id === "salahAdhkar") {
+    if (id === "wake" || id === "morning" || id === "evening" || id === "sleep") {
+      res.mode = d.mode;
+      if (d.mode === "fixed") {
+        res.time = d.time;
+      } else {
+        res.prayer = d.prayer;
+        res.offset = d.offset;
+        res.time = "";
+      }
+    } else if (id === "prayer" || id === "salahAdhkar") {
       res.mode = "prayer";
       res.prayer = "all";
       res.offset = typeof item.offset === "number" ? item.offset : d.offset;

@@ -100,11 +100,11 @@ public final class LocalReminderScheduler {
         putDefault(d, "prayer", true, "prayer", "all", 0, "");
         putDefault(d, "salahAdhkar", true, "prayer", "all", 20, "");
         putDefault(d, "wake", true, "prayer", "Fajr", -15, "");
-        putDefault(d, "morning", true, "prayer", "Fajr", 20, "");
+        putDefault(d, "morning", true, "fixed", null, 0, "06:00");
         putDefault(d, "wirdMorning", true, "fixed", null, 0, "05:30");
-        putDefault(d, "evening", true, "prayer", "Asr", 15, "");
+        putDefault(d, "evening", true, "fixed", null, 0, "16:00");
         putDefault(d, "wirdEvening", true, "fixed", null, 0, "17:30");
-        putDefault(d, "sleep", true, "fixed", null, 0, "21:30");
+        putDefault(d, "sleep", true, "fixed", null, 0, "23:00");
         putDefault(d, "schedule", true, "fixed", null, 0, "22:00");
         putDefault(d, "qiyam", true, "lastThird", null, 0, "");
         putDefault(d, "duha", true, "prayer", "Sunrise", 15, "");
@@ -178,6 +178,11 @@ public final class LocalReminderScheduler {
                 s.prayer = "all";
                 s.time = "";
                 if (hasOffset) s.offset = givenOffset;
+            } else if (id.equals("wake") || id.equals("morning") || id.equals("evening") || id.equals("sleep")) {
+                s.mode = def.mode;
+                s.prayer = def.prayer;
+                s.offset = def.offset;
+                s.time = def.time == null ? "" : def.time;
             } else if ("fixed".equals(def.mode)) {
                 s.mode = "fixed";
                 s.time = !givenTime.isEmpty() ? givenTime : def.time;
@@ -255,12 +260,12 @@ public final class LocalReminderScheduler {
         list.add(new ReminderDef("salahAdhkarMaghrib", "salahAdhkar", "prayer", "Maghrib", "", "أذكار الصلاة", "حان وقت أذكار الصلاة بعد صلاة المغرب", "/salah-adhkar"));
         list.add(new ReminderDef("salahAdhkarIsha", "salahAdhkar", "prayer", "Isha", "", "أذكار الصلاة", "حان وقت أذكار الصلاة بعد صلاة العشاء", "/salah-adhkar"));
         list.add(new ReminderDef("wake", "wake", "prayer", "Fajr", "", "أذكار الاستيقاظ", contentBody("wake"), "/adhkar?cat=wake"));
-        list.add(new ReminderDef("morning", "morning", "prayer", "Fajr", "", "أذكار الصباح", contentBody("morning"), "/adhkar?cat=morning"));
+        list.add(new ReminderDef("morning", "morning", "fixed", null, "06:00", "أذكار الصباح", contentBody("morning"), "/adhkar?cat=morning"));
         list.add(new ReminderDef("wirdMorning", "wirdMorning", "fixed", null, "05:30", "ورد الصباح", "حان وقت ورد الصباح — قُم معي لله نمضي", "/mushaf?resume=1"));
         list.add(new ReminderDef("duha", "duha", "prayer", "Sunrise", "", "صلاة الضحى", "حان وقت صلاة الضحى ☀️", "/prayer"));
-        list.add(new ReminderDef("evening", "evening", "prayer", "Asr", "", "أذكار المساء", contentBody("evening"), "/adhkar?cat=evening"));
+        list.add(new ReminderDef("evening", "evening", "fixed", null, "16:00", "أذكار المساء", contentBody("evening"), "/adhkar?cat=evening"));
         list.add(new ReminderDef("wirdEvening", "wirdEvening", "fixed", null, "17:30", "ورد اليوم", "حان وقت ورد اليوم", "/mushaf?resume=1"));
-        list.add(new ReminderDef("sleep", "sleep", "fixed", null, "21:30", "أذكار النوم", contentBody("sleep"), "/adhkar?cat=sleep"));
+        list.add(new ReminderDef("sleep", "sleep", "fixed", null, "23:00", "أذكار النوم", contentBody("sleep"), "/adhkar?cat=sleep"));
         list.add(new ReminderDef("schedule", "schedule", "fixed", null, "22:00", "تذكير الجدول", "تذكير: راجع جدولك واكتب ما تريد إنجازه", "/checkin"));
         list.add(new ReminderDef("qiyam", "qiyam", "lastThird", null, "", "قيام الليل", "حان الثلث الأخير من الليل — قُم لقيام الليل 🌙", "/"));
         list.add(new ReminderDef("ayah", "ayah", "fixed", null, "07:00", "آية اليوم", contentBody("ayah"), "/"));

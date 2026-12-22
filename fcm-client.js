@@ -23,11 +23,11 @@
     prayer: { enabled: true, mode: "prayer", prayer: "all", offset: 0, time: "" },
     salahAdhkar: { enabled: true, mode: "prayer", prayer: "all", offset: 20, time: "" },
     wake: { enabled: true, mode: "prayer", prayer: "Fajr", offset: -15, time: "" },
-    morning: { enabled: true, mode: "prayer", prayer: "Fajr", offset: 20, time: "" },
+    morning: { enabled: true, mode: "fixed", time: "06:00" },
     wirdMorning: { enabled: true, mode: "fixed", time: "05:30" },
-    evening: { enabled: true, mode: "prayer", prayer: "Asr", offset: 15, time: "" },
+    evening: { enabled: true, mode: "fixed", time: "16:00" },
     wirdEvening: { enabled: true, mode: "fixed", time: "17:30" },
-    sleep: { enabled: true, mode: "fixed", time: "21:30" },
+    sleep: { enabled: true, mode: "fixed", time: "23:00" },
     schedule: { enabled: true, mode: "fixed", time: "22:00" },
     qiyam: { enabled: true, mode: "lastThird", time: "" },
       ayah: { enabled: true, mode: "fixed", time: "07:00" },
@@ -88,7 +88,16 @@
         enabled: typeof item.enabled === "boolean" ? item.enabled : d.enabled,
         mode: item.mode || d.mode
       };
-      if (id === "prayer" || id === "salahAdhkar") {
+      if (id === "wake" || id === "morning" || id === "evening" || id === "sleep") {
+        res.mode = d.mode;
+        if (d.mode === "fixed") {
+          res.time = d.time;
+        } else {
+          res.prayer = d.prayer;
+          res.offset = d.offset;
+          res.time = "";
+        }
+      } else if (id === "prayer" || id === "salahAdhkar") {
         res.mode = "prayer";
         res.prayer = "all";
         res.offset = typeof item.offset === "number" ? item.offset : d.offset;
@@ -127,7 +136,13 @@
     if (raw !== null) {
       try { parsed = JSON.parse(raw); } catch (error) { parsed = null; }
     }
-    return normalizeReminderSettings(parsed);
+    var normalized = normalizeReminderSettings(parsed);
+    if (raw !== null) {
+      try {
+        if (raw !== JSON.stringify(normalized)) localStorage.setItem(REMINDER_STORAGE_KEY, JSON.stringify(normalized));
+      } catch (error) {}
+    }
+    return normalized;
   }
 
   function storedToken() {

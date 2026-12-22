@@ -795,56 +795,14 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
     <li class="rem-item" data-rem-card="wake">
         <div class="rem-row">
           <div class="rem-text"><b>أذكار الاستيقاظ</b><span data-rem-summary="wake">قبل الفجر ١٥ دقيقة</span></div>
-          <div class="rem-actions"><button type="button" class="switch" role="switch" aria-checked="true" data-reminder="wake" aria-label="أذكار الاستيقاظ"></button><button type="button" class="rem-gear" data-rem-toggle="wake" aria-expanded="false" aria-controls="rem-panel-wake" aria-label="تعديل وقت أذكار الاستيقاظ"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></button></div>
+          <div class="rem-actions"><button type="button" class="switch" role="switch" aria-checked="true" data-reminder="wake" aria-label="أذكار الاستيقاظ"></button></div>
         </div>
-      <div class="rem-panel" id="rem-panel-wake" data-rem-panel="wake" hidden>
-        <div class="seg rem-seg" role="group" aria-label="طريقة التوقيت">
-          <button type="button" data-rem-mode="prayer" data-rem-id="wake" aria-pressed="true">حسب المواقيت</button>
-          <button type="button" data-rem-mode="fixed" data-rem-id="wake" aria-pressed="false">وقت ثابت</button>
-        </div>
-        <div class="rem-field" data-rem-when="prayer">
-          <span class="rem-label">قبل/بعد الصلاة</span>
-          <div class="rem-inline">
-            <select data-rem-dir="wake" aria-label="قبل أو بعد الصلاة">
-              <option value="-1">قبل الفجر</option>
-              <option value="1">بعد الفجر</option>
-            </select>
-            <input type="number" min="0" max="180" step="1" inputmode="numeric" data-rem-minutes="wake" value="15" aria-label="عدد الدقائق">
-            <span class="rem-hint">دقيقة</span>
-          </div>
-        </div>
-        <div class="rem-field" data-rem-when="fixed">
-          <label class="rem-label" for="rem-time-wake">الوقت</label>
-          <input type="time" id="rem-time-wake" data-rem-time="wake" step="60" value="05:00">
-        </div>
-      </div>
     </li>
     <li class="rem-item" data-rem-card="morning">
         <div class="rem-row">
-          <div class="rem-text"><b>أذكار الصباح</b><span data-rem-summary="morning">بعد الفجر ٢٠ دقيقة</span></div>
-          <div class="rem-actions"><button type="button" class="switch" role="switch" aria-checked="true" data-reminder="morning" aria-label="أذكار الصباح"></button><button type="button" class="rem-gear" data-rem-toggle="morning" aria-expanded="false" aria-controls="rem-panel-morning" aria-label="تعديل وقت أذكار الصباح"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></button></div>
+          <div class="rem-text"><b>أذكار الصباح</b><span data-rem-summary="morning">٦:٠٠ صباحاً</span></div>
+          <div class="rem-actions"><button type="button" class="switch" role="switch" aria-checked="true" data-reminder="morning" aria-label="أذكار الصباح"></button></div>
         </div>
-      <div class="rem-panel" id="rem-panel-morning" data-rem-panel="morning" hidden>
-        <div class="seg rem-seg" role="group" aria-label="طريقة التوقيت">
-          <button type="button" data-rem-mode="prayer" data-rem-id="morning" aria-pressed="true">حسب المواقيت</button>
-          <button type="button" data-rem-mode="fixed" data-rem-id="morning" aria-pressed="false">وقت ثابت</button>
-        </div>
-        <div class="rem-field" data-rem-when="prayer">
-          <span class="rem-label">قبل/بعد الصلاة</span>
-          <div class="rem-inline">
-            <select data-rem-dir="morning" aria-label="قبل أو بعد الصلاة">
-              <option value="-1">قبل الفجر</option>
-              <option value="1">بعد الفجر</option>
-            </select>
-            <input type="number" min="0" max="180" step="1" inputmode="numeric" data-rem-minutes="morning" value="20" aria-label="عدد الدقائق">
-            <span class="rem-hint">دقيقة</span>
-          </div>
-        </div>
-        <div class="rem-field" data-rem-when="fixed">
-          <label class="rem-label" for="rem-time-morning">الوقت</label>
-          <input type="time" id="rem-time-morning" data-rem-time="morning" step="60" value="05:40">
-        </div>
-      </div>
     </li>
     <li class="rem-item" data-rem-card="wirdMorning">
         <div class="rem-row">
@@ -860,30 +818,9 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
     </li>
     <li class="rem-item" data-rem-card="evening">
         <div class="rem-row">
-          <div class="rem-text"><b>أذكار المساء</b><span data-rem-summary="evening">بعد العصر ١٥ دقيقة</span></div>
-          <div class="rem-actions"><button type="button" class="switch" role="switch" aria-checked="true" data-reminder="evening" aria-label="أذكار المساء"></button><button type="button" class="rem-gear" data-rem-toggle="evening" aria-expanded="false" aria-controls="rem-panel-evening" aria-label="تعديل وقت أذكار المساء"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></button></div>
+          <div class="rem-text"><b>أذكار المساء</b><span data-rem-summary="evening">٤:٠٠ مساءً</span></div>
+          <div class="rem-actions"><button type="button" class="switch" role="switch" aria-checked="true" data-reminder="evening" aria-label="أذكار المساء"></button></div>
         </div>
-      <div class="rem-panel" id="rem-panel-evening" data-rem-panel="evening" hidden>
-        <div class="seg rem-seg" role="group" aria-label="طريقة التوقيت">
-          <button type="button" data-rem-mode="prayer" data-rem-id="evening" aria-pressed="true">حسب المواقيت</button>
-          <button type="button" data-rem-mode="fixed" data-rem-id="evening" aria-pressed="false">وقت ثابت</button>
-        </div>
-        <div class="rem-field" data-rem-when="prayer">
-          <span class="rem-label">قبل/بعد الصلاة</span>
-          <div class="rem-inline">
-            <select data-rem-dir="evening" aria-label="قبل أو بعد الصلاة">
-              <option value="-1">قبل العصر</option>
-              <option value="1">بعد العصر</option>
-            </select>
-            <input type="number" min="0" max="180" step="1" inputmode="numeric" data-rem-minutes="evening" value="15" aria-label="عدد الدقائق">
-            <span class="rem-hint">دقيقة</span>
-          </div>
-        </div>
-        <div class="rem-field" data-rem-when="fixed">
-          <label class="rem-label" for="rem-time-evening">الوقت</label>
-          <input type="time" id="rem-time-evening" data-rem-time="evening" step="60" value="15:45">
-        </div>
-      </div>
     </li>
     <li class="rem-item" data-rem-card="wirdEvening">
         <div class="rem-row">
@@ -899,15 +836,9 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
     </li>
     <li class="rem-item" data-rem-card="sleep">
         <div class="rem-row">
-          <div class="rem-text"><b>أذكار النوم</b><span data-rem-summary="sleep">٩:٣٠ مساءً</span></div>
-          <div class="rem-actions"><button type="button" class="switch" role="switch" aria-checked="true" data-reminder="sleep" aria-label="أذكار النوم"></button><button type="button" class="rem-gear" data-rem-toggle="sleep" aria-expanded="false" aria-controls="rem-panel-sleep" aria-label="تعديل وقت أذكار النوم"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></button></div>
+          <div class="rem-text"><b>أذكار النوم</b><span data-rem-summary="sleep">١١:٠٠ مساءً</span></div>
+          <div class="rem-actions"><button type="button" class="switch" role="switch" aria-checked="true" data-reminder="sleep" aria-label="أذكار النوم"></button></div>
         </div>
-      <div class="rem-panel" id="rem-panel-sleep" data-rem-panel="sleep" hidden>
-        <div class="rem-field">
-          <label class="rem-label" for="rem-time-sleep">الوقت</label>
-          <input type="time" id="rem-time-sleep" data-rem-time="sleep" step="60" value="21:30">
-        </div>
-      </div>
     </li>
     <li class="rem-item" data-rem-card="schedule">
         <div class="rem-row">
@@ -1388,10 +1319,12 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
         if (!eo) return "عند دخول كل صلاة";
         return (eo < 0 ? "قبل كل صلاة " : "بعد كل صلاة ") + ard(Math.abs(eo)) + " دقيقة";
       }
-      if (id === "wake" || id === "morning" || id === "evening") {
-        if (s.mode === "fixed" && s.time) return "وقت ثابت " + fmtTime(s.time);
+      if (id === "wake") {
         var o = Number(s.offset) || 0;
-        return (o < 0 ? "قبل " : "بعد ") + prayerName(id) + " " + ard(Math.abs(o)) + " دقيقة";
+        return (o < 0 ? "قبل " : "بعد ") + "الفجر " + ard(Math.abs(o)) + " دقيقة";
+      }
+      if (id === "morning" || id === "evening" || id === "sleep") {
+        return fmtTime(s.mode === "fixed" && s.time ? s.time : "");
       }
       if (id === "qiyam") return s.mode === "fixed" && s.time ? "وقت محدد " + fmtTime(s.time) : "عند الثلث الأخير";
       return fmtTime(s.time);
