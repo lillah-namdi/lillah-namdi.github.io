@@ -28,6 +28,16 @@ jobs:
           PY
           echo "9adf862279f3efc7cbe0791ec990924bd0228c5d9e9d844e0f07d57c214cf06a  /tmp/home-fcm.diff" | sha256sum -c -
           git apply --whitespace=nowarn /tmp/home-fcm.diff
+          python3 - <<'PY'
+          import re
+          p = '.github/scripts/send-fcm.mjs'
+          s = open(p, encoding='utf-8').read()
+          s = re.sub(r'(\{ key: "wirdMorning".*?url: )"/wird"', r'\1"/mushaf?resume=1"', s)
+          s = re.sub(r'(\{ key: "wirdEvening".*?url: )"/wird"', r'\1"/mushaf?resume=1"', s)
+          if s.count('mushaf?resume=1') != 2:
+              raise SystemExit('wird url patch failed')
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
           node --check fcm-client.js
           node --check android/tools/native-fcm-shim.js
           node --check .github/scripts/send-fcm.mjs
