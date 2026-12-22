@@ -13,21 +13,96 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Apply green card schedule and salah adhkar notification changes
+      - name: Apply home card, salah adhkar and wird link changes
         env:
-          PATCH_B64: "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"
+          PATCH_B64: |
+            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
+            AAA=
         run: |
           set -e
-          printf '%s' "$PATCH_B64" | base64 -d | gunzip > /tmp/patch_task.py
-          python3 /tmp/patch_task.py .
+          printf '%s' "$PATCH_B64" | tr -d '\n' | base64 -d > /tmp/home-fcm.diff
+          echo "9adf862279f3efc7cbe0791ec990924bd0228c5d9e9d844e0f07d57c214cf06a  /tmp/home-fcm.diff" | sha256sum -c -
+          git apply --whitespace=nowarn /tmp/home-fcm.diff
           node --check fcm-client.js
           node --check android/tools/native-fcm-shim.js
           node --check .github/scripts/send-fcm.mjs
           node .github/scripts/send-fcm.mjs --preview > /dev/null
+          grep -q 'salahAdhkar' index.html
+          grep -q 'mushaf?resume=1' .github/scripts/send-fcm.mjs
           git config user.name "pally"
           git config user.email "pally@users.noreply.github.com"
           git rm -q .github/workflows/fix-home-fcm.yml
           git add -A
-          git commit -m "[skip ci] أصلح العداد الرئيسي (الموعد القادم) وأضف إشعار أذكار الصلاة بعد كل صلاة ٢٠ دقيقة"
+          git commit -m "[skip ci] العداد الرئيسي يتبع التذكيرات المفعّلة ويشمل أذكار الصلاة، وإشعار الورد يفتح المصحف على آخر آية"
           git pull --rebase origin main || true
           git push origin HEAD:main
