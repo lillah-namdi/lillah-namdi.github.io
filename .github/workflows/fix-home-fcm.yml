@@ -1,0 +1,33 @@
+name: fix-home-fcm
+
+on:
+  push:
+    paths:
+      - ".github/workflows/fix-home-fcm.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply green card schedule and salah adhkar notification changes
+        env:
+          PATCH_B64: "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"
+        run: |
+          set -e
+          printf '%s' "$PATCH_B64" | base64 -d | gunzip > /tmp/patch_task.py
+          python3 /tmp/patch_task.py .
+          node --check fcm-client.js
+          node --check android/tools/native-fcm-shim.js
+          node --check .github/scripts/send-fcm.mjs
+          node .github/scripts/send-fcm.mjs --preview > /dev/null
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git rm -q .github/workflows/fix-home-fcm.yml
+          git add -A
+          git commit -m "[skip ci] أصلح العداد الرئيسي (الموعد القادم) وأضف إشعار أذكار الصلاة بعد كل صلاة ٢٠ دقيقة"
+          git pull --rebase origin main || true
+          git push origin HEAD:main
