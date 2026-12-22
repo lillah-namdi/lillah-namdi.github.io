@@ -9,6 +9,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.util.Log;
 
+import static android.content.Context.MODE_PRIVATE;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
