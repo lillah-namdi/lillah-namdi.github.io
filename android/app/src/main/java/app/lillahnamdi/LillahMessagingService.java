@@ -90,6 +90,12 @@ public class LillahMessagingService extends FirebaseMessagingService {
             return;
         }
 
+        String tag = data.get("tag");
+        if (tag != null && !tag.isEmpty()
+                && LocalReminderScheduler.wasShownRecently(this, tag, LocalReminderScheduler.SHOWN_DEDUPE_MS)) {
+            return;
+        }
+
         Intent intent = new Intent(this, MainActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         String url = data.get("url");
@@ -114,8 +120,8 @@ public class LillahMessagingService extends FirebaseMessagingService {
                 .setContentIntent(pendingIntent);
         if (soundUri != null) builder.setSound(soundUri);
 
-        String tag = data.get("tag");
         int notificationId = (tag != null && !tag.isEmpty()) ? tag.hashCode() : 1001;
         NotificationManagerCompat.from(this).notify(notificationId, builder.build());
+        if (tag != null && !tag.isEmpty()) LocalReminderScheduler.markShown(this, tag);
     }
 }
