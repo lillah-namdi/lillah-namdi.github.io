@@ -1,0 +1,70 @@
+name: Prayer cities patch
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Patch prayer city lists
+        run: |
+          python3 - <<'PY'
+          import io
+          def read(p):
+              with io.open(p, encoding='utf-8', newline='') as f: return f.read()
+          def write(p, s):
+              with io.open(p, 'w', encoding='utf-8', newline='') as f: f.write(s)
+
+          cities = [
+              ("aden", "عدن", "12.7797", "45.0368", "0,0,0,11,1,6,0,-4,0"),
+              ("hodeidah", "الحديدة", "14.7979", "42.9545", "0,1,0,10,1,6,0,-4,0"),
+              ("hadramout", "حضرموت (المكلا)", "14.5425", "49.1242", "0,1,0,10,0,6,0,-4,0"),
+              ("taiz", "تعز", "13.5795", "44.0209", "0,1,0,11,1,10,0,-4,0"),
+          ]
+          sanaa_obj = '      { id: "sanaa", name: "صنعاء", lat: 15.3694, lng: 44.191, tz: "Asia/Aden", method: 3, tune: "0,0,0,0,-4,8,0,-25,0" },\n'
+          city_lines = ''.join('      { id: "%s", name: "%s", lat: %s, lng: %s, tz: "Asia/Aden", method: 3, tune: "%s" },\n' % (i, n, la, ln, t) for i, n, la, ln, t in cities)
+
+          p = 'prayer/index.html'
+          s = read(p)
+          assert s.count(sanaa_obj) == 1
+          s = s.replace(sanaa_obj, sanaa_obj + city_lines)
+          old_opt = '<option value="sanaa">صنعاء</option>'
+          assert s.count(old_opt) == 1
+          s = s.replace(old_opt, old_opt + ''.join('<option value="%s">%s</option>' % (i, n) for i, n, _, _, _ in cities))
+          write(p, s)
+
+          p = 'index.html'
+          s = read(p)
+          assert s.count(sanaa_obj) == 1
+          s = s.replace(sanaa_obj, sanaa_obj + city_lines)
+          write(p, s)
+
+          p = '.github/scripts/send-fcm.mjs'
+          s = read(p)
+          old_city = '  sanaa: { lat: 15.3694, lng: 44.191, method: 3, tune: "0,0,0,0,-4,8,0,-25,0" },\n'
+          assert s.count(old_city) == 1
+          new_lines = ''.join('  %s: { lat: %s, lng: %s, method: 3, tune: "%s" },\n' % (i, la, ln, t) for i, n, la, ln, t in cities)
+          s = s.replace(old_city, old_city + new_lines)
+          old_tz = '  sanaa: "Asia/Aden", amman: "Asia/Amman",'
+          assert s.count(old_tz) == 1
+          s = s.replace(old_tz, '  sanaa: "Asia/Aden", aden: "Asia/Aden", hodeidah: "Asia/Aden", hadramout: "Asia/Aden", taiz: "Asia/Aden", amman: "Asia/Amman",')
+          write(p, s)
+
+          for p in ['prayer/index.html', 'index.html', '.github/scripts/send-fcm.mjs']:
+              s = read(p)
+              for token in ['aden', 'hodeidah', 'hadramout', 'taiz']:
+                  assert token in s, (p, token)
+          print('patched ok')
+          PY
+          node --check .github/scripts/send-fcm.mjs
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git add prayer/index.html index.html .github/scripts/send-fcm.mjs
+          git rm .github/workflows/prayer-cities-patch.yml
+          git commit -m "أضف عدن والحديدة وحضرموت (المكلا) وتعز إلى قائمة مدن مواقيت الصلاة [skip ci]"
+          git push origin HEAD:main
