@@ -1,6 +1,8 @@
 name: lib-toc-audit
 on:
-  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/lib-toc-audit.yml'
 
 permissions:
   contents: write
