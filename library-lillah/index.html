@@ -7193,6 +7193,13 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
   </div>
   <div class="fiqh-list" data-hadith-bab-list></div>
 </section>
+<section class="full" data-hadith-offbook-view hidden>
+  <div class="page-head">
+    <a class="back" href="#library-list" data-hadith-offbook-back><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span data-hadith-offbook-back-label></span></a>
+    <h1 data-hadith-offbook-title></h1>
+  </div>
+  <div class="fiqh-list" data-hadith-offbook-list></div>
+</section>
 </div><nav class="tabbar" aria-label="أقسام التطبيق"><a class="tab is-active" href="/" aria-current="page"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-home"></use></svg><span>لِله نمضي</span></a><a class="tab" href="/prayer"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mosque"></use></svg><span>الصلاة</span></a><a class="tab" href="/tasbih"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-beads"></use></svg><span>السبحة</span></a><a class="tab" href="/progress"><span class="ic" aria-hidden="true" style="font-size:1.1rem;line-height:1;display:inline-flex;align-items:center;justify-content:center">📈</span><span>التقدم</span></a><a class="tab" href="/more"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-grid"></use></svg><span>المزيد</span></a></nav><div class="notif-gate" data-notif-gate hidden>
   <div class="notif-card" role="dialog" aria-modal="true" aria-labelledby="notif-gate-title" aria-describedby="notif-gate-text">
     <span class="notif-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-bell"></use></svg></span>
@@ -8732,6 +8739,11 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
   var babBackLabel = babView ? babView.querySelector("[data-hadith-bab-back-label]") : null;
   var babTitle = babView ? babView.querySelector("[data-hadith-bab-title]") : null;
   var babList = babView ? babView.querySelector("[data-hadith-bab-list]") : null;
+  var offView = root.querySelector("[data-hadith-offbook-view]");
+  var offBack = offView ? offView.querySelector("[data-hadith-offbook-back]") : null;
+  var offBackLabel = offView ? offView.querySelector("[data-hadith-offbook-back-label]") : null;
+  var offTitle = offView ? offView.querySelector("[data-hadith-offbook-title]") : null;
+  var offList = offView ? offView.querySelector("[data-hadith-offbook-list]") : null;
   var containers = root.querySelectorAll("[data-hadith-books]");
   var manifest = null;
   var manifestPromise = null;
@@ -8739,6 +8751,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
   var bookData = {};
   var idxPromises = {};
   var idxData = {};
+  var idxBooks = {};
   var chunkPromises = {};
   var chunkData = {};
   var currentRoute = "";
@@ -8854,6 +8867,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
         });
       });
       idxData[col] = chapters;
+      idxBooks[col] = Array.isArray(d.books) ? d.books : [];
       delete idxPromises[col];
       return chapters;
     }).catch(function (err) {
@@ -8887,9 +8901,16 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
         if (!box.innerHTML) box.appendChild(messageRow("جارٍ التحميل…"));
         loadOfficialIndex(col).then(function (chapters) {
           box.innerHTML = "";
-          chapters.forEach(function (ch, i) {
-            box.appendChild(makeRow("#kitab-" + col + "-" + i, (i + 1) + ". " + ch.title));
-          });
+          var bk = idxBooks[col] || [];
+          if (bk.length) {
+            bk.forEach(function (b, i) {
+              box.appendChild(makeRow("#offbook-" + col + "-" + i, (i + 1) + ". " + (b.t || "")));
+            });
+          } else {
+            chapters.forEach(function (ch, i) {
+              box.appendChild(makeRow("#kitab-" + col + "-" + i, (i + 1) + ". " + ch.title));
+            });
+          }
           box.setAttribute("data-filled", "1");
           box.removeAttribute("data-loading");
         }).catch(function () {
@@ -8952,6 +8973,39 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
       return getUnit(col, key);
     }).catch(function () {
       return getChapter(col, key).catch(function () { return getBook(col, key); });
+    });
+  }
+  function showOffBook(col, bi, hash) {
+    if (!offView) return;
+    var sec = sectionFor(col);
+    var itemId = sec ? sec.getAttribute("data-library-item") : "list";
+    offBack.setAttribute("href", "#library-" + itemId);
+    offBackLabel.textContent = sectionTitle(sec);
+    offTitle.textContent = "";
+    offList.innerHTML = "";
+    offList.appendChild(messageRow("جارٍ التحميل…"));
+    loadOfficialIndex(col).then(function (chapters) {
+      if (!isRoute(hash)) return;
+      var bk = (idxBooks[col] || [])[bi];
+      if (!bk) {
+        offList.innerHTML = "";
+        offList.appendChild(messageRow("لم يُعثر على الكتاب"));
+        return;
+      }
+      offTitle.textContent = bk.t || "";
+      offList.innerHTML = "";
+      var st = bk.c ? Number(bk.c[0]) : 0;
+      var n = bk.c ? Number(bk.c[1]) : 0;
+      for (var k = 0; k < n; k++) {
+        var ch = chapters[st + k];
+        if (!ch) continue;
+        offList.appendChild(makeRow("#kitab-" + col + "-" + (st + k), ch.title + " (" + ch.count + ")"));
+      }
+      if (!n) offList.appendChild(messageRow("لا توجد أبواب"));
+    }).catch(function () {
+      if (!isRoute(hash)) return;
+      offList.innerHTML = "";
+      offList.appendChild(messageRow("تعذر تحميل الأبواب"));
     });
   }
   function hadithNum(item) {
@@ -9086,11 +9140,13 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
     var hash = currentHash();
     var bookM = /^kitab-([a-z]+)-([a-z0-9]+)$/.exec(hash);
     var babM = /^bab-([a-z]+)-([a-z0-9]+)-([0-9]+)$/.exec(hash);
+    var offM = /^offbook-([a-z]+)-([0-9]+)$/.exec(hash);
     var textM = /^hadith-([a-z]+)-([a-z0-9]+)-([0-9]+)$/.exec(hash);
     var libM = /^library-([0-9]+)$/.exec(hash);
-    if (!bookM && !babM && !textM) {
+    if (!bookM && !babM && !offM && !textM) {
       bookView.hidden = true;
       if (babView) babView.hidden = true;
+      if (offView) offView.hidden = true;
       textView.hidden = true;
       if (libM) {
         var sec = root.querySelector('[data-library-item="' + libM[1] + '"]');
@@ -9114,28 +9170,39 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
       hideAllSections(bookView);
       bookView.hidden = false;
       if (babView) babView.hidden = true;
+      if (offView) offView.hidden = true;
       textView.hidden = true;
       showBook(bookM[1], bookM[2], hash);
     } else if (babM) {
       hideAllSections(babView);
       if (babView) babView.hidden = false;
       bookView.hidden = true;
+      if (offView) offView.hidden = true;
       textView.hidden = true;
       showBab(babM[1], babM[2], parseInt(babM[3], 10), hash);
+    } else if (offM) {
+      hideAllSections(offView);
+      if (offView) offView.hidden = false;
+      bookView.hidden = true;
+      if (babView) babView.hidden = true;
+      textView.hidden = true;
+      showOffBook(offM[1], parseInt(offM[2], 10), hash);
     } else if (textM) {
       hideAllSections(textView);
       textView.hidden = false;
       bookView.hidden = true;
       if (babView) babView.hidden = true;
+      if (offView) offView.hidden = true;
       showHadith(textM[1], textM[2], parseInt(textM[3], 10), hash);
     }
   }
   function refresh() {
     var h = currentHash();
-    if (/^(library-[0-9]+|kitab-|bab-|hadith-)/.test(h)) route();
+    if (/^(library-[0-9]+|kitab-|bab-|offbook-|hadith-)/.test(h)) route();
     else {
       bookView.hidden = true;
       if (babView) babView.hidden = true;
+      if (offView) offView.hidden = true;
       textView.hidden = true;
     }
   }
