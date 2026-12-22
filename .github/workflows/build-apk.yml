@@ -125,6 +125,7 @@ jobs:
           grep -q "android.permission.INTERNET" /tmp/perms.txt
           grep -q "android.permission.REQUEST_INSTALL_PACKAGES" /tmp/perms.txt
           unzip -l "$APK" | grep -q "assets/www/index.html"
+          unzip -l "$APK" | grep -q "assets/www/app-perf.js"
           unzip -l "$APK" | grep -q "assets/www/prayer/index.html"
           ls -lh "$APK"
 
