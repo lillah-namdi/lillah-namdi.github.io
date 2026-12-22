@@ -1,0 +1,27 @@
+name: library-revert
+on:
+  push:
+    paths:
+      - '.github/workflows/library-revert.yml'
+permissions:
+  contents: write
+jobs:
+  revert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore library data
+        run: |
+          git checkout 0f2242766fd9f9075b0b650dc064f6efaeb8ae5d -- library-lillah/data
+          git status --short
+      - name: Commit revert [skip ci]
+        run: |
+          git config user.name pally
+          git config user.email pally@users.noreply.github.com
+          git add library-lillah
+          git rm -q .github/workflows/library-revert.yml
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "[skip ci] رجعت ملفات الأبواب التي طابقت خطأً إلى حالتها قبل التعديل"
+          git push
