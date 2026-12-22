@@ -62,9 +62,12 @@ jobs:
         id: version
         run: |
           CODE=$(node -e "let c=1;try{c=parseInt(JSON.parse(require('fs').readFileSync('version.json','utf8')).versionCode,10)||1}catch(e){};console.log(c+1)")
+          MINOR=$((CODE - 45))
+          if [ "$MINOR" -lt 0 ]; then MINOR=0; fi
+          NAME="1.${MINOR}"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
-          echo "name=${CODE}.0" >> "$GITHUB_OUTPUT"
-          echo "next versionCode=$CODE versionName=${CODE}.0"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "next versionCode=$CODE versionName=$NAME"
 
       - name: Ensure Firebase Android app and google-services.json
         env:
