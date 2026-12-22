@@ -1,0 +1,138 @@
+name: tmp-ibad-rows
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Convert ibad alrahman cards to row buttons
+        run: |
+          set -e
+          python3 - <<'PY'
+          import re
+
+          p = "ibad-alrahman/index.html"
+          s = open(p, encoding="utf-8").read()
+
+          chev_before = s.count('#i-chevron')
+
+          cards = re.findall(
+              r'<a class="ibad-card" href="([^"]+)">\s*'
+              r'<span class="ibad-art" aria-hidden="true">.*?</span>\s*'
+              r'<span class="ibad-sep" aria-hidden="true"></span>\s*'
+              r'<span class="ibad-name">(.*?)</span>\s*'
+              r'</a>', s, re.S)
+          assert len(cards) == 8, len(cards)
+
+          rows = []
+          for href, title in cards:
+              rows.append(
+                  '  <a class="ibad-row" href="%s">\n'
+                  '    <span>%s</span>\n'
+                  '    <span class="ibad-row-go" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span>\n'
+                  '  </a>' % (href, title))
+          new_grid = '<div class="ibad-list">\n' + '\n'.join(rows) + '\n</div>'
+
+          old_grid_m = re.search(r'<div class="ibad-grid">.*?</div>\s*(?=</div>\s*<nav class="tabbar")', s, re.S)
+          assert old_grid_m, 'grid not found'
+          old_grid = old_grid_m.group(0).rstrip()
+          assert old_grid.endswith('</div>')
+          s = s[:old_grid_m.start()] + new_grid + s[old_grid_m.start()+len(old_grid):]
+
+          start = s.find('.ibad-grid {')
+          end = s.find('\n</style>', start)
+          assert start != -1 and end != -1 and end > start
+          new_css = '''.ibad-list {
+            display: grid;
+            gap: 0.8rem;
+            width: 100%;
+            max-width: 34rem;
+            margin-inline: auto;
+            padding-block-start: 0.35rem;
+            padding-block-end: 1rem;
+          }
+          .ibad-row {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 4.05rem;
+            padding: 0.85rem 2.7rem;
+            border-radius: 1.15rem;
+            border: 1px solid rgba(15, 60, 46, 0.08);
+            background: #ffffff;
+            box-shadow: 0 1px 2px rgba(14, 74, 56, 0.05), 0 12px 24px -20px rgba(7, 40, 30, 0.5);
+            color: var(--app-ink);
+            font-family: var(--font-display);
+            font-size: clamp(1.02rem, 4.5vw, 1.22rem);
+            font-weight: 700;
+            line-height: 1.45;
+            text-align: center;
+            text-decoration: none;
+            -webkit-tap-highlight-color: transparent;
+          }
+          .ibad-row-go {
+            position: absolute;
+            left: 0.72rem;
+            top: 50%;
+            transform: translateY(-50%);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.55rem;
+            height: 1.55rem;
+            border-radius: 50%;
+            background: #b9b9b9;
+            color: #fff;
+          }
+          .ibad-row-go .ic { width: 0.85rem; height: 0.95rem; color: #fff; stroke-width: 2.6; }
+          .ibad-row:hover { border-color: rgba(15, 60, 46, 0.22); }
+          .ibad-row:hover .ibad-row-go { background: var(--app-green); }
+          .ibad-row:focus-visible { outline: 3px solid var(--app-green); outline-offset: 2px; }
+          @media (prefers-reduced-motion: no-preference) {
+            .ibad-row { transition: transform 150ms ease-out; }
+            .ibad-row:active { transform: scale(0.985); }
+          }
+          html[data-lillah-theme="dark"] .ibad-bar {
+            background: linear-gradient(100deg, #2a66cc 0%, #5f5cdc 45%, #d24d8e 100%);
+          }
+          html[data-lillah-theme="dark"] .ibad-row {
+            background: var(--app-card);
+            border-color: var(--app-line);
+            box-shadow: var(--app-shadow);
+          }
+          html[data-lillah-theme="dark"] .ibad-row:hover .ibad-row-go { background: var(--app-gold); }
+          html[data-lillah-theme="dark"] .ibad-row:focus-visible { outline-color: var(--app-gold); }'''
+          s2 = s[:start] + new_css + s[end:]
+
+          # sanity checks before writing
+          new_rows = re.findall(r'<a class="ibad-row" href="([^"]+)">\s*<span>(.*?)</span>', s2, re.S)
+          assert new_rows == cards, (new_rows, cards)
+          assert s2.count('class="ibad-row"') == 8
+          assert s2.count('#i-chevron') == chev_before + 8
+          for leftover in ('ibad-card', 'ibad-grid', 'ibad-art', 'ibad-sep', 'ibad-name'):
+              assert leftover not in s2, leftover
+          for style in re.findall(r'<style[^>]*>(.*?)</style>', s2, re.S):
+              assert style.count('{') == style.count('}'), 'unbalanced css'
+          open(p, "w", encoding="utf-8").write(s2)
+          print("converted", len(cards), "cards to row buttons")
+          PY
+      - name: Commit and clean up workflow
+        run: |
+          set -e
+          git config user.name "mmr181669-ux"
+          git config user.email "mmr181669@gmail.com"
+          git add ibad-alrahman/index.html
+          git rm -q .github/workflows/tmp-ibad-rows.yml
+          git commit -m "عباد الرحمن: تحويل البطاقات إلى أزرار صفوف بعنوان وسهم مثل إلى الهدى [skip ci]"
+          git pull --rebase origin main
+          git push origin HEAD:main
