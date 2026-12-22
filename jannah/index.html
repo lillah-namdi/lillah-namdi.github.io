@@ -747,17 +747,17 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
     <a class="deed t-sand" href="/hasanat">
       <span class="deed-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-beads"></use></svg></span>
       <span class="deed-label">اكسب حسنات</span>
-      <span class="deed-note">ستة أذكار</span>
+      <span class="deed-note">ستة أذكار · <b data-section-count="hasanat">٠</b></span>
     </a>
     <a class="deed t-mist" href="/luqya">
       <span class="deed-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-heart"></use></svg></span>
       <span class="deed-label">حسن لقاؤك</span>
-      <span class="deed-note">أدعية اللقاء والسلام</span>
+      <span class="deed-note">أدعية اللقاء والسلام · <b data-section-count="luqya">٠</b></span>
     </a>
     <a class="deed t-clay" href="/fadail">
       <span class="deed-ic"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-book"></use></svg></span>
       <span class="deed-label">فضائل السور</span>
-      <span class="deed-note">تسع سور بفضلها</span>
+      <span class="deed-note">تسع سور بفضلها · <b data-section-count="fadail">٠</b></span>
     </a>
   </div>
   <p class="muted small">استغفارك يمحو الذنوب ويزيد بركتك، وكل ضغطة في هذه الأبواب تكتب سطراً في دفترك. <span class="jannah-tally" data-jannah-tally></span></p>
@@ -1727,6 +1727,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
       if (elStage) elStage.textContent = stageText();
       var istighfarCount = Number(jState.deeds.istighfar) || 0;
       all("[data-istighfar-count]").forEach(function (node) { node.textContent = ar(istighfarCount); });
+      all("[data-section-count]").forEach(function (node) { var sec = node.getAttribute("data-section-count") || ""; node.textContent = ar(Number(jState.deeds[sec]) || 0); });
       var elTally = one("[data-jannah-tally]");
       if (elTally) {
         var cardsTotal = 0;

@@ -1398,10 +1398,24 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
     istState.log = Array.isArray(istState.log) ? istState.log : [];
     var elIstTally = one("[data-ist-tally]");
     var elIstLive = one("[data-ist-live]");
+    var istSession = 0;
     var istPaint = function () {
-      if (elIstTally) elIstTally.textContent = ar(Number(istState.deeds.istighfar) || 0);
+      if (elIstTally) elIstTally.textContent = ar(istSession);
+    };
+    var istCommit = function () {
+      var delta = istSession;
+      istSession = 0;
+      istPaint();
+      if (delta <= 0) return;
+      try {
+        var raw = localStorage.getItem("lillah:abniTotal");
+        var cur = raw === null ? 0 : Number(raw);
+        if (!isFinite(cur) || cur < 0) cur = 0;
+        localStorage.setItem("lillah:abniTotal", String(Math.round(cur) + delta));
+      } catch (error) {}
     };
     var istPress = function (btn) {
+      istSession += 1;
       istState.deeds.istighfar = (Number(istState.deeds.istighfar) || 0) + 1;
       istState.presses += 1;
       istState.total += 1;
@@ -1410,7 +1424,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
       save("jannah", istState);
       btn.setAttribute("data-tapped", "1");
       istPaint();
-      if (elIstLive) elIstLive.textContent = "احتسبتَ " + ar(istState.deeds.istighfar) + " استغفاراً في جنتك.";
+      if (elIstLive) elIstLive.textContent = "احتسبتَ " + ar(istSession) + " في هذه الجلسة.";
       if (btn.animate && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
         btn.animate([{ transform: "scale(0.985)" }, { transform: "scale(1)" }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" });
       }
@@ -1418,6 +1432,16 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
     all("[data-ist-btn]", istPage).forEach(function (btn) {
       btn.addEventListener("click", function () { istPress(btn); });
     });
+    document.addEventListener("click", function (event) {
+      var link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+      if (!link || link.hasAttribute("download")) return;
+      istCommit();
+    }, true);
+    window.addEventListener("pagehide", istCommit);
+    window.addEventListener("beforeunload", istCommit);
+    window.addEventListener("popstate", istCommit);
+    document.addEventListener("visibilitychange", function () { if (document.hidden) istCommit(); });
+    window.addEventListener("pageshow", function () { istSession = 0; istPaint(); });
     istPaint();
   }
 
