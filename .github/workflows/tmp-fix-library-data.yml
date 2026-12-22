@@ -1,0 +1,175 @@
+name: tmp-fix-library-data
+
+on:
+  push:
+    paths:
+      - '.github/workflows/tmp-fix-library-data.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fix numbering, verify 19 collections, cleanup temp audit files
+        run: |
+          python3 - library-lillah/data --apply <<'PY'
+          import json, os, sys, hashlib
+          ROOT = sys.argv[1] if len(sys.argv) > 1 else 'library-lillah/data'
+          APPLY = '--apply' in sys.argv
+          def jl(p):
+              return json.load(open(p, encoding='utf-8'))
+          def jd(p, o):
+              json.dump(o, open(p, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+          man = jl(os.path.join(ROOT, 'manifest.json'))
+          cols = man['collections']
+          assert len(cols) == 19, len(cols)
+          def fp():
+              h = hashlib.sha256(); tot = {}
+              for c in cols:
+                  cid = c['id']; d = os.path.join(ROOT, cid); n = 0
+                  if c.get('kind') == 'official':
+                      idx = jl(os.path.join(d, 'index.json'))
+                      for b in idx.get('books', []): h.update(('B|' + cid + '|' + b.get('t', '')).encode())
+                      for ck in idx.get('chunks', []):
+                          j = jl(os.path.join(d, ck['file']))
+                          for s in j.get('s', []):
+                              h.update(('S|' + cid + '|' + str(s.get('b', ''))).encode())
+                              for x in s.get('h', []):
+                                  n += 1; h.update(('H|' + cid + '|' + str(x[1])).encode())
+                  else:
+                      for b in c.get('books', []):
+                          h.update(('B|' + cid + '|' + b.get('title', '')).encode())
+                          j = jl(os.path.join(d, str(b['id']) + '.json'))
+                          for ch in j.get('c', []): h.update(('C|' + cid + '|' + str(ch[0])).encode())
+                          for x in j.get('h', []):
+                              n += 1; h.update(('H|' + cid + '|' + str(x[1])).encode())
+                  tot[cid] = n
+              return h.hexdigest(), tot
+          fpb, totb = fp()
+          stats = {}; chfiles = 0; app = dup = chrows = 0
+          for c in cols:
+              if c.get('kind') != 'official': continue
+              cid = c['id']; d = os.path.join(ROOT, cid); idx = jl(os.path.join(d, 'index.json'))
+              st = {'appended': 0, 'dupes': 0, 'rows_changed': 0, 'files_changed': 0}
+              for ck in idx['chunks']:
+                  p = os.path.join(d, ck['file']); j = jl(p); dirty = False
+                  for s in j['s']:
+                      hs = s['h']; n = len(hs)
+                      assert [x[0] for x in hs] == list(range(1, n + 1)), (cid, ck['file'])
+                      used = set()
+                      for i, x in enumerate(hs):
+                          assert isinstance(x, list) and len(x) >= 2 and str(x[1]).strip(), (cid, ck['file'], i)
+                          old = x[2] if len(x) > 2 and x[2] is not None else None
+                          try: oldn = int(old) if old is not None else None
+                          except Exception: oldn = None
+                          dn = oldn if oldn is not None else i + 1
+                          if oldn is None: st['appended'] += 1
+                          if dn in used:
+                              st['dupes'] += 1; dn = i + 1
+                              if dn in used:
+                                  k = i + 1
+                                  while k in used: k += 1
+                                  dn = k
+                          used.add(dn)
+                          if (x[2] if len(x) > 2 else None) != dn:
+                              st['rows_changed'] += 1; dirty = True
+                              if len(x) > 2: x[2] = dn
+                              else: x.append(dn)
+                      assert len(used) == n
+                  if dirty:
+                      st['files_changed'] += 1; chfiles += 1
+                      if APPLY: jd(p, j)
+              stats[cid] = st
+              app += st['appended']; dup += st['dupes']; chrows += st['rows_changed']
+          probs = []
+          for c in cols:
+              cid = c['id']; d = os.path.join(ROOT, cid)
+              if c.get('kind') == 'official':
+                  idx = jl(os.path.join(d, 'index.json')); secs = 0; chunkfiles = set()
+                  for ck in idx['chunks']:
+                      chunkfiles.add(ck['file']); j = jl(os.path.join(d, ck['file']))
+                      if len(j['s']) != len(ck['chapters']): probs.append((cid, 'chapters mismatch', ck['file']))
+                      for si, s in enumerate(j['s']):
+                          secs += 1
+                          if not str(s.get('b', '')).strip(): probs.append((cid, 'empty section title', ck['file'], si))
+                          hs = s.get('h', [])
+                          if not hs: probs.append((cid, 'empty section', ck['file'], si))
+                          if ck['chapters'][si].get('count') != len(hs): probs.append((cid, 'count mismatch', ck['file'], si))
+                          if [x[0] for x in hs] != list(range(1, len(hs) + 1)): probs.append((cid, 'local nums', ck['file'], si))
+                          disp = []
+                          for hi, x in enumerate(hs):
+                              if len(x) < 2 or not str(x[1]).strip(): probs.append((cid, 'empty text', ck['file'], si, hi))
+                              disp.append(x[2] if len(x) > 2 and x[2] is not None else x[0])
+                          if len(disp) != len(set(disp)): probs.append((cid, 'dup display num', ck['file'], si))
+                          if any(not (isinstance(x, list) and len(x) == 3 and isinstance(x[2], int)) for x in hs):
+                              probs.append((cid, 'bad row shape', ck['file'], si))
+                  bl = idx.get('books') or []
+                  if not bl: probs.append((cid, 'no books'))
+                  pos = 0
+                  for b in bl:
+                      if not str(b.get('t', '')).strip(): probs.append((cid, 'empty book title'))
+                      if not isinstance(b.get('c'), list) or len(b['c']) != 2 or b['c'][0] != pos: probs.append((cid, 'book gap', b))
+                      else: pos += b['c'][1]
+                  if pos != secs: probs.append((cid, 'books cover', pos, secs))
+                  for f in os.listdir(d):
+                      if f.endswith('.json') and f != 'index.json' and f not in chunkfiles: probs.append((cid, 'orphan', f))
+              else:
+                  books = c.get('books') or []; ids = set()
+                  if not books: probs.append((cid, 'no books'))
+                  for b in books:
+                      fid = str(b['id']); ids.add(fid); p = os.path.join(d, fid + '.json')
+                      if not os.path.exists(p): probs.append((cid, 'missing book', fid)); continue
+                      j = jl(p); hs = j.get('h', []); cs = j.get('c', [])
+                      if len(hs) != b.get('count'): probs.append((cid, 'count mismatch', fid))
+                      if not hs: probs.append((cid, 'empty book', fid))
+                      nums = []
+                      for hi, x in enumerate(hs):
+                          if len(x) < 2 or not str(x[1]).strip(): probs.append((cid, 'empty text', fid, hi))
+                          nums.append(x[0])
+                      if len(nums) != len(set(nums)): probs.append((cid, 'dup num', fid))
+                      if not cs: probs.append((cid, 'no chapters', fid))
+                      cover = []
+                      for ch in cs:
+                          if not str(ch[0]).strip() or not ch[1]: probs.append((cid, 'empty chapter', fid))
+                          cover += ch[1]
+                      if len(cover) != len(set(cover)): probs.append((cid, 'dup chapter ref', fid))
+                      if set(cover) != set(nums): probs.append((cid, 'cover mismatch', fid))
+                  if len(ids) != len(books): probs.append((cid, 'dup book ids'))
+                  for f in os.listdir(d):
+                      if f.endswith('.json') and f[:-5] not in ids: probs.append((cid, 'orphan', f))
+          fpa, tota = fp()
+          if fpb != fpa or totb != tota: probs.append(('fingerprint/totals changed',))
+          removed = []
+          for rel in ['.github/workflows/lib-toc-audit.yml', '.github/workflows/tmp-fix-library-data.yml', '_toc_site.json', '_toc_report.json', 'library-lillah/_toc_report.json', 'library-lillah/_toc_site.json']:
+              if os.path.exists(rel):
+                  removed.append(rel)
+                  if APPLY: os.remove(rel)
+          if probs:
+              print('PROBLEMS', len(probs))
+              for x in probs[:50]: print(' ', x)
+              sys.exit(1)
+          print('SUMMARY ' + json.dumps({'apply': APPLY, 'collections': len(cols), 'appended': app, 'dupes': dup, 'rows_changed': chrows, 'files_changed': chfiles, 'stats': stats, 'totals': tota, 'removed': removed, 'token': fpb, 'problems': 0}, ensure_ascii=False))
+
+          PY
+
+      - name: Commit and push to main [skip ci]
+        run: |
+          set -e
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "إصلاح ترقيم أحاديث المكتبة الرسمية وتنظيف سكربت مراجعة الفهرس [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
