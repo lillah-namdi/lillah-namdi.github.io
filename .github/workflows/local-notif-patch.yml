@@ -55,10 +55,17 @@ jobs:
               '  const cityCounts = {};\n  for (const item of tokens) {\n',
               '  const cityCounts = {};\n  let localOnlySkipped = 0;\n  for (const item of tokens) {\n    if (item.localOnly) { localOnlySkipped += 1; continue; }\n',
               'main skip localOnly')
-          replace_once(fcm,
-              '  console.log(`cities: ${JSON.stringify(cityCounts)}`);\n',
-              '  console.log(`cities: ${JSON.stringify(cityCounts)}`);\n  console.log(`localOnly skipped: ${localOnlySkipped}`);\n',
-              'log localOnlySkipped')
+          p = Path(fcm)
+          text = p.read_text(encoding='utf-8')
+          if 'localOnlySkipped' in text and 'localOnly skipped' not in text:
+              marker = '  console.log(`cities:'
+              idx = text.find(marker)
+              if idx >= 0:
+                  end = text.find('\n', idx)
+                  if end >= 0:
+                      text = text[:end+1] + '  console.log(`localOnly skipped: ${localOnlySkipped}`);\n' + text[end+1:]
+                      p.write_text(text, encoding='utf-8')
+                      print('patched log localOnlySkipped')
           PY
           rm -f .github/workflows/local-notif-patch.yml
           git config user.name "github-actions[bot]"
