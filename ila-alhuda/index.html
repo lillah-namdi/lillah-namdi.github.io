@@ -816,6 +816,10 @@ html[data-lillah-theme="dark"] .card-link:hover { color: var(--app-gold); }
 }
 .ihd-lamp > span { display: block; filter: drop-shadow(0 4px 6px rgba(23, 64, 47, 0.14)); }
 .ihd-list { display: grid; gap: 0.8rem; }
+.ihd-top { margin-block-end: 0.9rem; }
+.ihd-row-label { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-width: 0; }
+.ihd-row-ic { font-size: 1.3rem; line-height: 1; }
+
 .ihd-row {
   position: relative;
   display: flex;
@@ -877,14 +881,14 @@ html[data-lillah-theme="dark"] .ihd-row:focus-visible { outline-color: var(--app
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
 @keyframes ll-in{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:no-preference){
-  .screen{animation:ll-in .2s cubic-bezier(.2,.7,.3,1) both;}
+  .screen{animation:none;}
   a,button,.tile,.tab,.seed,.build-card,.deed,.ihd-card,.pally-button{transition:transform .15s ease,opacity .15s ease,background-color .15s ease,color .15s ease;}
   a:active,button:active,.tile:active,.tab:active,.seed:active,.deed:active,.ihd-card:active,.build-card:active{transform:scale(.97);}
 }
-html.ll-leaving .screen{opacity:.55;transition:opacity .1s ease;}
+
 @media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 </style>
-  <script src="/app-perf.js?v=1"></script>
+  <script src="/app-perf.js?v=2"></script>
 </head>
 <body>
   <main class="pally-shell pally-main"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Reem+Kufi:wght@500;600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap" media="print" onload="this.media='all'"><svg class="sprite" aria-hidden="true" focusable="false"><defs>
@@ -920,19 +924,10 @@ html.ll-leaving .screen{opacity:.55;transition:opacity .1s ease;}
   <h1>إلى الهدى</h1>
 </div>
 <div class="ihd-wrap">
-  <div class="ihd-grid">
-    <a class="ihd-card" href="/ila-alhuda/al-tariq-ila-allah/">
-      <span class="ihd-art" aria-hidden="true"><span>🚶</span></span>
-      <span class="ihd-name">الطريق إلى الله</span>
-    </a>
-    <a class="ihd-card" href="/ila-alhuda/nasaem-imaniyah/">
-      <span class="ihd-art" aria-hidden="true"><span>🕌</span></span>
-      <span class="ihd-name">نسائم إيمانية</span>
-    </a>
-    <a class="ihd-card" href="/ila-alhuda/nahw-al-qimma/">
-      <span class="ihd-art" aria-hidden="true"><span>🌙</span></span>
-      <span class="ihd-name">نحو القمة</span>
-    </a>
+  <div class="ihd-list ihd-top">
+    <a class="ihd-row" href="/ila-alhuda/al-tariq-ila-allah/"><span class="ihd-row-label"><span class="ihd-row-ic" aria-hidden="true">🚶</span><span>الطريق إلى الله</span></span><span class="ihd-row-go" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="ihd-row" href="/ila-alhuda/nasaem-imaniyah/"><span class="ihd-row-label"><span class="ihd-row-ic" aria-hidden="true">🕌</span><span>نسائم إيمانية</span></span><span class="ihd-row-go" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
+    <a class="ihd-row" href="/ila-alhuda/nahw-al-qimma/"><span class="ihd-row-label"><span class="ihd-row-ic" aria-hidden="true">🌙</span><span>نحو القمة</span></span><span class="ihd-row-go" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>
   </div>
   <nav class="ihd-list" aria-label="كتب إلى الهدى">
     <a class="ihd-row" href="/ila-alhuda/al-tariq-ila-allah/wasaya-imaniyah/"><span>وصايا إيمانية للشيخ ٥...</span><span class="ihd-row-go" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></span></a>

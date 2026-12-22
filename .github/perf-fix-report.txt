@@ -1,0 +1,10 @@
+app-perf.js: removed body opacity hiding (page is always visible)
+html: app-perf v2 refs=147, ll-in disabled=87, ll-leaving removed=87
+tajweed/makharij-was-sifat/index.html: rows=10, lesson removed, subpages text ok=10
+tajweed/ahkam-nun-wal-mim/index.html: rows=9, lesson removed, subpages text ok=9
+tajweed/al-mudud/index.html: rows=11, lesson removed, subpages text ok=11
+tajweed/tafkhim-wa-tarqiq/index.html: rows=5, lesson removed, subpages text ok=5
+tajweed/waqf-wal-ibtida/index.html: rows=8, lesson removed, subpages text ok=8
+ila-alhuda: 3 big cards converted to rows
+takhalloq: gradient header removed, normal page-head added
+FAILS: none
