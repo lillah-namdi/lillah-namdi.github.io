@@ -1,0 +1,34 @@
+name: library-books-level2
+on:
+  push:
+    paths:
+      - '.github/workflows/library-books-level2.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply and audit
+        run: |
+          python3 - <<'PY'
+          import re, base64, io, tarfile, subprocess, sys
+          s = open('.github/workflows/library-books-level.yml', encoding='utf-8').read()
+          b64 = re.search(r"base64\.b64decode\('([^']+)'\)", s).group(1)
+          raw = base64.b64decode(b64)
+          tf = tarfile.open(fileobj=io.BytesIO(raw), mode='r:gz')
+          tf.extractall('.')
+          subprocess.check_call([sys.executable, '.github/library_apply.py'])
+          subprocess.check_call([sys.executable, '.github/library_audit.py'])
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "pally"
+          git config user.email "pally@users.noreply.github.com"
+          git add library-lillah
+          git rm -q .github/workflows/library-books-level.yml .github/workflows/library-books-level2.yml
+          rm -f .github/library_apply.py .github/library_audit.py .github/library_books.json
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "[skip ci] أضفت مستوى الكتب للتسع الرسمية ووزعت أقسام المكتبة تحتها"
+          git push
