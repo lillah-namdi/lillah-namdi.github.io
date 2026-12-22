@@ -80,6 +80,7 @@ public class MainActivity extends Activity {
     private static final String KEY_REMOTE_SHA256 = "remoteSha256";
     private static final String KEY_REMOTE_SIZE = "remoteSize";
     private static final String REMINDER_PREFS = "lillah_reminders";
+    private static final String SCROLL_PREFS = "lillah_scroll";
     private static final long MIN_CHECK_GAP_MS = 5000L;
     private static final String UPDATE_FILE_NAME = "lillah-update.apk";
     private static final String SHARE_APK_FILE_NAME = "lillah-namdi.apk";
@@ -878,6 +879,28 @@ public class MainActivity extends Activity {
             getSharedPreferences(REMINDER_PREFS, MODE_PRIVATE).edit().putString("reminders", json).apply();
             LocalReminderScheduler.rescheduleAsync(MainActivity.this);
             pushRemindersWithToken(json);
+        }
+
+        @JavascriptInterface
+        public String getScroll(String key) {
+            if (key == null || key.isEmpty() || key.length() > 400) return "";
+            try {
+                String v = getSharedPreferences(SCROLL_PREFS, MODE_PRIVATE).getString(key, "");
+                return v == null ? "" : v;
+            } catch (Exception error) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
+        public void setScroll(String key, String y) {
+            if (key == null || key.isEmpty() || key.length() > 400) return;
+            try {
+                int value = Integer.parseInt(String.valueOf(y == null ? "0" : y).trim());
+                if (value < 0) value = 0;
+                getSharedPreferences(SCROLL_PREFS, MODE_PRIVATE).edit().putString(key, String.valueOf(value)).apply();
+            } catch (Exception error) {
+            }
         }
 
         @JavascriptInterface

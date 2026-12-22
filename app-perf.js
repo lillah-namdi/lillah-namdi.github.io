@@ -1,4 +1,4 @@
-/* lillah:app-perf v1 — global surface fixes that must apply to every page:
+/* lillah:app-perf v3 — global surface fixes that must apply to every page:
    no entrance animation, no expensive backdrop blur on the fixed tab bar,
    full-height themed background, and the right bottom tab marked active. */
 (function () {
@@ -77,7 +77,7 @@
       + 'body{min-height:100vh;min-height:100dvh;background-attachment:scroll!important;}'
       + '.screen{animation:none!important;}'
       + '.tabbar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--app-green-deep,#0a3527)!important;}'
-      + 'html.ll-scroll-pending body,html.ll-scroll-restoring body{opacity:1!important;}'
+      + 'html.ll-scroll-pending body,html.ll-scroll-restoring body{opacity:0!important;visibility:hidden!important;}'
       + 'body:has(.rd-bg) .page-head h1,body:has(.rd-bg) .page-head h1 *{color:#f7f3e4!important;}'
       + 'body:has(.rd-bg) .page-head .back{color:#f7f3e4!important;border-color:rgba(246,243,230,.32)!important;background:rgba(246,243,230,.08)!important;}'
       + 'body:has(.rd-bg) .page-head .back .ic{color:#e6d09a!important;}'
@@ -118,9 +118,13 @@
   else setActiveTab();
   window.addEventListener("pageshow", setActiveTab);
 })();
-/* lillah:scroll-keep v3 — one scroll manager for the whole app, no top flash.
-   A returning page is hidden until its saved scroll is applied, then shown
-   already at the saved position (no visible jump to top and back).
+/* lillah:scroll-keep v4 — one scroll manager for the whole app, no top flash.
+   Saved scroll positions live in the native bridge (LillahNative.getScroll/setScroll)
+   when the Android app provides it; otherwise sessionStorage, with localStorage as
+   fallback when sessionStorage is missing or throws (file://).
+   A returning page (history back/forward, reload, or a .back/.tab link coming from
+   another page) is hidden until its saved scroll is applied, then shown already at
+   that position. A fresh open (tile click, app launch) starts at the top.
    In route mode (the library app) a saved hash route is restored once on the
    next frame and a new route starts at the top once. Routers must not scroll. */
 (function () {
@@ -131,32 +135,32 @@
   try { if (window.history && "scrollRestoration" in window.history) window.history.scrollRestoration = "manual"; } catch (e) {}
 
   var PREFIX = "lillah:scroll:";
-  var saveTimer = 0;
-  var guardedUntil = 0;
-  var guardKey = "";
-  var cancelled = false;
-  var wanted = null;
-  var routeMode = false;
-  var pendingKey = "";
-  var pendingY = 0;
-  var restoreSeq = 0;
-  var navPending = false;
-  var navRaf = 0;
-  var navFallback = 0;
-  var handledKey = "";
-  var handledAt = 0;
-  var lastRouteHash = null;
-  var lastPoint = null;
+  var RETURN_KEY = PREFIX + "__return__";
   var root = document.documentElement;
-  try {
-    var earlyPath = String(window.location.pathname || "/").replace(/\/index\.html?$/i, "/").replace(/\/+$/, "") || "/";
-    var earlyKey = PREFIX + earlyPath + (window.location.search || "") + (window.location.hash && window.location.hash !== "#" ? window.location.hash : "");
-    var earlyRaw = window.sessionStorage.getItem(earlyKey);
-    if (earlyRaw && parseInt(earlyRaw, 10) > 0) {
-      root.classList.add("ll-scroll-pending");
-      setTimeout(function () { if (root.classList.contains("ll-scroll-pending")) reveal(); }, 600);
-    }
-  } catch (eEarly) {}
+
+  var nativeBridge = null;
+  try { nativeBridge = window.LillahNative || null; } catch (e) { nativeBridge = null; }
+  function bridgeGet(k) {
+    if (!nativeBridge || typeof nativeBridge.getScroll !== "function") return null;
+    try { var v = nativeBridge.getScroll(String(k)); return v == null ? null : String(v); } catch (e) { return null; }
+  }
+  function bridgeSet(k, v) {
+    if (!nativeBridge || typeof nativeBridge.setScroll !== "function") return false;
+    try { nativeBridge.setScroll(String(k), String(v)); return true; } catch (e) { return false; }
+  }
+  function readRaw(k) {
+    var v = bridgeGet(k);
+    if (v !== null && v !== "") return v;
+    try { v = window.sessionStorage.getItem(k); if (v !== null && v !== "") return v; } catch (e1) {}
+    try { v = window.localStorage.getItem(k); if (v !== null && v !== "") return v; } catch (e2) {}
+    return null;
+  }
+  function writeRaw(k, v) {
+    var s = String(v == null ? "" : v);
+    bridgeSet(k, s);
+    try { window.sessionStorage.setItem(k, s); } catch (e1) {}
+    try { window.localStorage.setItem(k, s); } catch (e2) {}
+  }
 
   function normPath(p) {
     p = String(p || "/");
@@ -176,16 +180,26 @@
   function currentHashRaw() {
     try { return String(window.location.hash || ""); } catch (e) { return ""; }
   }
-  function readY(k) {
+  function keyForUrl(href) {
     try {
-      var v = window.sessionStorage.getItem(k);
-      if (v === null || v === "") return null;
-      var n = parseInt(v, 10);
-      return isFinite(n) && n > 0 ? n : null;
-    } catch (e) { return null; }
+      var u = new URL(String(href), window.location.href);
+      var proto = u.protocol || "";
+      if (proto !== "file:" && proto !== "http:" && proto !== "https:") return "";
+      if (proto !== "file:") {
+        if (window.location.protocol === "file:") return "";
+        if (window.location.origin && u.origin !== window.location.origin) return "";
+      }
+      return makeKey(u.pathname, u.search, u.hash);
+    } catch (e) { return ""; }
+  }
+  function readY(k) {
+    var raw = readRaw(k);
+    if (raw === null || raw === "") return null;
+    var n = parseInt(raw, 10);
+    return isFinite(n) && n > 0 ? n : null;
   }
   function writeY(k, y) {
-    try { window.sessionStorage.setItem(k, String(Math.max(0, Math.round(y || 0)))); } catch (e) {}
+    try { writeRaw(k, String(Math.max(0, Math.round(y || 0)))); } catch (e) {}
   }
   function getY() {
     try {
@@ -213,6 +227,85 @@
   function reveal() {
     try { root.classList.remove("ll-scroll-pending"); root.classList.remove("ll-scroll-restoring"); } catch (e) {}
   }
+
+  function navType() {
+    try {
+      var entries = window.performance && window.performance.getEntriesByType ? window.performance.getEntriesByType("navigation") : null;
+      if (entries && entries.length && entries[0] && entries[0].type) return entries[0].type;
+      var legacy = window.performance && window.performance.navigation ? window.performance.navigation.type : 0;
+      if (legacy === 1) return "reload";
+      if (legacy === 2) return "back_forward";
+    } catch (e) {}
+    return "navigate";
+  }
+  function historyMarked() {
+    try {
+      var st = window.history && window.history.state;
+      return !!(st && typeof st === "object" && st.__lillahScroll);
+    } catch (e) { return false; }
+  }
+  function markHistoryEntry() {
+    try {
+      if (!window.history || !window.history.replaceState) return;
+      var st = window.history.state;
+      if (st && typeof st === "object" && st.__lillahScroll) return;
+      var next = {};
+      if (st && typeof st === "object") {
+        for (var k in st) { if (Object.prototype.hasOwnProperty.call(st, k)) next[k] = st[k]; }
+      }
+      next.__lillahScroll = 1;
+      window.history.replaceState(next, "");
+    } catch (e) {}
+  }
+  function markPendingReturn(destKey) {
+    if (!destKey) return;
+    try { writeRaw(RETURN_KEY, String(destKey) + "\n" + String(Date.now())); } catch (e) {}
+  }
+  function consumeReturnFlag(key) {
+    var raw = readRaw(RETURN_KEY);
+    if (!raw) return false;
+    try { writeRaw(RETURN_KEY, ""); } catch (e) {}
+    var parts = String(raw).split("\n");
+    if (parts.length < 2) return false;
+    var at = parseInt(parts[1], 10);
+    if (!isFinite(at) || Date.now() - at > 15000) return false;
+    return parts[0] === key;
+  }
+
+  var bootKey = currentKey();
+  var bootType = navType();
+  var bootHistory = historyMarked();
+  var bootReturning = bootHistory || bootType === "back_forward" || bootType === "reload";
+  if (!bootReturning) {
+    if (consumeReturnFlag(bootKey)) bootReturning = true;
+  } else {
+    try { if (readRaw(RETURN_KEY)) writeRaw(RETURN_KEY, ""); } catch (e) {}
+  }
+  var bootY = bootReturning ? readY(bootKey) : null;
+  if (bootY !== null && bootY > 0) {
+    try {
+      root.classList.add("ll-scroll-pending");
+      setTimeout(function () { if (root.classList.contains("ll-scroll-pending")) reveal(); }, 1200);
+    } catch (e) {}
+  }
+
+  var saveTimer = 0;
+  var guardedUntil = 0;
+  var guardKey = "";
+  var cancelled = false;
+  var wanted = null;
+  var routeMode = false;
+  var pendingKey = "";
+  var pendingY = 0;
+  var restoreSeq = 0;
+  var navPending = false;
+  var navRaf = 0;
+  var navFallback = 0;
+  var handledKey = "";
+  var handledAt = 0;
+  var lastRouteHash = null;
+  var lastPoint = null;
+
   function isGuarded(k) {
     return !!k && k === guardKey && Date.now() < guardedUntil;
   }
@@ -258,8 +351,12 @@
   }
 
   window.addEventListener("scroll", recordPoint, { passive: true });
-  window.addEventListener("pagehide", flush, false);
-  window.addEventListener("beforeunload", flush, false);
+  function leavePage() {
+    flush();
+    markHistoryEntry();
+  }
+  window.addEventListener("pagehide", leavePage, false);
+  window.addEventListener("beforeunload", leavePage, false);
   document.addEventListener("visibilitychange", function () {
     try { if (document.visibilityState === "hidden") flush(); } catch (e) {}
   });
@@ -267,7 +364,23 @@
     try {
       var t = ev.target;
       var a = t && t.closest ? t.closest("a[href]") : null;
-      if (a) flush();
+      if (!a) return;
+      if (a.target && a.target === "_blank") return;
+      flush();
+      markHistoryEntry();
+      var href = String(a.getAttribute("href") || "");
+      if (href && href.charAt(0) === "#") return;
+      var backLike = false;
+      try {
+        backLike = !!(a.classList && (a.classList.contains("back") || a.classList.contains("tab")));
+      } catch (e1) {}
+      if (!backLike) {
+        try { backLike = !!(a.closest && a.closest(".back")); } catch (e2) {}
+      }
+      if (backLike) {
+        var dest = keyForUrl(a.href);
+        if (dest) markPendingReturn(dest);
+      }
     } catch (e) {}
   }, true);
 
@@ -291,7 +404,7 @@
     pendingY = y;
     wanted = y;
     guardKey = key;
-    guardedUntil = Date.now() + 900;
+    guardedUntil = Date.now() + 1400;
     if (!routeMode) {
       try { root.classList.add("ll-scroll-pending"); root.classList.add("ll-scroll-restoring"); } catch (e) {}
     }
@@ -309,14 +422,13 @@
         apply(y);
         if (getY() + 1 >= y || Date.now() - started > 90) return done();
       }
-      if (Date.now() - started > 220) {
+      if (Date.now() - started > 320) {
         apply(Math.min(y, m));
         return done();
       }
       var raf = window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); };
       raf(attempt);
     }
-    // Try immediately (before first paint when this runs during parsing).
     var m0 = maxY();
     if (m0 >= y) {
       apply(y);
@@ -324,10 +436,10 @@
     }
     var raf = window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); };
     raf(attempt);
-    setTimeout(function () { if (seq === restoreSeq && pendingKey === key) { apply(Math.min(y, maxY())); done(); } }, 260);
+    setTimeout(function () { if (seq === restoreSeq && pendingKey === key) { apply(Math.min(y, maxY())); done(); } }, 420);
   }
 
-  function beginRoute(isBoot) {
+  function beginRoute(isBoot, forceReturn) {
     var key = currentKey();
     if (!isBoot) {
       if (key === handledKey && Date.now() - handledAt < 400) return;
@@ -340,8 +452,9 @@
     cancelled = false;
     lastPoint = null;
     var y = readY(key);
-    if (y !== null) {
-      guardedUntil = Date.now() + 900;
+    var allow = routeMode || !isBoot || bootReturning || forceReturn;
+    if (y !== null && allow) {
+      guardedUntil = Date.now() + 1400;
       restoreNow(key, y);
     } else {
       clearRestore();
@@ -378,7 +491,7 @@
       var key = currentKey();
       var y = readY(key);
       if (y !== null) restoreNow(key, y);
-      else { guardKey = key; guardedUntil = Date.now() + 900; clearRestore(); }
+      else { guardKey = key; guardedUntil = Date.now() + 1400; clearRestore(); }
     }, 0);
   }
 
@@ -407,7 +520,7 @@
   window.addEventListener("pageshow", function (ev) {
     if (!ev || !ev.persisted) return;
     cancelled = false;
-    beginRoute(true);
+    beginRoute(true, true);
   });
 
   window.LillahScroll = {
