@@ -19,8 +19,7 @@ jobs:
           python3 - <<'PYEND'
           import os, re, glob, sys
 
-          ROOT = sys.argv[1] if len(sys.argv) > 1 else '.'
-          os.chdir(ROOT)
+          os.chdir('.')
           report = []
           fail = []
 
@@ -35,19 +34,23 @@ jobs:
           # 1) app-perf.js — the page is never hidden again; restore stays, opacity hiding goes
           p = 'app-perf.js'
           s = read(p)
-          old = ("      + 'html.ll-scroll-pending body{opacity:0!important;}'
-"
-                 "      + 'html.ll-scroll-restoring *{animation:none!important;transition:none!important;scroll-behavior:auto!important;}'
-")
-          new = ("      + 'html.ll-scroll-pending body,html.ll-scroll-restoring body{opacity:1!important;}'
-")
-          if old in s:
-              s = s.replace(old, new)
+          lines = s.split('\n')
+          out = []
+          removed = 0
+          added = False
+          for ln in lines:
+              if 'html.ll-scroll-pending body{opacity:0!important;}' in ln or 'html.ll-scroll-restoring *{' in ln:
+                  removed += 1
+                  if not added:
+                      out.append("      + 'html.ll-scroll-pending body,html.ll-scroll-restoring body{opacity:1!important;}'")
+                      added = True
+                  continue
+              out.append(ln)
+          s = '\n'.join(out)
+          if removed >= 2 or added:
               report.append('app-perf.js: removed body opacity hiding (page is always visible)')
-          elif 'html.ll-scroll-pending body,html.ll-scroll-restoring body' in s:
-              report.append('app-perf.js: already patched')
           else:
-              fail.append('app-perf.js: hiding css block not found')
+              fail.append('app-perf.js: hiding css lines not found')
           if 'opacity:0!important' in s:
               fail.append('app-perf.js: opacity 0 hiding still present')
           write(p, s)
@@ -58,23 +61,23 @@ jobs:
               if 'library-lillah/data/' in path.replace('\\', '/'):
                   continue
               try:
-                  s = read(path)
+                  t = read(path)
               except Exception:
                   continue
-              o = s
-              s = s.replace('/app-perf.js?v=1', '/app-perf.js?v=2')
-              if s != o:
+              o = t
+              t = t.replace('/app-perf.js?v=1', '/app-perf.js?v=2')
+              if t != o:
                   n_v += 1
-              o = s
-              s = s.replace('animation:ll-in .2s cubic-bezier(.2,.7,.3,1) both;', 'animation:none;')
-              if s != o:
+              o = t
+              t = t.replace('animation:ll-in .2s cubic-bezier(.2,.7,.3,1) both;', 'animation:none;')
+              if t != o:
                   n_anim += 1
-              o = s
-              s = s.replace('html.ll-leaving .screen{opacity:.55;transition:opacity .1s ease;}', '')
-              if s != o:
+              o = t
+              t = t.replace('html.ll-leaving .screen{opacity:.55;transition:opacity .1s ease;}', '')
+              if t != o:
                   n_leav += 1
-              if s != o:
-                  write(path, s)
+              if t != o:
+                  write(path, t)
           report.append('html: app-perf v2 refs=%d, ll-in disabled=%d, ll-leaving removed=%d' % (n_v, n_anim, n_leav))
 
           # 3) tajweed section pages: rows only, the open lesson block goes; sub-pages untouched
@@ -84,18 +87,18 @@ jobs:
               if not os.path.exists(p):
                   fail.append('missing ' + p)
                   continue
-              s = read(p)
-              m = s.find('<div class="tjw-wrap">')
-              l = s.find('<div class="lesson">')
+              t = read(p)
+              m = t.find('<div class="tjw-wrap">')
+              l = t.find('<div class="lesson">')
               if m == -1:
                   fail.append('no tjw-wrap in ' + p)
                   continue
               if l != -1 and l < m:
-                  s = s[:l] + s[m:]
-              if '<div class="lesson">' in s:
+                  t = t[:l] + t[m:]
+              if '<div class="lesson">' in t:
                   fail.append('lesson still in ' + p)
-              write(p, s)
-              rows = re.findall(r'<a class="tjw-row" href="([^"]+)"', s)
+              write(p, t)
+              rows = re.findall(r'<a class="tjw-row" href="([^"]+)"', t)
               if not rows:
                   fail.append('no rows in ' + p)
               ok = 0
@@ -119,10 +122,10 @@ jobs:
           # 4) ila-alhuda: the three big cards become rows like the list below them
           p = 'ila-alhuda/index.html'
           if os.path.exists(p):
-              s = read(p)
-              m = re.search(r'<div class="ihd-grid">.*?</div>\s*\n?\s*<nav class="ihd-list"', s, re.S)
+              t = read(p)
+              m = re.search(r'<div class="ihd-grid">.*?</div>\s*<nav class="ihd-list"', t, re.S)
               if not m:
-                  if 'class="ihd-row-label"' in s:
+                  if 'class="ihd-row-label"' in t:
                       report.append('ila-alhuda: already patched')
                   else:
                       fail.append('ila-alhuda: ihd-grid block not found')
@@ -136,16 +139,16 @@ jobs:
                       rows = []
                       for href, emoji, name in items:
                           rows.append('    <a class="ihd-row" href="%s"><span class="ihd-row-label"><span class="ihd-row-ic" aria-hidden="true">%s</span><span>%s</span></span>%s</a>' % (href, emoji.strip(), name.strip(), chev))
-                      new_block = '<div class="ihd-list ihd-top">\n' + '\n'.join(rows) + '\n  </div>\n  <nav class="ihd-list"'
-                      s = s[:m.start()] + new_block + s[m.end():]
-                      if '.ihd-row-label' not in s:
+                      new_block = '<div class="ihd-list ihd-top">' + '\n' + '\n'.join(rows) + '\n  </div>\n  <nav class="ihd-list"'
+                      t = t[:m.start()] + new_block + t[m.end():]
+                      if '.ihd-row-label' not in t:
                           css = '\n.ihd-top { margin-block-end: 0.9rem; }\n.ihd-row-label { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-width: 0; }\n.ihd-row-ic { font-size: 1.3rem; line-height: 1; }\n'
-                          s = s.replace('.ihd-list { display: grid; gap: 0.8rem; }', '.ihd-list { display: grid; gap: 0.8rem; }' + css, 1)
-                      write(p, s)
-                      if 'class="ihd-card"' in s:
+                          t = t.replace('.ihd-list { display: grid; gap: 0.8rem; }', '.ihd-list { display: grid; gap: 0.8rem; }' + css, 1)
+                      write(p, t)
+                      if 'class="ihd-card"' in t:
                           fail.append('ila-alhuda: ihd-card still present')
                       for href in ['/ila-alhuda/al-tariq-ila-allah/', '/ila-alhuda/nasaem-imaniyah/', '/ila-alhuda/nahw-al-qimma/']:
-                          if 'href="%s"' % href not in s:
+                          if 'href="%s"' % href not in t:
                               fail.append('ila-alhuda missing href ' + href)
                       report.append('ila-alhuda: 3 big cards converted to rows')
           else:
@@ -154,10 +157,10 @@ jobs:
           # 5) takhalloq: remove the coloured gradient header, use the normal page head
           p = 'takhalloq/index.html'
           if os.path.exists(p):
-              s = read(p)
-              m = re.search(r'<div class="screen">\s*<header class="ihd-bar">.*?</header>\s*</div>', s, re.S)
+              t = read(p)
+              m = re.search(r'<div class="screen">\s*<header class="ihd-bar">.*?</header>\s*</div>', t, re.S)
               if not m:
-                  if 'class="page-head"' in s and 'ihd-bar' not in s:
+                  if 'class="page-head"' in t and 'ihd-bar' not in t:
                       report.append('takhalloq: already patched')
                   else:
                       fail.append('takhalloq: ihd-bar block not found')
@@ -167,9 +170,9 @@ jobs:
                       '<a class="back" href="/"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg><span>لِله نمضي</span></a>'
                       '<h1>تخلق</h1>'
                       '</div>\n</div>')
-                  s2 = s[:m.start()] + new_block + s[m.end():]
-                  write(p, s2)
-                  if 'ihd-bar' in s2.split('<body>')[-1] or 'ihd-heart' in s2.split('<body>')[-1]:
+                  t2 = t[:m.start()] + new_block + t[m.end():]
+                  write(p, t2)
+                  if 'ihd-bar' in t2.split('<body>')[-1] or 'ihd-heart' in t2.split('<body>')[-1]:
                       fail.append('takhalloq: gradient header still present in body')
                   report.append('takhalloq: gradient header removed, normal page-head added')
           else:
