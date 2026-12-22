@@ -16,136 +16,136 @@ jobs:
       - name: Fetch official TOC and compare
         run: |
           python3 - <<'PY'
-import json, re, time, urllib.request, html as H, os, sys
+          import json, re, time, urllib.request, html as H, os, sys
 
-BASE = "https://sunna.alifta.gov.sa"
-UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}
-COLS = [
- ("muslim", 2), ("abudawud", 3), ("tirmidhi", 4), ("nasai", 5), ("ibnmajah", 6),
- ("ahmad", 8), ("muwatta", 7), ("darimi", 9), ("ibnhibban", 10), ("ibnkhuzaymah", 11),
- ("mustadrak", 24), ("shamail", 33), ("musannaf", 15), ("bayhaqi", 17),
-]
+          BASE = "https://sunna.alifta.gov.sa"
+          UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}
+          COLS = [
+           ("muslim", 2), ("abudawud", 3), ("tirmidhi", 4), ("nasai", 5), ("ibnmajah", 6),
+           ("ahmad", 8), ("muwatta", 7), ("darimi", 9), ("ibnhibban", 10), ("ibnkhuzaymah", 11),
+           ("mustadrak", 24), ("shamail", 33), ("musannaf", 15), ("bayhaqi", 17),
+          ]
 
-def fetch(url, tries=6):
-    last = ""
-    for i in range(tries):
-        try:
-            rq = urllib.request.Request(url, headers=UA)
-            with urllib.request.urlopen(rq, timeout=45) as r:
-                return r.read().decode("utf-8", "replace")
-        except Exception as e:
-            last = str(e)
-            time.sleep(2 + i * 2)
-    raise RuntimeError("fetch failed %s %s" % (url, last))
+          def fetch(url, tries=6):
+              last = ""
+              for i in range(tries):
+                  try:
+                      rq = urllib.request.Request(url, headers=UA)
+                      with urllib.request.urlopen(rq, timeout=45) as r:
+                          return r.read().decode("utf-8", "replace")
+                  except Exception as e:
+                      last = str(e)
+                      time.sleep(2 + i * 2)
+              raise RuntimeError("fetch failed %s %s" % (url, last))
 
-LINK_RE = re.compile(r'<a[^>]+href="([^"]*ViewBookTocLevel\?BookId=(\d+)&(?:amp;)?ParentId=(\d+)&(?:amp;)?IsLeaf=(True|False))"[^>]*>(.*?)</a>', re.S | re.I)
+          LINK_RE = re.compile(r'<a[^>]+href="([^"]*ViewBookTocLevel\?BookId=(\d+)&(?:amp;)?ParentId=(\d+)&(?:amp;)?IsLeaf=(True|False))"[^>]*>(.*?)</a>', re.S | re.I)
 
-def parse_nodes(page):
-    out = []
-    seen = set()
-    for m in LINK_RE.finditer(page):
-        href, bid, pid, leaf, inner = m.groups()
-        title = H.unescape(re.sub(r"<[^>]+>", " ", inner))
-        title = re.sub(r"\s+", " ", title).strip()
-        if not title:
-            continue
-        key = (pid, title)
-        if key in seen:
-            continue
-        seen.add(key)
-        out.append({"pid": pid, "title": title, "leaf": leaf.lower() == "true"})
-    return out
+          def parse_nodes(page):
+              out = []
+              seen = set()
+              for m in LINK_RE.finditer(page):
+                  href, bid, pid, leaf, inner = m.groups()
+                  title = H.unescape(re.sub(r"<[^>]+>", " ", inner))
+                  title = re.sub(r"\s+", " ", title).strip()
+                  if not title or title in ("",):
+                      continue
+                  key = (pid, title)
+                  if key in seen:
+                      continue
+                  seen.add(key)
+                  out.append({"pid": pid, "title": title, "leaf": leaf.lower() == "true"})
+              return out
 
-def toc_page(book_id, parent_id):
-    url = "%s/BookToc/ViewBookTocLevel?BookId=%d&ParentId=%d&IsLeaf=False" % (BASE, book_id, parent_id)
-    page = fetch(url)
-    return parse_nodes(page)
+          def toc_page(book_id, parent_id):
+              url = "%s/BookToc/ViewBookTocLevel?BookId=%d&ParentId=%d&IsLeaf=False" % (BASE, book_id, parent_id)
+              page = fetch(url)
+              return parse_nodes(page)
 
-site = {}
-errors = {}
-for slug, bid in COLS:
-    try:
-        top = toc_page(bid, 0)
-        books = []
-        for t in top:
-            node = {"title": t["title"], "pid": t["pid"], "children": []}
-            try:
-                kids = toc_page(bid, int(t["pid"]))
-                node["children"] = [k["title"] for k in kids]
-                if kids:
-                    sample = []
-                    for k in kids[:3]:
-                        try:
-                            sub = toc_page(bid, int(k["pid"]))
-                            sample.append({"t": k["title"], "n": len(sub), "sub": [x["title"] for x in sub[:5]]})
-                        except Exception as e:
-                            sample.append({"t": k["title"], "err": str(e)[:80]})
-                    node["sample"] = sample
-            except Exception as e:
-                node["err"] = str(e)[:120]
-            books.append(node)
-            time.sleep(0.4)
-        site[slug] = {"bookId": bid, "top": [t["title"] for t in top], "books": books}
-        print("OK", slug, "top", len(top))
-    except Exception as e:
-        errors[slug] = str(e)[:200]
-        print("ERR", slug, e)
+          site = {}
+          errors = {}
+          for slug, bid in COLS:
+              try:
+                  top = toc_page(bid, 0)
+                  books = []
+                  for t in top:
+                      node = {"title": t["title"], "pid": t["pid"], "children": []}
+                      try:
+                          kids = toc_page(bid, int(t["pid"]))
+                          node["children"] = [k["title"] for k in kids]
+                          if kids:
+                              sample = []
+                              for k in kids[:3]:
+                                  try:
+                                      sub = toc_page(bid, int(k["pid"]))
+                                      sample.append({"t": k["title"], "n": len(sub), "sub": [x["title"] for x in sub[:5]]})
+                                  except Exception as e:
+                                      sample.append({"t": k["title"], "err": str(e)[:80]})
+                              node["sample"] = sample
+                      except Exception as e:
+                          node["err"] = str(e)[:120]
+                      books.append(node)
+                      time.sleep(0.4)
+                  site[slug] = {"bookId": bid, "top": [t["title"] for t in top], "books": books}
+                  print("OK", slug, "top", len(top))
+              except Exception as e:
+                  errors[slug] = str(e)[:200]
+                  print("ERR", slug, e)
 
-json.dump({"site": site, "errors": errors}, open("tmp-toc-site.json", "w", encoding="utf-8"), ensure_ascii=False)
+          json.dump({"site": site, "errors": errors}, open("tmp-toc-site.json", "w", encoding="utf-8"), ensure_ascii=False)
 
-man = json.load(open("library-lillah/data/manifest.json", encoding="utf-8"))
-byid = {c["id"]: c for c in man["collections"]}
-def norm(s):
-    return re.sub(r"\s+", " ", (s or "").replace("ـ", "")).strip()
-report = {}
-for slug, sd in site.items():
-    c = byid.get(slug)
-    rec = {"site_top": len(sd["top"])}
-    if "kind" in c:
-        idx = json.load(open("library-lillah/data/" + slug + "/index.json", encoding="utf-8"))
-        our_titles = [b["t"] for b in idx["books"]]
-        chapters_flat = []
-        for ck in idx["chunks"]:
-            for x in ck.get("chapters", []):
-                chapters_flat.append(x["t"])
-        rec["our_top"] = len(our_titles)
-        rec["our_chapters"] = len(chapters_flat)
-        same = [norm(a) == norm(b) for a, b in zip(sd["top"], our_titles)]
-        rec["top_same"] = bool(len(sd["top"]) == len(our_titles) and all(same))
-        diffs = []
-        for i in range(max(len(sd["top"]), len(our_titles))):
-            a = sd["top"][i] if i < len(sd["top"]) else None
-            b = our_titles[i] if i < len(our_titles) else None
-            if norm(a) != norm(b):
-                diffs.append([i, a, b])
-        rec["top_diffs"] = diffs[:20]
-        rec["site_chapters_total"] = sum(len(b.get("children", [])) for b in sd["books"])
-        rec["site_chapters_with_err"] = sum(1 for b in sd["books"] if b.get("err"))
-    else:
-        our_titles = [b["title"] for b in c["books"]]
-        rec["our_top"] = len(our_titles)
-        rec["top_same"] = bool(len(sd["top"]) == len(our_titles) and all(norm(a) == norm(b) for a, b in zip(sd["top"], our_titles)))
-        rec["top_diffs"] = [[i, sd["top"][i] if i < len(sd["top"]) else None, our_titles[i] if i < len(our_titles) else None]
-                           for i in range(max(len(sd["top"]), len(our_titles)))
-                           if norm(sd["top"][i] if i < len(sd["top"]) else None) != norm(our_titles[i] if i < len(our_titles) else None)][:20]
-        ch = []
-        books_d = c["books"]
-        for i, b in enumerate(books_d):
-            j = json.load(open("library-lillah/data/" + slug + "/" + str(b["id"]) + ".json", encoding="utf-8"))
-            ours = [x[0] for x in j.get("c", [])]
-            site_children = sd["books"][i].get("children", []) if i < len(sd["books"]) else []
-            ch.append({"i": i, "book": norm(b["title"]), "our_n": len(ours), "site_n": len(site_children),
-                       "same": len(ours) == len(site_children) and all(norm(x) == norm(y) for x, y in zip(ours, site_children)),
-                       "site": site_children if len(site_children) <= 12 else site_children[:12]})
-        rec["chapters"] = ch
-        rec["chapters_mismatch"] = sum(1 for x in ch if not x["same"])
-    report[slug] = rec
+          man = json.load(open("library-lillah/data/manifest.json", encoding="utf-8"))
+          byid = {c["id"]: c for c in man["collections"]}
+          def norm(s):
+              return re.sub(r"\s+", " ", (s or "").replace("ـ", "")).strip()
+          report = {}
+          for slug, sd in site.items():
+              c = byid.get(slug)
+              rec = {"site_top": len(sd["top"])}
+              if "kind" in c:
+                  idx = json.load(open("library-lillah/data/" + slug + "/index.json", encoding="utf-8"))
+                  our_titles = [b["t"] for b in idx["books"]]
+                  chapters_flat = []
+                  for ck in idx["chunks"]:
+                      for x in ck.get("chapters", []):
+                          chapters_flat.append(x["t"])
+                  rec["our_top"] = len(our_titles)
+                  rec["our_chapters"] = len(chapters_flat)
+                  same = [norm(a) == norm(b) for a, b in zip(sd["top"], our_titles)]
+                  rec["top_same"] = bool(len(sd["top"]) == len(our_titles) and all(same))
+                  diffs = []
+                  for i in range(max(len(sd["top"]), len(our_titles))):
+                      a = sd["top"][i] if i < len(sd["top"]) else None
+                      b = our_titles[i] if i < len(our_titles) else None
+                      if norm(a) != norm(b):
+                          diffs.append([i, a, b])
+                  rec["top_diffs"] = diffs[:20]
+                  rec["site_chapters_total"] = sum(len(b.get("children", [])) for b in sd["books"])
+                  rec["site_chapters_with_err"] = sum(1 for b in sd["books"] if b.get("err"))
+              else:
+                  our_titles = [b["title"] for b in c["books"]]
+                  rec["our_top"] = len(our_titles)
+                  rec["top_same"] = bool(len(sd["top"]) == len(our_titles) and all(norm(a) == norm(b) for a, b in zip(sd["top"], our_titles)))
+                  rec["top_diffs"] = [[i, sd["top"][i] if i < len(sd["top"]) else None, our_titles[i] if i < len(our_titles) else None]
+                                     for i in range(max(len(sd["top"]), len(our_titles)))
+                                     if norm(sd["top"][i] if i < len(sd["top"]) else None) != norm(our_titles[i] if i < len(our_titles) else None)][:20]
+                  ch = []
+                  books_d = c["books"]
+                  for i, b in enumerate(books_d):
+                      j = json.load(open("library-lillah/data/" + slug + "/" + str(b["id"]) + ".json", encoding="utf-8"))
+                      ours = [x[0] for x in j.get("c", [])]
+                      site_children = sd["books"][i].get("children", []) if i < len(sd["books"]) else []
+                      ch.append({"i": i, "book": norm(b["title"]), "our_n": len(ours), "site_n": len(site_children),
+                                 "same": len(ours) == len(site_children) and all(norm(x) == norm(y) for x, y in zip(ours, site_children)),
+                                 "site": site_children if len(site_children) <= 12 else site_children[:12]})
+                  rec["chapters"] = ch
+                  rec["chapters_mismatch"] = sum(1 for x in ch if not x["same"])
+              report[slug] = rec
 
-json.dump({"errors": errors, "report": report}, open("tmp-toc-report.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-print("REPORT DONE")
-for k, v in report.items():
-    print(k, "top", v.get("site_top"), "/", v.get("our_top"), "top_same", v.get("top_same"), "chapMis", v.get("chapters_mismatch"))
-PY
+          json.dump({"errors": errors, "report": report}, open("tmp-toc-report.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          print("REPORT DONE")
+          for k, v in report.items():
+              print(k, "top", v.get("site_top"), "/", v.get("our_top"), "top_same", v.get("top_same"), "chapMis", v.get("chapters_mismatch"))
+          PY
       - name: Commit report
         run: |
           git config user.name "github-actions[bot]"
