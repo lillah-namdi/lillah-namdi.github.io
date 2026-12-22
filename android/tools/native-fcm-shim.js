@@ -4,6 +4,7 @@
 
   var REMINDER_DEFAULTS = {
     prayer: { enabled: true, mode: "prayer", prayer: "all", offset: 0, time: "" },
+    salahAdhkar: { enabled: true, mode: "prayer", prayer: "all", offset: 20, time: "" },
     wake: { enabled: true, mode: "prayer", prayer: "Fajr", offset: -15, time: "" },
     morning: { enabled: true, mode: "prayer", prayer: "Fajr", offset: 20, time: "" },
     wirdMorning: { enabled: true, mode: "fixed", time: "05:30" },
@@ -57,7 +58,7 @@
         enabled: typeof item.enabled === "boolean" ? item.enabled : d.enabled,
         mode: item.mode || d.mode
       };
-      if (id === "prayer") {
+      if (id === "prayer" || id === "salahAdhkar") {
         res.mode = "prayer";
         res.prayer = "all";
         res.offset = typeof item.offset === "number" ? item.offset : d.offset;

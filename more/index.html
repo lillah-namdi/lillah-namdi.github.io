@@ -773,6 +773,25 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
         </div>
       </div>
     </li>
+    <li class="rem-item" data-rem-card="salahAdhkar">
+        <div class="rem-row">
+          <div class="rem-text"><b>أذكار الصلاة</b><span data-rem-summary="salahAdhkar">بعد كل صلاة ٢٠ دقيقة</span></div>
+          <div class="rem-actions"><button type="button" class="switch" role="switch" aria-checked="true" data-reminder="salahAdhkar" aria-label="أذكار الصلاة"></button><button type="button" class="rem-gear" data-rem-toggle="salahAdhkar" aria-expanded="false" aria-controls="rem-panel-salahAdhkar" aria-label="تعديل وقت أذكار الصلاة"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-chevron"></use></svg></button></div>
+        </div>
+      <div class="rem-panel" id="rem-panel-salahAdhkar" data-rem-panel="salahAdhkar" hidden>
+        <div class="rem-field">
+          <span class="rem-label">توقيت التنبيه</span>
+          <div class="rem-inline">
+            <select data-rem-dir="salahAdhkar" aria-label="قبل أو بعد الصلاة">
+              <option value="-1">قبل الصلاة</option>
+              <option value="1" selected>بعد الصلاة</option>
+            </select>
+            <input type="number" min="0" max="180" step="1" inputmode="numeric" data-rem-minutes="salahAdhkar" value="20" aria-label="عدد الدقائق">
+            <span class="rem-hint">دقيقة</span>
+          </div>
+        </div>
+      </div>
+    </li>
     <li class="rem-item" data-rem-card="wake">
         <div class="rem-row">
           <div class="rem-text"><b>أذكار الاستيقاظ</b><span data-rem-summary="wake">قبل الفجر ١٥ دقيقة</span></div>
@@ -1355,7 +1374,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
       if (h12 === 0) h12 = 12;
       return ard(h12) + ":" + ard(m[2]) + " " + suffix;
     }
-    var IDS = ["prayer", "wake", "morning", "wirdMorning", "evening", "wirdEvening", "sleep", "schedule", "qiyam", "ayah", "hadith", "dhikr"];
+    var IDS = ["prayer", "salahAdhkar", "wake", "morning", "wirdMorning", "evening", "wirdEvening", "sleep", "schedule", "qiyam", "ayah", "hadith", "dhikr"];
     function prayerName(id) { return id === "evening" ? "العصر" : "الفجر"; }
     function summary(id) {
       var s = settings[id] || {};
@@ -1363,6 +1382,11 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
         var off = Number(s.offset) || 0;
         if (!off) return "عند دخول الوقت";
         return (off < 0 ? "قبل دخول الوقت " : "بعد دخول الوقت ") + ard(Math.abs(off)) + " دقيقة";
+      }
+      if (id === "salahAdhkar") {
+        var eo = Number(s.offset) || 0;
+        if (!eo) return "عند دخول كل صلاة";
+        return (eo < 0 ? "قبل كل صلاة " : "بعد كل صلاة ") + ard(Math.abs(eo)) + " دقيقة";
       }
       if (id === "wake" || id === "morning" || id === "evening") {
         if (s.mode === "fixed" && s.time) return "وقت ثابت " + fmtTime(s.time);

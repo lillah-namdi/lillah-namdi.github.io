@@ -728,7 +728,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
   <p class="hero-sub">19 ديسمبر 2026</p>
 </section>
 <a class="card next-prayer full" href="/prayer">
-    <div class="np-top"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mosque"></use></svg><span data-reminder-label>الأذكار/الورد القادم</span></div>
+    <div class="np-top"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mosque"></use></svg><span data-reminder-label>الموعد القادم</span></div>
     <p class="np-name" data-reminder-name>التذكيرات</p>
     <p class="np-time" data-reminder-time>—</p>
     <p class="np-count" data-reminder-countdown hidden>—</p>
@@ -1090,6 +1090,8 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
       sleep: { enabled: true, mode: "fixed", time: "21:30" },
       schedule: { enabled: true, mode: "fixed", time: "22:00" },
       qiyam: { enabled: true, mode: "lastThird", time: "" },
+      duha: { enabled: true, mode: "prayer", prayer: "Sunrise", offset: 15, time: "" },
+      salahAdhkar: { enabled: true, mode: "prayer", prayer: "all", offset: 20, time: "" },
       ayah: { enabled: true, mode: "fixed", time: "07:00" },
       hadith: { enabled: true, mode: "fixed", time: "12:30" },
       dhikr: { enabled: true, mode: "fixed", time: "16:30" }
@@ -1103,11 +1105,20 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
       sleep: "أذكار النوم",
       schedule: "تذكير الجدول",
       qiyam: "قيام الليل",
+      duha: "صلاة الضحى",
+      salahAdhkar: "أذكار الصلاة",
       ayah: "آية اليوم",
       hadith: "حديث اليوم",
       dhikr: "ذكر اليوم"
     };
-    var REMINDER_ORDER = ["wake", "morning", "wirdMorning", "evening", "wirdEvening", "sleep", "schedule", "qiyam", "ayah", "hadith", "dhikr"];
+    var REMINDER_ORDER = ["wake", "morning", "wirdMorning", "duha", "evening", "wirdEvening", "sleep", "schedule", "qiyam", "salahAdhkar"];
+    var CARD_PRAYERS = [
+      { key: "Fajr", name: "الفجر" },
+      { key: "Dhuhr", name: "الظهر" },
+      { key: "Asr", name: "العصر" },
+      { key: "Maghrib", name: "المغرب" },
+      { key: "Isha", name: "العشاء" }
+    ];
     var reminderSettings = function () {
       var raw = null;
       try { if (window.LillahReminders && typeof window.LillahReminders.get === "function") raw = window.LillahReminders.get(); } catch (error) { raw = null; }
@@ -1207,10 +1218,20 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
       var raw = reminderSettings();
       var best = null;
       var anyEnabled = false;
+      var consider = function (id, name, at) {
+        if (at === null || at === undefined) return;
+        if (best === null || at < best.at) best = { id: id, name: name, at: at };
+      };
       REMINDER_ORDER.forEach(function (id) {
         var s = reminderSetting(raw, id);
         if (!s.enabled) return;
         anyEnabled = true;
+        if (id === "salahAdhkar") {
+          CARD_PRAYERS.forEach(function (prayer) {
+            consider(id, REMINDER_NAMES[id], reminderPrayerAt(prayer.key, s.offset, now));
+          });
+          return;
+        }
         var at = null;
         if (id === "qiyam" && s.mode !== "fixed") {
           at = reminderLastThirdAt(now);
@@ -1219,13 +1240,18 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
         } else if (s.mode === "prayer") {
           at = reminderPrayerAt(s.prayer || REMINDER_DEFAULTS[id].prayer, s.offset, now);
         }
+        consider(id, REMINDER_NAMES[id], at);
+      });
+      CARD_PRAYERS.forEach(function (prayer) {
+        var at = reminderPrayerAt(prayer.key, 0, now);
         if (at === null) return;
-        if (best === null || at < best.at) best = { id: id, name: REMINDER_NAMES[id], at: at };
+        anyEnabled = true;
+        consider("prayer-" + prayer.key, prayer.name, at);
       });
       return { next: best, anyEnabled: anyEnabled };
     };
     var paintReminder = function (next, anyEnabled) {
-      var label = "الأذكار/الورد القادم";
+      var label = "الموعد القادم";
       var name = next ? next.name : "التذكيرات";
       var clock = next ? formatReminderClock(next.at) : (anyEnabled ? "جارٍ التحديث" : "موقوفة");
       elReminderNames.forEach(function (el) { if (el.textContent !== name) el.textContent = name; });

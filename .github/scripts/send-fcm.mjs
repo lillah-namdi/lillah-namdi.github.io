@@ -116,6 +116,7 @@ function bodyForKey(reminder) {
    القيم هنا هي الافتراضية لأي توكن قديم بلا إعدادات. */
 const REMINDER_DEFAULTS = {
   prayer: { enabled: true, mode: "prayer", prayer: "all", offset: 0, time: "" },
+  salahAdhkar: { enabled: true, mode: "prayer", prayer: "all", offset: 20, time: "" },
   wake: { enabled: true, mode: "prayer", prayer: "Fajr", offset: -15, time: "" },
   morning: { enabled: true, mode: "prayer", prayer: "Fajr", offset: 20, time: "" },
   wirdMorning: { enabled: true, mode: "fixed", time: "05:30" },
@@ -136,11 +137,16 @@ const REMINDERS = [
   { key: "asr", setting: "prayer", type: "prayer", prayer: "Asr", offset: 0, title: "صلاة العصر", body: "حان الآن وقت صلاة العصر", url: "/prayer" },
   { key: "maghrib", setting: "prayer", type: "prayer", prayer: "Maghrib", offset: 0, title: "صلاة المغرب", body: "حان الآن وقت صلاة المغرب 🌇", url: "/prayer" },
   { key: "isha", setting: "prayer", type: "prayer", prayer: "Isha", offset: 0, title: "صلاة العشاء", body: "حان الآن وقت صلاة العشاء", url: "/prayer" },
+  { key: "salahAdhkarFajr", setting: "salahAdhkar", type: "prayer", prayer: "Fajr", offset: 0, title: "أذكار الصلاة", body: "حان وقت أذكار الصلاة بعد صلاة الفجر", url: "/salah-adhkar" },
+  { key: "salahAdhkarDhuhr", setting: "salahAdhkar", type: "prayer", prayer: "Dhuhr", offset: 0, title: "أذكار الصلاة", body: "حان وقت أذكار الصلاة بعد صلاة الظهر", url: "/salah-adhkar" },
+  { key: "salahAdhkarAsr", setting: "salahAdhkar", type: "prayer", prayer: "Asr", offset: 0, title: "أذكار الصلاة", body: "حان وقت أذكار الصلاة بعد صلاة العصر", url: "/salah-adhkar" },
+  { key: "salahAdhkarMaghrib", setting: "salahAdhkar", type: "prayer", prayer: "Maghrib", offset: 0, title: "أذكار الصلاة", body: "حان وقت أذكار الصلاة بعد صلاة المغرب", url: "/salah-adhkar" },
+  { key: "salahAdhkarIsha", setting: "salahAdhkar", type: "prayer", prayer: "Isha", offset: 0, title: "أذكار الصلاة", body: "حان وقت أذكار الصلاة بعد صلاة العشاء", url: "/salah-adhkar" },
   { key: "wake", setting: "wake", type: "prayer", prayer: "Fajr", offset: -15, title: "أذكار الاستيقاظ", url: "/adhkar?cat=wake" },
   { key: "morning", setting: "morning", type: "prayer", prayer: "Fajr", offset: 20, title: "أذكار الصباح", url: "/adhkar?cat=morning" },
-  { key: "wirdMorning", setting: "wirdMorning", type: "fixed", time: "05:30", title: "ورد الصباح", body: "حان وقت ورد الصباح — قُم معي لله نمضي", url: "/wird" },
+  { key: "wirdMorning", setting: "wirdMorning", type: "fixed", time: "05:30", title: "ورد الصباح", body: "حان وقت ورد الصباح — قُم معي لله نمضي", url: "/mushaf?resume=1" },
   { key: "evening", setting: "evening", type: "prayer", prayer: "Asr", offset: 15, title: "أذكار المساء", url: "/adhkar?cat=evening" },
-  { key: "wirdEvening", setting: "wirdEvening", type: "fixed", time: "17:30", title: "ورد اليوم", body: "حان وقت ورد اليوم", url: "/wird" },
+  { key: "wirdEvening", setting: "wirdEvening", type: "fixed", time: "17:30", title: "ورد اليوم", body: "حان وقت ورد اليوم", url: "/mushaf?resume=1" },
   { key: "sleep", setting: "sleep", type: "fixed", time: "21:30", title: "أذكار النوم", url: "/adhkar?cat=sleep" },
   { key: "schedule", setting: "schedule", type: "fixed", time: "22:00", title: "تذكير الجدول", body: "تذكير: راجع جدولك واكتب ما تريد إنجازه", url: "/checkin" },
   { key: "qiyam", setting: "qiyam", type: "lastThird", title: "قيام الليل", body: "حان الثلث الأخير من الليل — قُم لقيام الليل 🌙", url: "/" },
@@ -222,7 +228,7 @@ function normalizeReminderSettings(raw) {
       enabled: typeof item.enabled === "boolean" ? item.enabled : d.enabled,
       mode: item.mode || d.mode,
     };
-    if (id === "prayer") {
+    if (id === "prayer" || id === "salahAdhkar") {
       res.mode = "prayer";
       res.prayer = "all";
       res.offset = typeof item.offset === "number" ? item.offset : d.offset;
@@ -420,8 +426,8 @@ async function fetchPrayerTimings(cityId, adenDate) {
 }
 
 function reminderSetting(settings, reminder) {
-  if (reminder.setting === "prayer") {
-    const base = settings.prayer || REMINDER_DEFAULTS.prayer;
+  if (reminder.setting === "prayer" || reminder.setting === "salahAdhkar") {
+    const base = settings[reminder.setting] || REMINDER_DEFAULTS[reminder.setting];
     return {
       enabled: base.enabled !== false,
       mode: "prayer",
