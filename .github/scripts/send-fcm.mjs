@@ -10,9 +10,10 @@ const SCOPES = [
 ].join(" ");
 const TIMEZONE = "Asia/Aden";
 const DEFAULT_CITY = "makkah";
-const WINDOW_MINUTES = 60;
+/* نافذة التسامح: الإشعار يُرسل خلال ١٥ دقيقة من وقته فقط (السكربت يفحص كل دقيقة داخل التشغيل) */
+const WINDOW_MINUTES = 15;
 
-/* مدن التطبيق (نفس قائمة صفحة الصلاة والرئيسية). tune لصنعاء: العصر -4 (15:10) والمغرب +8 (17:45) والعشاء -25 (18:25). */
+/* مدن التطبيق (نفس قائمة صفحة الصلاة والرئيسية). tune لصنعاء: العصر -4 (15:10) والمغرب +8 (17:46) والعشاء -19 (18:32). */
 const CITIES = {
   makkah: { lat: 21.4225, lng: 39.8262, method: 4 },
   madinah: { lat: 24.4672, lng: 39.6111, method: 4 },
@@ -193,6 +194,16 @@ async function getAccessToken() {
   const data = await response.json();
   if (!data.access_token) throw new Error("oauth token response has no access_token");
   return data.access_token;
+}
+
+/* التوكن صالح ساعة؛ نجدده كل ٤٠ دقيقة داخل التشغيل الطويل */
+let cachedToken = { value: "", at: 0 };
+async function getCachedAccessToken() {
+  const now = Date.now();
+  if (cachedToken.value && now - cachedToken.at < 40 * 60 * 1000) return cachedToken.value;
+  const token = await getAccessToken();
+  cachedToken = { value: token, at: now };
+  return token;
 }
 
 function cleanTime(value) {
@@ -425,6 +436,16 @@ async function fetchPrayerTimings(cityId, adenDate) {
   return timings;
 }
 
+/* مواقيت المدن تُجلب مرة لكل مدينة/تاريخ وتُعاد استخدامها في فحص كل دقيقة */
+const timingsCache = new Map();
+async function fetchTimingsCached(cityId, date) {
+  const key = `${cityId}:${date}`;
+  if (timingsCache.has(key)) return timingsCache.get(key);
+  const timings = await fetchPrayerTimings(cityId, date);
+  timingsCache.set(key, timings);
+  return timings;
+}
+
 function reminderSetting(settings, reminder) {
   if (reminder.setting === "prayer" || reminder.setting === "salahAdhkar") {
     const base = settings[reminder.setting] || REMINDER_DEFAULTS[reminder.setting];
@@ -538,39 +559,15 @@ async function broadcast(accessToken, tokens, message) {
   return { sent, failed, removed };
 }
 
-async function main() {
-  if (PREVIEW) {
-    for (const reminder of REMINDERS) {
-      const body = bodyForKey(reminder);
-      console.log(`[${reminder.key}] ${reminder.title} :: ${body.replace(/\n/g, " / ")} :: chars=${body.length}`);
-    }
-    return;
-  }
-  const accessToken = await getAccessToken();
-  const tokens = await listTokens(accessToken);
-  console.log(`pushTokens: ${tokens.length}`);
-
-  const manualTitle = (process.env.INPUT_TITLE || "").trim();
-  const manualBody = (process.env.INPUT_BODY || "").trim();
-  if (manualTitle || manualBody) {
-    const message = {
-      key: "manual",
-      title: manualTitle || "إشعار تجريبي",
-      body: manualBody || "اختبار الإشعارات من لِله نمضي",
-      url: "/",
-    };
-    const result = await broadcast(accessToken, tokens, message);
-    console.log(`manual send -> sent:${result.sent} failed:${result.failed} removed:${result.removed}`);
-    return;
-  }
-
+async function runOnce(accessToken) {
   const baseNow = new Date();
-  console.log(`UTC time: ${baseNow.toISOString()}`);
+  const tokens = await listTokens(accessToken);
 
-  /* مواقيت كل مدينة تُجلب مرة واحدة لكل تشغيل، حسب مدينة كل جهاز */
+  /* مواقيت كل مدينة/يوم تُجلب مرة وتُعاد في الفحص التالي */
   const ctxByCity = new Map();
   const loadCityCtx = async (cityId, cityNow) => {
-    if (ctxByCity.has(cityId)) return ctxByCity.get(cityId);
+    const key = `${cityId}:${cityNow.date}`;
+    if (ctxByCity.has(key)) return ctxByCity.get(key);
     const ctx = {
       today: cityNow.date,
       yesterday: addDays(cityNow.date, -1),
@@ -579,7 +576,7 @@ async function main() {
     };
     for (const date of [ctx.yesterday, ctx.today, ctx.tomorrow]) {
       try {
-        ctx.timings[date] = await fetchPrayerTimings(cityId, date);
+        ctx.timings[date] = await fetchTimingsCached(cityId, date);
       } catch (error) {
         console.warn(`prayer timings unavailable for ${cityId} ${date}: ${error.message}`);
       }
@@ -588,7 +585,7 @@ async function main() {
     if (todayTimings) {
       console.log(`timings ${cityId} ${ctx.today}: Fajr ${String(todayTimings.Fajr || "").split(" ")[0]} Maghrib ${String(todayTimings.Maghrib || "").split(" ")[0]} Isha ${String(todayTimings.Isha || "").split(" ")[0]}`);
     }
-    ctxByCity.set(cityId, ctx);
+    ctxByCity.set(key, ctx);
     return ctx;
   };
 
@@ -659,12 +656,62 @@ async function main() {
     }
   }
 
-  console.log(`cities: ${JSON.stringify(cityCounts)}`);
-  for (const key of Object.keys(stats)) {
-    console.log(`${key}: sent:${stats[key].sent} failed:${stats[key].failed}`);
+  return { tokens: tokens.length, cityCounts, stats, sentTotal, failedTotal, removedTotal };
+}
+
+async function main() {
+  if (PREVIEW) {
+    for (const reminder of REMINDERS) {
+      const body = bodyForKey(reminder);
+      console.log(`[${reminder.key}] ${reminder.title} :: ${body.replace(/\n/g, " / ")} :: chars=${body.length}`);
+    }
+    return;
   }
-  console.log(`done: sent:${sentTotal} failed:${failedTotal} removed:${removedTotal}`);
-  if (!sentTotal && !failedTotal) console.log("no reminder due at this time");
+
+  const manualTitle = (process.env.INPUT_TITLE || "").trim();
+  const manualBody = (process.env.INPUT_BODY || "").trim();
+
+  /* GitHub schedule لا يلتزم كل ٥ دقائق دائمًا (يتأخر أحيانًا لعشرات الدقائق)،
+     فالتشغيل الواحد يظل يفحص كل دقيقة حتى FCM_LOOP_MINUTES ثم ينتهي ويتسلم التشغيل المجدول التالي. */
+  const loopMinutes = Number(process.env.FCM_LOOP_MINUTES || 0);
+  const loopMs = Number.isFinite(loopMinutes) && loopMinutes > 0 ? loopMinutes * 60 * 1000 : 0;
+  const deadline = loopMs ? Date.now() + loopMs : 0;
+
+  while (true) {
+    const cycleStarted = Date.now();
+    try {
+      const accessToken = await getCachedAccessToken();
+      if (manualTitle || manualBody) {
+        const tokens = await listTokens(accessToken);
+        const message = {
+          key: "manual",
+          title: manualTitle || "إشعار تجريبي",
+          body: manualBody || "اختبار الإشعارات من لِله نمضي",
+          url: "/",
+        };
+        const result = await broadcast(accessToken, tokens, message);
+        console.log(`manual send -> sent:${result.sent} failed:${result.failed} removed:${result.removed}`);
+        return;
+      }
+      const r = await runOnce(accessToken);
+      console.log(`[${new Date().toISOString()}] tokens:${r.tokens} sent:${r.sentTotal} failed:${r.failedTotal} removed:${r.removedTotal}`);
+      if (r.sentTotal || r.failedTotal || r.removedTotal) {
+        console.log(`cities: ${JSON.stringify(r.cityCounts)}`);
+        for (const key of Object.keys(r.stats)) {
+          console.log(`${key}: sent:${r.stats[key].sent} failed:${r.stats[key].failed}`);
+        }
+        console.log(`done: sent:${r.sentTotal} failed:${r.failedTotal} removed:${r.removedTotal}`);
+      }
+    } catch (error) {
+      console.error(`[${new Date().toISOString()}] cycle failed: ${error && error.message ? error.message : String(error)}`);
+      cachedToken = { value: "", at: 0 };
+    }
+    if (!loopMs) return;
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) return;
+    const wait = Math.min(60000 - (Date.now() - cycleStarted), remaining);
+    await new Promise((resolve) => setTimeout(resolve, Math.max(1000, wait)));
+  }
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
