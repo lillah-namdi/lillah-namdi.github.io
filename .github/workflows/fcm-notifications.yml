@@ -1,7 +1,9 @@
 name: fcm-notifications
 on:
   schedule:
-    # فحص كل 5 دقائق — يحسب الوقت المحلي لكل مدينة حسب توقيتها المخزّن مع الجهاز
+    # فحص كل 5 دقائق — GitHub قد يؤخر الجدولة نفسها لعشرات الدقائق،
+    # فالتشغيل الواحد يظل يعمل نحو 56 دقيقة ويفحص كل دقيقة (FCM_LOOP_MINUTES)
+    # حتى يصل إشعار الصلاة في وقته، والتشغيل المجدول التالي ينتظر في الطابور ويبدأ فور انتهائه.
     - cron: '*/5 * * * *'
   workflow_dispatch:
     inputs:
@@ -21,7 +23,7 @@ concurrency:
 jobs:
   notify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,4 +34,5 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           INPUT_TITLE: ${{ github.event.inputs.title }}
           INPUT_BODY: ${{ github.event.inputs.body }}
+          FCM_LOOP_MINUTES: '56'
         run: node .github/scripts/send-fcm.mjs
