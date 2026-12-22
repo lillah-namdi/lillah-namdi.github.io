@@ -194,6 +194,7 @@ public class MainActivity extends Activity {
             }
         });
         syncFcmToken();
+        LocalReminderScheduler.rescheduleAsync(this);
 
         setupUpdater();
 
@@ -739,6 +740,7 @@ public class MainActivity extends Activity {
         } else if (requestCode == REQ_NOTIFICATIONS) {
             boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
             notificationDenied = !granted;
+            if (granted) LocalReminderScheduler.rescheduleAsync(this);
         }
     }
 
@@ -861,6 +863,7 @@ public class MainActivity extends Activity {
             final String clean = city.trim().toLowerCase();
             if (clean.isEmpty() || clean.length() > 40 || !clean.matches("[a-z0-9_-]+")) return;
             getSharedPreferences(REMINDER_PREFS, MODE_PRIVATE).edit().putString("city", clean).apply();
+            LocalReminderScheduler.rescheduleAsync(MainActivity.this);
             pushCityWithToken(clean);
         }
 
@@ -873,7 +876,23 @@ public class MainActivity extends Activity {
                 return;
             }
             getSharedPreferences(REMINDER_PREFS, MODE_PRIVATE).edit().putString("reminders", json).apply();
+            LocalReminderScheduler.rescheduleAsync(MainActivity.this);
             pushRemindersWithToken(json);
+        }
+
+        @JavascriptInterface
+        public void savePrayerCache(String city, String json) {
+            if (city == null || json == null || json.isEmpty()) return;
+            final String clean = city.trim().toLowerCase();
+            if (clean.isEmpty() || clean.length() > 40 || !clean.matches("[a-z0-9_-]+")) return;
+            try {
+                JSONObject obj = new JSONObject(json);
+                if (!obj.has("entries")) return;
+            } catch (Exception error) {
+                return;
+            }
+            getSharedPreferences("lillah_prayer_cache", MODE_PRIVATE).edit().putString("cache_" + clean, json).apply();
+            LocalReminderScheduler.rescheduleAsync(MainActivity.this);
         }
 
         @JavascriptInterface

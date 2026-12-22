@@ -308,7 +308,8 @@ async function listTokens(accessToken) {
       const token = docToken || id;
       const reminders = fields.reminders ? firestoreValue(fields.reminders) : null;
       const cityRaw = fields.city && fields.city.stringValue ? fields.city.stringValue : "";
-      if (token && token.length > 50 && token !== "__probe__") tokens.push({ token, id, reminders, city: normalizeCityId(cityRaw) });
+      const localOnly = fields.localOnly ? firestoreValue(fields.localOnly) === true : false;
+      if (token && token.length > 50 && token !== "__probe__") tokens.push({ token, id, reminders, city: normalizeCityId(cityRaw), localOnly });
     }
     pageToken = data.nextPageToken || "";
     if (!pageToken) break;
@@ -595,7 +596,9 @@ async function runOnce(accessToken) {
   let removedTotal = 0;
 
   const cityCounts = {};
+  let localOnlySkipped = 0;
   for (const item of tokens) {
+    if (item.localOnly) { localOnlySkipped += 1; continue; }
     const cityId = normalizeCityId(item.city);
     cityCounts[cityId] = (cityCounts[cityId] || 0) + 1;
     const cityNow = zoneNow(CITY_TZ[cityId] || TIMEZONE, baseNow);
@@ -697,6 +700,7 @@ async function main() {
       console.log(`[${new Date().toISOString()}] tokens:${r.tokens} sent:${r.sentTotal} failed:${r.failedTotal} removed:${r.removedTotal}`);
       if (r.sentTotal || r.failedTotal || r.removedTotal) {
         console.log(`cities: ${JSON.stringify(r.cityCounts)}`);
+  console.log(`localOnly skipped: ${localOnlySkipped}`);
         for (const key of Object.keys(r.stats)) {
           console.log(`${key}: sent:${r.stats[key].sent} failed:${r.stats[key].failed}`);
         }
