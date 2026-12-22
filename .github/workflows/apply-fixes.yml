@@ -1,0 +1,21 @@
+name: apply-fixes
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply fixes
+        run: python3 .github/scripts/apply-fixes.py
+      - name: Commit and push
+        run: |
+          git config user.name "Pally"
+          git config user.email "pally@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 1; fi
+          git commit -m "[skip ci] إصلاح صفحات زيّن جنتك (فضائل)، أسهم التذكيرات، عدادات ابني جنتك، وفضائل السور"
+          git push origin HEAD:main
