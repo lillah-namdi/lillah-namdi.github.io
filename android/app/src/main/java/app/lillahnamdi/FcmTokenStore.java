@@ -20,45 +20,21 @@ public final class FcmTokenStore {
     private FcmTokenStore() {
     }
 
+    /* التطبيق يرسل الإشعارات محليًا بلا إنترنت، فيُوسم التوكن localOnly ليتخطاه إرسال FCM المجدول. */
     public static void save(String token) {
         if (token == null || token.isEmpty()) return;
         String docId = URLEncoder.encode(token, StandardCharsets.UTF_8);
         String url = "https://firestore.googleapis.com/v1/projects/" + PROJECT
-                + "/databases/(default)/documents/pushTokens?documentId=" + docId
-                + "&key=" + API_KEY;
+                + "/databases/(default)/documents/pushTokens/" + docId
+                + "?key=" + API_KEY
+                + "&updateMask.fieldPaths=token"
+                + "&updateMask.fieldPaths=time"
+                + "&updateMask.fieldPaths=localOnly"
+                + "&updateMask.fieldPaths=localModeAt";
         String body = "{\"fields\":{\"token\":{\"stringValue\":\"" + escape(token)
-                + "\"},\"time\":{\"stringValue\":\"" + Instant.now().toString() + "\"}}}";
-
-        for (int attempt = 0; attempt < 3; attempt++) {
-            HttpURLConnection conn = null;
-            try {
-                conn = (HttpURLConnection) new URL(url).openConnection();
-                conn.setRequestMethod("POST");
-                conn.setConnectTimeout(15000);
-                conn.setReadTimeout(15000);
-                conn.setDoOutput(true);
-                conn.setRequestProperty("Content-Type", "application/json");
-                byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
-                conn.setFixedLengthStreamingMode(bytes.length);
-                try (OutputStream os = conn.getOutputStream()) {
-                    os.write(bytes);
-                }
-                int code = conn.getResponseCode();
-                if ((code >= 200 && code < 300) || code == 409) {
-                    return;
-                }
-                Log.w(TAG, "token save returned " + code);
-            } catch (Exception error) {
-                Log.w(TAG, "token save failed", error);
-            } finally {
-                if (conn != null) conn.disconnect();
-            }
-            try {
-                Thread.sleep(2000);
-            } catch (InterruptedException interrupted) {
-                return;
-            }
-        }
+                + "\"},\"time\":{\"stringValue\":\"" + Instant.now().toString()
+                + "\"},\"localOnly\":{\"booleanValue\":true},\"localModeAt\":{\"stringValue\":\"" + Instant.now().toString() + "\"}}}";
+        patch(docId, url, body);
     }
 
     public static void saveCity(String token, String city) {
@@ -69,45 +45,20 @@ public final class FcmTokenStore {
                 + "?key=" + API_KEY
                 + "&updateMask.fieldPaths=token"
                 + "&updateMask.fieldPaths=time"
-                + "&updateMask.fieldPaths=city";
+                + "&updateMask.fieldPaths=city"
+                + "&updateMask.fieldPaths=localOnly";
         JSONObject body = new JSONObject();
         try {
             JSONObject fields = new JSONObject();
             fields.put("token", stringValue(token));
             fields.put("time", stringValue(Instant.now().toString()));
             fields.put("city", stringValue(city));
+            fields.put("localOnly", booleanValue(true));
             body.put("fields", fields);
         } catch (Exception error) {
             return;
         }
-        for (int attempt = 0; attempt < 3; attempt++) {
-            HttpURLConnection conn = null;
-            try {
-                conn = (HttpURLConnection) new URL(url).openConnection();
-                conn.setRequestMethod("PATCH");
-                conn.setConnectTimeout(15000);
-                conn.setReadTimeout(15000);
-                conn.setDoOutput(true);
-                conn.setRequestProperty("Content-Type", "application/json");
-                byte[] bytes = body.toString().getBytes(StandardCharsets.UTF_8);
-                conn.setFixedLengthStreamingMode(bytes.length);
-                try (OutputStream os = conn.getOutputStream()) {
-                    os.write(bytes);
-                }
-                int code = conn.getResponseCode();
-                if (code >= 200 && code < 300) return;
-                Log.w(TAG, "city save returned " + code);
-            } catch (Exception error) {
-                Log.w(TAG, "city save failed", error);
-            } finally {
-                if (conn != null) conn.disconnect();
-            }
-            try {
-                Thread.sleep(2000);
-            } catch (InterruptedException interrupted) {
-                return;
-            }
-        }
+        patch(docId, url, body.toString());
     }
 
     public static void saveReminders(String token, String remindersJson) {
@@ -131,6 +82,7 @@ public final class FcmTokenStore {
                 + "&updateMask.fieldPaths=time"
                 + "&updateMask.fieldPaths=reminders"
                 + "&updateMask.fieldPaths=remindersUpdatedAt"
+                + "&updateMask.fieldPaths=localOnly"
                 + (hasCity ? "&updateMask.fieldPaths=city" : "");
         JSONObject body = new JSONObject();
         try {
@@ -139,12 +91,16 @@ public final class FcmTokenStore {
             fields.put("time", stringValue(Instant.now().toString()));
             fields.put("reminders", mapValue(reminders));
             fields.put("remindersUpdatedAt", stringValue(Instant.now().toString()));
+            fields.put("localOnly", booleanValue(true));
             if (hasCity) fields.put("city", stringValue(city));
             body.put("fields", fields);
         } catch (Exception error) {
             return;
         }
+        patch(docId, url, body.toString());
+    }
 
+    private static void patch(String docId, String url, String body) {
         for (int attempt = 0; attempt < 3; attempt++) {
             HttpURLConnection conn = null;
             try {
@@ -154,18 +110,16 @@ public final class FcmTokenStore {
                 conn.setReadTimeout(15000);
                 conn.setDoOutput(true);
                 conn.setRequestProperty("Content-Type", "application/json");
-                byte[] bytes = body.toString().getBytes(StandardCharsets.UTF_8);
+                byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
                 conn.setFixedLengthStreamingMode(bytes.length);
                 try (OutputStream os = conn.getOutputStream()) {
                     os.write(bytes);
                 }
                 int code = conn.getResponseCode();
-                if (code >= 200 && code < 300) {
-                    return;
-                }
-                Log.w(TAG, "reminders save returned " + code);
+                if (code >= 200 && code < 300) return;
+                Log.w(TAG, "save returned " + code + " for " + docId.length());
             } catch (Exception error) {
-                Log.w(TAG, "reminders save failed", error);
+                Log.w(TAG, "save failed", error);
             } finally {
                 if (conn != null) conn.disconnect();
             }
@@ -180,6 +134,12 @@ public final class FcmTokenStore {
     private static JSONObject stringValue(String value) throws Exception {
         JSONObject node = new JSONObject();
         node.put("stringValue", value == null ? "" : value);
+        return node;
+    }
+
+    private static JSONObject booleanValue(boolean value) throws Exception {
+        JSONObject node = new JSONObject();
+        node.put("booleanValue", value);
         return node;
     }
 
