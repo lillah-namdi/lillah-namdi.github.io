@@ -62,13 +62,13 @@ public class MainActivity extends Activity {
 
     private static final String[] UPDATE_URLS = new String[]{
             "https://lillah-namdi.web.app/version.json",
-            "https://cdn.jsdelivr.net/gh/mmr181669-ux/mmr181669-ux.github.io@main/version.json",
-            "https://mmr181669-ux.github.io/version.json"
+            "https://cdn.jsdelivr.net/gh/lillah-namdi/lillah-namdi.github.io@main/version.json",
+            "https://lillah-namdi.github.io/version.json"
     };
-    private static final String DEFAULT_APK_URL = "https://mmr181669-ux.github.io/downloads/lillah-namdi.apk";
+    private static final String DEFAULT_APK_URL = "https://lillah-namdi.github.io/downloads/lillah-namdi.apk";
     private static final String[] FALLBACK_APK_URLS = new String[]{
-            "https://mmr181669-ux.github.io/downloads/lillah-namdi.apk",
-            "https://raw.githubusercontent.com/mmr181669-ux/mmr181669-ux.github.io/main/downloads/lillah-namdi.apk",
+            "https://lillah-namdi.github.io/downloads/lillah-namdi.apk",
+            "https://raw.githubusercontent.com/lillah-namdi/lillah-namdi.github.io/main/downloads/lillah-namdi.apk",
             "https://lillah-namdi.web.app/downloads/lillah-namdi.apk"
     };
     private static final String PREFS = "lillah_updates";
