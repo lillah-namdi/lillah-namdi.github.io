@@ -15,7 +15,7 @@ jobs:
           python3 - <<'PY'
           import os
           skip_dirs = {".git", "downloads", "node_modules"}
-          skip_files = {"update-old-links.yml"}
+          skip_files = {"update-old-links.yml", "build-apk.yml"}
           skip_ext = {".png", ".apk", ".jpg", ".jpeg", ".gif", ".webp", ".zip", ".ttf", ".woff", ".woff2", ".ico"}
           reps = [
               (b"mmr181669-ux/mmr181669-ux.github.io", b"lillah-namdi/lillah-namdi.github.io"),
@@ -72,7 +72,6 @@ jobs:
           set -euo pipefail
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git rm -q .github/workflows/update-old-links.yml
           git add -A
           git commit -m "استبدال روابط المستودع القديمة mmr181669-ux بروابط lillah-namdi [skip ci]"
           git push origin HEAD:main
