@@ -234,7 +234,7 @@ jobs:
         run: |
           set +e
           echo "== purge jsDelivr cache =="
-          curl -sS -m 30 "https://purge.jsdelivr.net/gh/mmr181669-ux/mmr181669-ux.github.io@main/version.json" | head -c 400; echo
+          curl -sS -m 30 "https://purge.jsdelivr.net/gh/lillah-namdi/lillah-namdi.github.io@main/version.json" | head -c 400; echo
           sleep 8
           echo "== firebase version.json =="
           curl -sS -m 30 "https://lillah-namdi.web.app/version.json?t=$(date +%s)"; echo
