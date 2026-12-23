@@ -13,7 +13,8 @@ jobs:
       - name: Sync seerah pages
         run: |
           set -e
-          curl -fsSL -m 120 -o /tmp/seerah.zip "[[file-download-link-SC69]]"
+          curl -fsSL -m 120 -o /tmp/seerah.zip "https://github.com/lillah-namdi/lillah-namdi.github.io/releases/download/v1.1/seerah-upload.zip"
+          echo "87889f695f4d788655a41db3341ac6e2d98ccc375ca3195cfe4539afb2557e63  /tmp/seerah.zip" | sha256sum -c -
           unzip -l /tmp/seerah.zip
           rm -rf /tmp/seerah-sync && mkdir -p /tmp/seerah-sync
           unzip -q /tmp/seerah.zip -d /tmp/seerah-sync
