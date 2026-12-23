@@ -1,6 +1,7 @@
 name: fix-sanaa-dhuhr
 
 on:
+  workflow_dispatch:
   push:
     paths:
       - ".github/workflows/fix-sanaa-dhuhr.yml"
@@ -68,7 +69,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git rm .github/workflows/fix-sanaa-dhuhr.yml
-          git add index.html prayer/index.html .github/scripts/send-fcm.mjs android/app/src/main/java/app/lillahnamdi/CityConfig.java
+          git add index.html prayer/index.html .github/scripts/send-fcm.mjs android/app/src/main/java/app/lillahnamamdi/CityConfig.java
+          git add -u
           git commit -m "تصحيح وقت الظهر لصنعاء إلى 12:12 [skip ci]"
           git pull --rebase origin main
           git push origin HEAD:main
