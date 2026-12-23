@@ -1,0 +1,25 @@
+name: fix-apply-payload
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fix payload character
+        run: |
+          set -e
+          sed -i 's/eY3Pk\/4JoFkphAAA=/eY3Pk\/4JoFfkphAAA=/' .github/workflows/apply-notif-fix.yml
+          git diff --stat
+          git config user.name "lillah-namdi"
+          git config user.email "mmr181669@gmail.com"
+          git add .github/workflows/apply-notif-fix.yml
+          git commit -m "fix base64 char [skip ci]"
+          git push origin HEAD:main
