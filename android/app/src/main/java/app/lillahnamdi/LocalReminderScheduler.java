@@ -2,11 +2,15 @@ package app.lillahnamdi;
 
 import android.app.AlarmManager;
 import android.app.PendingIntent;
+import android.app.job.JobInfo;
+import android.app.job.JobScheduler;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
+import android.os.PowerManager;
 import android.util.Log;
 
 import static android.content.Context.MODE_PRIVATE;
@@ -39,6 +43,12 @@ public final class LocalReminderScheduler {
     private static final int HORIZON_DAYS = 7;
     public static final long SHOWN_DEDUPE_MS = 90L * 60L * 1000L;
     public static final long STALE_WINDOW_MS = 60L * 60L * 1000L;
+    public static final String ACTION_MAINTENANCE = "app.lillahnamdi.MAINTENANCE";
+    public static final int PERIODIC_JOB_ID = 4201;
+    private static final long PERIODIC_INTERVAL_MS = 15L * 60L * 1000L;
+    private static final long RESCHEDULE_STALE_MS = 6L * 60L * 60L * 1000L;
+    private static final int MAINTENANCE_REQUEST_CODE = 771002;
+    private static final String KEY_NEXT_MAINTENANCE = "nextMaintenance";
     private static final Pattern TIME_PATTERN = Pattern.compile("^(\\d{1,2}):(\\d{2})$");
     private static final Object LOCK = new Object();
     private static final Object ASYNC_LOCK = new Object();
@@ -414,6 +424,132 @@ public final class LocalReminderScheduler {
         }
     }
 
+    public static boolean canScheduleExactAlarms(Context context) {
+        if (Build.VERSION.SDK_INT < 31) return true;
+        try {
+            AlarmManager am = (AlarmManager) context.getApplicationContext().getSystemService(Context.ALARM_SERVICE);
+            return am != null && am.canScheduleExactAlarms();
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    public static boolean isIgnoringBatteryOptimizations(Context context) {
+        if (Build.VERSION.SDK_INT < 23) return true;
+        try {
+            Context ctx = context.getApplicationContext();
+            PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+            return pm != null && pm.isIgnoringBatteryOptimizations(ctx.getPackageName());
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    public static void ensurePeriodicJob(Context context) {
+        try {
+            Context ctx = context.getApplicationContext();
+            JobScheduler scheduler = (JobScheduler) ctx.getSystemService(Context.JOB_SCHEDULER_SERVICE);
+            if (scheduler == null) return;
+            if (scheduler.getPendingJob(PERIODIC_JOB_ID) != null) return;
+            ComponentName component = new ComponentName(ctx, ReminderJobService.class);
+            JobInfo job = new JobInfo.Builder(PERIODIC_JOB_ID, component)
+                    .setPeriodic(PERIODIC_INTERVAL_MS)
+                    .setPersisted(true)
+                    .build();
+            scheduler.schedule(job);
+        } catch (Exception error) {
+            Log.w(TAG, "periodic job schedule failed", error);
+        }
+    }
+
+    private static void scheduleMaintenance(Context ctx, AlarmManager am, ZoneId zone, long now) {
+        if (am == null) return;
+        try {
+            LocalDate today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate();
+            long next = today.atTime(0, 5).atZone(zone).toInstant().toEpochMilli();
+            if (next <= now + 1000L) {
+                next = today.plusDays(1).atTime(0, 5).atZone(zone).toInstant().toEpochMilli();
+            }
+            Intent intent = new Intent(ctx, LocalReminderReceiver.class);
+            intent.setAction(ACTION_MAINTENANCE);
+            intent.setData(Uri.parse("lillah://local-reminder/maintenance"));
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= 23) flags |= PendingIntent.FLAG_IMMUTABLE;
+            PendingIntent pi = PendingIntent.getBroadcast(ctx, MAINTENANCE_REQUEST_CODE, intent, flags);
+            boolean exact = true;
+            if (Build.VERSION.SDK_INT >= 31) exact = am.canScheduleExactAlarms();
+            if (Build.VERSION.SDK_INT >= 23) {
+                if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi);
+                else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi);
+            } else {
+                am.setExact(AlarmManager.RTC_WAKEUP, next, pi);
+            }
+            ctx.getSharedPreferences(SCHED_PREFS, MODE_PRIVATE).edit()
+                    .putLong(KEY_NEXT_MAINTENANCE, next)
+                    .apply();
+        } catch (Exception error) {
+            Log.w(TAG, "maintenance schedule failed", error);
+        }
+    }
+
+    public static void deliverMissed(Context context) {
+        Context ctx = context.getApplicationContext();
+        try {
+            if (!LocalReminderReceiver.canPostNotifications(ctx)) return;
+            CityConfig city = CityConfig.get(currentCityId(ctx));
+            ZoneId zone = ZoneId.of(city.tz);
+            Map<String, Setting> settings = loadSettings(ctx);
+            Map<String, Map<String, Long>> cache = loadCachedTimes(ctx, city.id);
+            Map<String, Map<String, Long>> memo = new HashMap<>();
+            List<ReminderDef> defs = buildDefs();
+            long now = System.currentTimeMillis();
+            long windowStart = now - STALE_WINDOW_MS;
+            LocalDate today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate();
+            for (int dayOffset = -1; dayOffset <= 0; dayOffset++) {
+                LocalDate date = today.plusDays(dayOffset);
+                for (ReminderDef def : defs) {
+                    Setting s = settings.get(def.setting);
+                    if (s == null) s = DEFAULTS.get(def.setting);
+                    if (s == null || !s.enabled) continue;
+                    long triggerAt = eventTime(def, s, city, date, cache, memo);
+                    if (triggerAt <= 0L || triggerAt > now || triggerAt < windowStart) continue;
+                    if (wasShownRecently(ctx, def.key, SHOWN_DEDUPE_MS)) continue;
+                    String dateKey = date.toString();
+                    Intent intent = new Intent(ctx, LocalReminderReceiver.class);
+                    intent.setAction(LocalReminderReceiver.ACTION + "." + def.key);
+                    intent.setData(Uri.parse("lillah://local-reminder/" + def.key + "/" + dateKey));
+                    intent.putExtra(LocalReminderReceiver.EXTRA_TAG, def.key);
+                    intent.putExtra(LocalReminderReceiver.EXTRA_TITLE, def.title);
+                    intent.putExtra(LocalReminderReceiver.EXTRA_BODY, def.body == null ? "" : def.body);
+                    intent.putExtra(LocalReminderReceiver.EXTRA_URL, def.url == null ? "/" : def.url);
+                    intent.putExtra(LocalReminderReceiver.EXTRA_DATE, dateKey);
+                    intent.putExtra(LocalReminderReceiver.EXTRA_TRIGGER_AT, triggerAt);
+                    if (LocalReminderReceiver.showNotification(ctx, intent, def.key)) {
+                        markShown(ctx, def.key);
+                    }
+                }
+            }
+        } catch (Exception error) {
+            Log.w(TAG, "deliver missed failed", error);
+        }
+    }
+
+    public static void rescheduleIfStaleAsync(final Context context) {
+        final Context app = context.getApplicationContext();
+        ensurePeriodicJob(app);
+        boolean stale = true;
+        try {
+            SharedPreferences sched = app.getSharedPreferences(SCHED_PREFS, MODE_PRIVATE);
+            long last = sched.getLong("lastReschedule", 0L);
+            String lastCity = sched.getString("lastCity", "");
+            long now = System.currentTimeMillis();
+            stale = last <= 0L || now - last > RESCHEDULE_STALE_MS || !currentCityId(app).equals(lastCity);
+        } catch (Exception ignored) {
+            stale = true;
+        }
+        if (stale) rescheduleAsync(app);
+    }
+
     public static void reschedule(Context context) {
         synchronized (LOCK) {
             Context ctx = context.getApplicationContext();
@@ -459,6 +595,8 @@ public final class LocalReminderScheduler {
                         .putString("lastCity", city.id)
                         .putInt("lastScheduled", scheduled)
                         .apply();
+                ensurePeriodicJob(ctx);
+                scheduleMaintenance(ctx, am, zone, now);
                 Log.i(TAG, "rescheduled " + scheduled + " local reminders for " + city.id);
             } catch (Exception error) {
                 Log.w(TAG, "reschedule failed", error);

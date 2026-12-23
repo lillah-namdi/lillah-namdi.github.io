@@ -85,12 +85,18 @@ public class MainActivity extends Activity {
     private static final String UPDATE_FILE_NAME = "lillah-update.apk";
     private static final String SHARE_APK_FILE_NAME = "lillah-namdi.apk";
     private static final String SHORTCUT_ID = "lillah_home";
+    private static final String PERMISSION_PROMPTS_PREFS = "lillah_permission_prompts";
+    private static final String KEY_PROMPTED_BATTERY = "batteryAsked";
+    private static final String KEY_PROMPTED_EXACT = "exactAlarmAsked";
 
     private WebView webView;
     private GeolocationPermissions.Callback pendingGeoCallback;
     private String pendingGeoOrigin;
     private boolean recovering = false;
     private boolean notificationDenied = false;
+    private boolean permissionPromptShowing = false;
+    private boolean lastExactAlarmAllowed = true;
+    private boolean lastIgnoringBattery = true;
 
     private DownloadManager downloadManager;
     private BroadcastReceiver downloadReceiver;
@@ -196,6 +202,9 @@ public class MainActivity extends Activity {
         });
         syncFcmToken();
         LocalReminderScheduler.rescheduleAsync(this);
+        lastExactAlarmAllowed = LocalReminderScheduler.canScheduleExactAlarms(this);
+        lastIgnoringBattery = LocalReminderScheduler.isIgnoringBatteryOptimizations(this);
+        LocalReminderScheduler.ensurePeriodicJob(this);
 
         setupUpdater();
 
@@ -274,6 +283,15 @@ public class MainActivity extends Activity {
         if (pendingDownloadId != -1) {
             checkPendingDownload();
         }
+        boolean exactNow = LocalReminderScheduler.canScheduleExactAlarms(this);
+        boolean batteryNow = LocalReminderScheduler.isIgnoringBatteryOptimizations(this);
+        if (exactNow != lastExactAlarmAllowed || batteryNow != lastIgnoringBattery) {
+            lastExactAlarmAllowed = exactNow;
+            lastIgnoringBattery = batteryNow;
+            LocalReminderScheduler.rescheduleAsync(this);
+        }
+        LocalReminderScheduler.rescheduleIfStaleAsync(this);
+        maybeShowReliabilityPrompts();
         checkForUpdateIfDue();
     }
 
@@ -741,7 +759,85 @@ public class MainActivity extends Activity {
         } else if (requestCode == REQ_NOTIFICATIONS) {
             boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
             notificationDenied = !granted;
-            if (granted) LocalReminderScheduler.rescheduleAsync(this);
+            if (granted) {
+                LocalReminderScheduler.rescheduleAsync(this);
+                maybeShowReliabilityPrompts();
+            }
+        }
+    }
+
+    private boolean hasNotificationPermission() {
+        return Build.VERSION.SDK_INT < 33
+                || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void maybeShowReliabilityPrompts() {
+        if (isFinishing() || isDestroyed() || permissionPromptShowing) return;
+        if (!hasNotificationPermission()) return;
+        SharedPreferences prefs = getSharedPreferences(PERMISSION_PROMPTS_PREFS, MODE_PRIVATE);
+        if (!LocalReminderScheduler.isIgnoringBatteryOptimizations(this)
+                && !prefs.getBoolean(KEY_PROMPTED_BATTERY, false)) {
+            prefs.edit().putBoolean(KEY_PROMPTED_BATTERY, true).apply();
+            permissionPromptShowing = true;
+            new AlertDialog.Builder(this)
+                    .setTitle("الإشعارات في وقتها")
+                    .setMessage("عشان توصلك إشعارات الأذكار والصلوات في وقتها والتطبيق مسكّر، اسمح للتطبيق يشتغل في الخلفية بدون توفير البطارية.")
+                    .setPositiveButton("فتح الإعدادات", (dialog, which) -> {
+                        permissionPromptShowing = false;
+                        openBatterySettings();
+                    })
+                    .setNegativeButton("لاحقًا", (dialog, which) -> permissionPromptShowing = false)
+                    .setOnCancelListener(dialog -> permissionPromptShowing = false)
+                    .show();
+            return;
+        }
+        maybeShowExactAlarmPrompt();
+    }
+
+    private void maybeShowExactAlarmPrompt() {
+        if (isFinishing() || isDestroyed() || permissionPromptShowing) return;
+        if (Build.VERSION.SDK_INT < 31) return;
+        if (LocalReminderScheduler.canScheduleExactAlarms(this)) return;
+        SharedPreferences prefs = getSharedPreferences(PERMISSION_PROMPTS_PREFS, MODE_PRIVATE);
+        if (prefs.getBoolean(KEY_PROMPTED_EXACT, false)) return;
+        prefs.edit().putBoolean(KEY_PROMPTED_EXACT, true).apply();
+        permissionPromptShowing = true;
+        new AlertDialog.Builder(this)
+                .setTitle("التنبيه في وقته")
+                .setMessage("عشان يجيك التنبيه في وقته بالضبط، اسمح للتطبيق بالمنبهات الدقيقة.")
+                .setPositiveButton("فتح الإعدادات", (dialog, which) -> {
+                    permissionPromptShowing = false;
+                    openExactAlarmSettings();
+                })
+                .setNegativeButton("لاحقًا", (dialog, which) -> permissionPromptShowing = false)
+                .setOnCancelListener(dialog -> permissionPromptShowing = false)
+                .show();
+    }
+
+    private void openBatterySettings() {
+        try {
+            Intent intent = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+            intent.setData(Uri.parse("package:" + getPackageName()));
+            startActivity(intent);
+        } catch (Exception error) {
+            try {
+                startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    private void openExactAlarmSettings() {
+        try {
+            Intent intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+            intent.setData(Uri.parse("package:" + getPackageName()));
+            startActivity(intent);
+        } catch (Exception error) {
+            try {
+                startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + getPackageName())));
+            } catch (Exception ignored) {
+            }
         }
     }
 

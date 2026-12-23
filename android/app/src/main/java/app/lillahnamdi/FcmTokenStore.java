@@ -20,7 +20,7 @@ public final class FcmTokenStore {
     private FcmTokenStore() {
     }
 
-    /* التطبيق يرسل الإشعارات محليًا بلا إنترنت، فيُوسم التوكن localOnly ليتخطاه إرسال FCM المجدول. */
+    /* الإشعارات المحلية هي الأساس، وFCM قناة احتياطية، فيُوسم التوكن localOnly=false. */
     public static void save(String token) {
         if (token == null || token.isEmpty()) return;
         String docId = URLEncoder.encode(token, StandardCharsets.UTF_8);
@@ -33,7 +33,7 @@ public final class FcmTokenStore {
                 + "&updateMask.fieldPaths=localModeAt";
         String body = "{\"fields\":{\"token\":{\"stringValue\":\"" + escape(token)
                 + "\"},\"time\":{\"stringValue\":\"" + Instant.now().toString()
-                + "\"},\"localOnly\":{\"booleanValue\":true},\"localModeAt\":{\"stringValue\":\"" + Instant.now().toString() + "\"}}}";
+                + "\"},\"localOnly\":{\"booleanValue\":false},\"localModeAt\":{\"stringValue\":\"" + Instant.now().toString() + "\"}}}";
         patch(docId, url, body);
     }
 
@@ -53,7 +53,7 @@ public final class FcmTokenStore {
             fields.put("token", stringValue(token));
             fields.put("time", stringValue(Instant.now().toString()));
             fields.put("city", stringValue(city));
-            fields.put("localOnly", booleanValue(true));
+            fields.put("localOnly", booleanValue(false));
             body.put("fields", fields);
         } catch (Exception error) {
             return;
@@ -91,7 +91,7 @@ public final class FcmTokenStore {
             fields.put("time", stringValue(Instant.now().toString()));
             fields.put("reminders", mapValue(reminders));
             fields.put("remindersUpdatedAt", stringValue(Instant.now().toString()));
-            fields.put("localOnly", booleanValue(true));
+            fields.put("localOnly", booleanValue(false));
             if (hasCity) fields.put("city", stringValue(city));
             body.put("fields", fields);
         } catch (Exception error) {

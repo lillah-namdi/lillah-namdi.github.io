@@ -29,18 +29,19 @@ public class LocalReminderReceiver extends BroadcastReceiver {
     public void onReceive(final Context context, Intent intent) {
         final Context ctx = context.getApplicationContext();
         final PendingResult pending = goAsync();
+        final boolean maintenance = intent != null
+                && LocalReminderScheduler.ACTION_MAINTENANCE.equals(intent.getAction());
         try {
-            if (intent != null) {
+            if (!maintenance && intent != null) {
                 String tag = intent.getStringExtra(EXTRA_TAG);
                 long triggerAt = intent.getLongExtra(EXTRA_TRIGGER_AT, 0L);
                 long now = System.currentTimeMillis();
                 boolean stale = triggerAt > 0L && now > triggerAt + LocalReminderScheduler.STALE_WINDOW_MS;
-                boolean allowed = Build.VERSION.SDK_INT < 33
-                        || ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
-                if (tag != null && !tag.isEmpty() && !stale && allowed
+                if (tag != null && !tag.isEmpty() && !stale
                         && !LocalReminderScheduler.wasShownRecently(ctx, tag, LocalReminderScheduler.SHOWN_DEDUPE_MS)) {
-                    showNotification(ctx, intent, tag);
-                    LocalReminderScheduler.markShown(ctx, tag);
+                    if (showNotification(ctx, intent, tag)) {
+                        LocalReminderScheduler.markShown(ctx, tag);
+                    }
                 }
             }
         } catch (Exception error) {
@@ -50,7 +51,9 @@ public class LocalReminderReceiver extends BroadcastReceiver {
                 @Override
                 public void run() {
                     try {
+                        if (maintenance) LocalReminderScheduler.deliverMissed(ctx);
                         LocalReminderScheduler.reschedule(ctx);
+                        LocalReminderScheduler.ensurePeriodicJob(ctx);
                     } finally {
                         pending.finish();
                     }
@@ -61,7 +64,21 @@ public class LocalReminderReceiver extends BroadcastReceiver {
         }
     }
 
-    private void showNotification(Context ctx, Intent source, String tag) {
+    public static boolean canPostNotifications(Context ctx) {
+        try {
+            if (Build.VERSION.SDK_INT >= 33
+                    && ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                return false;
+            }
+            return NotificationManagerCompat.from(ctx).areNotificationsEnabled();
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    public static boolean showNotification(Context ctx, Intent source, String tag) {
+        if (!canPostNotifications(ctx)) return false;
+        if (source == null || tag == null || tag.isEmpty()) return false;
         String title = source.getStringExtra(EXTRA_TITLE);
         String body = source.getStringExtra(EXTRA_BODY);
         String url = source.getStringExtra(EXTRA_URL);
@@ -92,5 +109,6 @@ public class LocalReminderReceiver extends BroadcastReceiver {
         if (sound != null) builder.setSound(sound);
 
         NotificationManagerCompat.from(ctx).notify(tag.hashCode(), builder.build());
+        return true;
     }
 }
