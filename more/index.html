@@ -10,14 +10,14 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="المزيد — لِله نمضي">
   <meta property="og:description" content="السبحة الإلكترونية، التذكيرات، إعداد العرض واللون، إضافة التطبيق إلى الشاشة الرئيسية، والمشاركة.">
-  <meta property="og:image" content="https://lillah-namdi.github.io/icon-512.png">
+  <meta property="og:image" content="https://qabas-1-1.github.io/icon-512.png">
   <meta property="og:image:width" content="512">
   <meta property="og:image:height" content="512">
   <meta property="og:image:alt" content="المزيد — لِله نمضي">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="المزيد — لِله نمضي">
   <meta name="twitter:description" content="السبحة الإلكترونية، التذكيرات، إعداد العرض واللون، إضافة التطبيق إلى الشاشة الرئيسية، والمشاركة.">
-  <meta name="twitter:image" content="https://lillah-namdi.github.io/icon-512.png">
+  <meta name="twitter:image" content="https://qabas-1-1.github.io/icon-512.png">
   <style>:root {
   color-scheme: light;
   --color-bg: #eef0e6; --color-surface: #fbfaf3;
@@ -926,7 +926,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
   </div>
 </section>
 <section class="card" id="install">
-  <div class="card-head"><h2>إضافة إلى الشاشة الرئيسية</h2><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-download"></use></svg></div>
+  <div class="card-head"><h2>تثبيت التطبيق (أندرويد)</h2><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-download"></use></svg></div>
   <button type="button" class="btn gold-btn" data-install style="width:100%">تثبيت التطبيق</button>
   <p class="muted small" data-install-msg role="status" hidden></p>
 </section>
@@ -1438,13 +1438,18 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
   var installBtn = one("[data-install]");
   var installMsg = one("[data-install-msg]");
   if (installBtn) installBtn.addEventListener("click", function () {
-    if (window.LillahNative && typeof window.LillahNative.pinShortcut === "function") {
-      try { window.LillahNative.pinShortcut(); } catch (e) {}
+    if (window.LillahNative && typeof window.LillahNative.shareApk === "function") {
+      try { window.LillahNative.shareApk(); } catch (e) {}
       return;
     }
-    if (installEvent) { installEvent.prompt(); installEvent = null; return; }
+    var apkLink = document.createElement("a");
+    apkLink.href = "https://qabas-1-1.github.io/downloads/lillah-namdi.apk";
+    apkLink.download = "lillah-namdi.apk";
+    document.body.appendChild(apkLink);
+    apkLink.click();
+    apkLink.remove();
     if (installMsg) {
-      installMsg.textContent = "افتح التطبيق من متصفح هاتفك ثم اختر «إضافة إلى الشاشة الرئيسية».";
+      installMsg.textContent = "جارٍ تنزيل ملف التطبيق (APK)، افتحه بعد التنزيل لتثبيته.";
       installMsg.hidden = false;
     }
   });
