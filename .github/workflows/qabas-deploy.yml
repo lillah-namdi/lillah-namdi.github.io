@@ -19,4 +19,4 @@ jobs:
           printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-sa.json"
           export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
           npx --yes firebase-tools@13.29.1 hosting:sites:create qabas-1-1 --project qabas-b047e || true
-          npx --yes firebase-tools@13.29.1 deploy --only hosting:qabas-1-1 --project qabas-b047e --non-interactive
+          npx --yes firebase-tools@13.29.1 deploy --only hosting:qabas-1-1 --project qabas-b047e --config qabas-firebase.json --non-interactive
