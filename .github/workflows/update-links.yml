@@ -1,10 +1,7 @@
 name: update-links
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/update-links.yml"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -14,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Replace links
+      - name: Update links and install button
         run: |
           python3 - <<'PY'
           import subprocess
@@ -23,6 +20,8 @@ jobs:
           files = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
           changed = []
           for p in files:
+              if p == ".github/workflows/update-links.yml":
+                  continue
               try:
                   b = open(p, "rb").read()
               except Exception:
@@ -39,13 +38,49 @@ jobs:
               if s2 != s:
                   open(p, "w", encoding="utf-8", newline="").write(s2)
                   changed.append(p)
-          print(len(changed), "files changed")
+          print(len(changed), "files changed links")
+          p = "more/index.html"
+          s = open(p, encoding="utf-8").read()
+          o1 = '<h2>إضافة إلى الشاشة الرئيسية</h2>'
+          n1 = '<h2>تثبيت التطبيق (أندرويد)</h2>'
+          o2 = """  if (installBtn) installBtn.addEventListener("click", function () {
+              if (window.LillahNative && typeof window.LillahNative.pinShortcut === "function") {
+                try { window.LillahNative.pinShortcut(); } catch (e) {}
+                return;
+              }
+              if (installEvent) { installEvent.prompt(); installEvent = null; return; }
+              if (installMsg) {
+                installMsg.textContent = "افتح التطبيق من متصفح هاتفك ثم اختر «إضافة إلى الشاشة الرئيسية».";
+                installMsg.hidden = false;
+              }
+            });"""
+          n2 = """  if (installBtn) installBtn.addEventListener("click", function () {
+              if (window.LillahNative && typeof window.LillahNative.shareApk === "function") {
+                try { window.LillahNative.shareApk(); } catch (e) {}
+                return;
+              }
+              var apkLink = document.createElement("a");
+              apkLink.href = "https://qabas-1-1.github.io/downloads/lillah-namdi.apk";
+              apkLink.download = "lillah-namdi.apk";
+              document.body.appendChild(apkLink);
+              apkLink.click();
+              apkLink.remove();
+              if (installMsg) {
+                installMsg.textContent = "جارٍ تنزيل ملف التطبيق (APK)، افتحه بعد التنزيل لتثبيته.";
+                installMsg.hidden = false;
+              }
+            });"""
+          assert s.count(o1) == 1, "o1 count"
+          assert s.count(o2) == 1, "o2 count"
+          s = s.replace(o1, n1).replace(o2, n2)
+          open(p, "w", encoding="utf-8", newline="").write(s)
+          print("more patched")
           PY
-          git rm -q .github/workflows/update-links.yml
+          git rm -qf .github/workflows/update-links.yml
       - name: Commit
         run: |
           git config user.name pally
           git config user.email pally@users.noreply.github.com
           git add -A
-          git commit -m "Update links to qabas-1-1.github.io [skip ci]"
+          git commit -m "Update links to qabas-1-1.github.io and make install button download APK [skip ci]"
           git push
