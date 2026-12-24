@@ -20,7 +20,7 @@ jobs:
           files = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
           changed = []
           for p in files:
-              if p == ".github/workflows/update-links.yml":
+              if p.startswith(".github/"):
                   continue
               try:
                   b = open(p, "rb").read()
@@ -76,7 +76,6 @@ jobs:
           open(p, "w", encoding="utf-8", newline="").write(s)
           print("more patched")
           PY
-          git rm -qf .github/workflows/update-links.yml
       - name: Commit
         run: |
           git config user.name pally
