@@ -707,13 +707,67 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;}
 <section class="prayer-hero full">
   <div class="ph-top">
     <span class="ph-city"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-location"></use></svg><span>مكة المكرمة</span></span>
-    <span class="ph-date">السبت، ١٠ رجب ١٤٤٨ هـ</span>
+    <span class="ph-date" data-today-full></span>
   </div>
   <p class="ph-label" data-prayer-label>الصلاة القادمة</p>
   <p class="ph-name" data-prayer-name>الفجر</p>
   <p class="ph-time" data-prayer-time>٥:٣٢ ص</p>
   <p class="np-count" data-prayer-countdown>٠٦:٠٤:٤٣</p>
 </section>
+<script>(function(){
+  var AR = "٠١٢٣٤٥٦٧٨٩";
+  function arDigits(s){ return String(s).replace(/[0-9]/g, function(d){ return AR.charAt(+d); }); }
+  var GM = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  var hf = null, gf = null;
+  (function(){
+    var tries = [
+      ["ar-SA-u-ca-islamic-umalqura", {}],
+      ["ar", { calendar: "islamic-umalqura" }],
+      ["ar-SA-u-ca-islamic", {}],
+      ["ar", { calendar: "islamic" }]
+    ];
+    for (var i = 0; i < tries.length && !hf; i++) {
+      try {
+        var o = { weekday: "long", day: "numeric", month: "long", year: "numeric" };
+        var ex = tries[i][1];
+        for (var k in ex) o[k] = ex[k];
+        var f = new Intl.DateTimeFormat(tries[i][0], o);
+        var ro = f.resolvedOptions ? f.resolvedOptions() : null;
+        if (ro && ro.calendar && ro.calendar.indexOf("islamic") === -1) continue;
+        hf = f;
+      } catch (e) {}
+    }
+    try { gf = new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", year: "numeric" }); } catch (e) {}
+  })();
+  function hijri(now) {
+    if (hf) { try { return arDigits(hf.format(now)); } catch (e) {} }
+    return "";
+  }
+  function greg(now) {
+    if (gf) { try { return arDigits(gf.format(now)); } catch (e) {} }
+    return arDigits(now.getDate() + " " + GM[now.getMonth()] + " " + now.getFullYear());
+  }
+  var last = "";
+  function put(sel, txt) {
+    if (!txt) return;
+    var els = document.querySelectorAll(sel);
+    for (var i = 0; i < els.length; i++) els[i].textContent = txt;
+  }
+  function update(force) {
+    var now = new Date();
+    var key = now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate();
+    if (!force && key === last) return;
+    last = key;
+    var h = hijri(now), g = greg(now);
+    put("[data-today-hijri]", h);
+    put("[data-today-gregorian]", g);
+    put("[data-today-full]", h && g ? h + " / " + g : (h || g));
+  }
+  update(true);
+  try { setInterval(function(){ update(false); }, 30000); } catch (e) {}
+  try { document.addEventListener("visibilitychange", function(){ if (!document.hidden) update(true); }); } catch (e) {}
+  try { window.addEventListener("focus", function(){ update(true); }); } catch (e) {}
+})();</script>
 <section class="card full">
   <div class="card-head"><h2>مواقيت اليوم</h2><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-clock"></use></svg></div>
   <div class="time-table"><div class="time-row">
