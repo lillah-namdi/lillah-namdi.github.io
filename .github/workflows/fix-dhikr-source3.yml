@@ -1,0 +1,25 @@
+name: fix dhikr notification source 3
+on:
+  push:
+    paths:
+      - .github/workflows/fix-dhikr-source3.yml
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Patch dhikr notification
+        run: |
+          sed -i '/dhikr: { text:/ s/, source: "متفق عليه"//' .github/scripts/send-fcm.mjs
+          sed -i 's/«أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ» (متفق عليه)/«أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ»/' android/app/src/main/java/app/lillahnamdi/LocalReminderScheduler.java
+          grep -n 'dhikr: { text' .github/scripts/send-fcm.mjs
+          grep -n 'أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ' android/app/src/main/java/app/lillahnamdi/LocalReminderScheduler.java
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add .github/scripts/send-fcm.mjs android/app/src/main/java/app/lillahnamdi/LocalReminderScheduler.java
+          git diff --cached --quiet || git commit -m "Remove متفق عليه from dhikr notifications"
+          git push origin HEAD:main
