@@ -1,0 +1,33 @@
+name: fix dhikr notification source
+on:
+  push:
+    paths:
+      - .github/workflows/fix-dhikr-source.yml
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove متفق عليه from dhikr notification
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('.github/scripts/send-fcm.mjs')
+          lines = p.read_text(encoding='utf-8').splitlines()
+          changed = False
+          for i, line in enumerate(lines):
+              if 'dhikr: { text:' in line and 'source: "متفق عليه"' in line:
+                  lines[i] = line.replace(', source: "متفق عليه"', '')
+                  changed = True
+          p.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+          print('changed:', changed)
+          PY
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add .github/scripts/send-fcm.mjs
+          git diff --cached --quiet || git commit -m "Remove متفق عليه from dhikr notification"
+          git push
